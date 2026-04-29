@@ -1,0 +1,63 @@
+{
+  "run_name": "orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896",
+  "project_root": "D:\\orchard_farmer_group1",
+  "source_run_dir": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896",
+  "candidate_root": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896",
+  "frozen_at_local": "2026-04-20 18:56:53",
+  "python_executable": "D:\\orchard_farmer_group1\\.venv\\Scripts\\python.exe",
+  "expected_metrics": {
+    "precision": 0.81447,
+    "recall": 0.79339,
+    "map50": 0.85565,
+    "map50_95": 0.54688,
+    "source": "best",
+    "epoch": 15
+  },
+  "metric_compare": {
+    "expected": {
+      "precision": 0.81447,
+      "recall": 0.79339,
+      "map50": 0.85565,
+      "map50_95": 0.54688,
+      "source": "best",
+      "epoch": 15
+    },
+    "actual": {
+      "precision": 0.8299738108600621,
+      "recall": 0.7841714407930767,
+      "map50": 0.8551849109028116,
+      "map50_95": 0.5446763154458316
+    },
+    "delta": {
+      "precision": 0.015503810860062028,
+      "recall": -0.009218559206923382,
+      "map50": -0.0004650890971884536,
+      "map50_95": -0.002203684554168417
+    },
+    "tolerance": 0.005,
+    "within_tolerance": {
+      "precision": false,
+      "recall": false,
+      "map50": true,
+      "map50_95": true
+    },
+    "all_within_tolerance": false
+  },
+  "onnx_smoke_only": true,
+  "files": {
+    "best_pt": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\weights\\best.pt",
+    "last_pt": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\weights\\last.pt",
+    "best_onnx": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\weights\\best.onnx",
+    "args_yaml": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\train_artifacts\\args.yaml",
+    "data_yaml": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\train_artifacts\\data.yaml",
+    "results_csv": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\train_artifacts\\results.csv",
+    "val_snapshot_csv": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\train_artifacts\\val_snapshot.csv",
+    "val_snapshot_summary_json": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\train_artifacts\\val_snapshot_summary.json",
+    "official_val_metrics_json": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\train_artifacts\\official_val_metrics.json",
+    "official_val_metrics_csv": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\train_artifacts\\official_val_metrics.csv",
+    "env_versions_json": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\manifest\\env_versions.json",
+    "metric_compare_json": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\manifest\\metric_compare.json",
+    "onnx_runtime_report_json": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\manifest\\onnx_runtime_report.json",
+    "sha256_txt": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\manifest\\sha256.txt"
+  }
+}

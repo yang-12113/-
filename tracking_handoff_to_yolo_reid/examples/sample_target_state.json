@@ -1,0 +1,14 @@
+{
+  "timestamp": 1713950000.123,
+  "frame_id": 128,
+  "valid": true,
+  "target_id": 3,
+  "bbox": [320, 180, 430, 520],
+  "center": [375, 350],
+  "area": 37400,
+  "confidence": 0.91,
+  "state": "tracking",
+  "lost_frames": 0,
+  "source": "bytetrack",
+  "reid_score": 0.82
+}

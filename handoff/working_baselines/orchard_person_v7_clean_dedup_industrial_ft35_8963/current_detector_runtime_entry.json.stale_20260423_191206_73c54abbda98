@@ -1,0 +1,12 @@
+{
+  "current_detector_run": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "current_detector_model": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+  "previous_trusted_baseline_run": "orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896",
+  "previous_trusted_baseline_model": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\weights\\best.pt",
+  "strict_compare_json": "D:\\orchard_farmer_group1\\docs\\detector_candidate_vs_baseline_strict_compare.json",
+  "handoff_entry_json": "D:\\orchard_farmer_group1\\docs\\detector_handoff_entry.json",
+  "freeze_manifest_json": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\manifest\\freeze_manifest.json",
+  "winner_by_map50_95": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "ready_for_default_use": true,
+  "note": "Use current_detector_model as the default detector model for future detector-side commands if ready_for_default_use is true."
+}

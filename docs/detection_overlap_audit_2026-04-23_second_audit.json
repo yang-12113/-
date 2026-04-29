@@ -1,0 +1,394 @@
+{
+  "ok": true,
+  "file_count": 3,
+  "reports": [
+    {
+      "path": "D:\\orchard_farmer_group1\\docs\\video_detection_json\\case01_reentry_real_yolo.json",
+      "frame_count": 442,
+      "person_detection_count": 944,
+      "multi_person_frames": 360,
+      "multi_person_frame_ratio": 0.8144796380090498,
+      "mean_persons_per_frame": 2.1357466063348416,
+      "mean_confidence": 0.7729860813499002,
+      "overlap_frames_iou_threshold": 0.25,
+      "overlap_frames_gt_iou_threshold": 47,
+      "overlap_frames_overlap_smaller_threshold": 0.55,
+      "overlap_frames_gt_overlap_smaller_threshold": 36,
+      "max_pair_iou": 0.6237459900222418,
+      "max_overlap_over_smaller": 1.0,
+      "risky_pair_count": 50,
+      "containment_like_pair_count": 10,
+      "score_gap_suppression_candidate_count": 7,
+      "simulated_suppressed_detection_count": 7,
+      "simulated_sanitized_person_detection_count": 937,
+      "containment_overlap_threshold": 0.9,
+      "score_gap_threshold": 0.18,
+      "risky_frame_examples": [
+        {
+          "frame_index": 79,
+          "person_count": 3,
+          "max_pair_iou": 0.2541467026496078,
+          "max_overlap_over_smaller": 0.4214520071751966
+        },
+        {
+          "frame_index": 80,
+          "person_count": 3,
+          "max_pair_iou": 0.2997683421803701,
+          "max_overlap_over_smaller": 0.4767667538969033
+        },
+        {
+          "frame_index": 81,
+          "person_count": 3,
+          "max_pair_iou": 0.33181501955448445,
+          "max_overlap_over_smaller": 0.5091384771236918
+        },
+        {
+          "frame_index": 82,
+          "person_count": 3,
+          "max_pair_iou": 0.3463811907202912,
+          "max_overlap_over_smaller": 0.5294343664505408
+        },
+        {
+          "frame_index": 83,
+          "person_count": 3,
+          "max_pair_iou": 0.3226570373297992,
+          "max_overlap_over_smaller": 0.49771313558384683
+        },
+        {
+          "frame_index": 84,
+          "person_count": 3,
+          "max_pair_iou": 0.387550159483298,
+          "max_overlap_over_smaller": 0.579703131810109
+        },
+        {
+          "frame_index": 85,
+          "person_count": 3,
+          "max_pair_iou": 0.3942214666819705,
+          "max_overlap_over_smaller": 0.6242297239935426
+        },
+        {
+          "frame_index": 86,
+          "person_count": 3,
+          "max_pair_iou": 0.4117504481299987,
+          "max_overlap_over_smaller": 0.6564751049576873
+        },
+        {
+          "frame_index": 87,
+          "person_count": 3,
+          "max_pair_iou": 0.44034237031405427,
+          "max_overlap_over_smaller": 0.6803540233121323
+        },
+        {
+          "frame_index": 88,
+          "person_count": 3,
+          "max_pair_iou": 0.4828308043354586,
+          "max_overlap_over_smaller": 0.7128216214474029
+        },
+        {
+          "frame_index": 91,
+          "person_count": 3,
+          "max_pair_iou": 0.5874222809127649,
+          "max_overlap_over_smaller": 0.9880123371974319
+        },
+        {
+          "frame_index": 100,
+          "person_count": 3,
+          "max_pair_iou": 0.47832515610706666,
+          "max_overlap_over_smaller": 0.9730568533011933
+        },
+        {
+          "frame_index": 101,
+          "person_count": 3,
+          "max_pair_iou": 0.5742099054985937,
+          "max_overlap_over_smaller": 0.7903773344747668
+        },
+        {
+          "frame_index": 102,
+          "person_count": 3,
+          "max_pair_iou": 0.5212036889247856,
+          "max_overlap_over_smaller": 0.7725770570354701
+        },
+        {
+          "frame_index": 103,
+          "person_count": 3,
+          "max_pair_iou": 0.47043273574385114,
+          "max_overlap_over_smaller": 0.7725762804638664
+        },
+        {
+          "frame_index": 105,
+          "person_count": 3,
+          "max_pair_iou": 0.26125230587919646,
+          "max_overlap_over_smaller": 0.42239636183127655
+        },
+        {
+          "frame_index": 106,
+          "person_count": 3,
+          "max_pair_iou": 0.2933617119176849,
+          "max_overlap_over_smaller": 0.4595681234732504
+        },
+        {
+          "frame_index": 107,
+          "person_count": 3,
+          "max_pair_iou": 0.3046517608389273,
+          "max_overlap_over_smaller": 0.4832273856763729
+        },
+        {
+          "frame_index": 108,
+          "person_count": 3,
+          "max_pair_iou": 0.5008874876247379,
+          "max_overlap_over_smaller": 0.6854980400749537
+        },
+        {
+          "frame_index": 121,
+          "person_count": 3,
+          "max_pair_iou": 0.5900405096358653,
+          "max_overlap_over_smaller": 0.8532711069707544
+        },
+        {
+          "frame_index": 122,
+          "person_count": 3,
+          "max_pair_iou": 0.5110486962424128,
+          "max_overlap_over_smaller": 0.7909700918513185
+        },
+        {
+          "frame_index": 123,
+          "person_count": 3,
+          "max_pair_iou": 0.5408346323874597,
+          "max_overlap_over_smaller": 0.8148249683342353
+        },
+        {
+          "frame_index": 124,
+          "person_count": 3,
+          "max_pair_iou": 0.27979513607973444,
+          "max_overlap_over_smaller": 0.5042001333247137
+        },
+        {
+          "frame_index": 127,
+          "person_count": 3,
+          "max_pair_iou": 0.2908138466364544,
+          "max_overlap_over_smaller": 0.6210361888567324
+        },
+        {
+          "frame_index": 128,
+          "person_count": 3,
+          "max_pair_iou": 0.29890685230543934,
+          "max_overlap_over_smaller": 0.6279913751101125
+        },
+        {
+          "frame_index": 129,
+          "person_count": 3,
+          "max_pair_iou": 0.5319336034546817,
+          "max_overlap_over_smaller": 0.8718099086137334
+        },
+        {
+          "frame_index": 130,
+          "person_count": 3,
+          "max_pair_iou": 0.5400288958762762,
+          "max_overlap_over_smaller": 0.9130414450275213
+        },
+        {
+          "frame_index": 135,
+          "person_count": 3,
+          "max_pair_iou": 0.48670846439423243,
+          "max_overlap_over_smaller": 0.8080820383456337
+        },
+        {
+          "frame_index": 136,
+          "person_count": 3,
+          "max_pair_iou": 0.5603122889475946,
+          "max_overlap_over_smaller": 0.9087107966021845
+        },
+        {
+          "frame_index": 137,
+          "person_count": 3,
+          "max_pair_iou": 0.5712250487599481,
+          "max_overlap_over_smaller": 0.8649214604302801
+        },
+        {
+          "frame_index": 138,
+          "person_count": 3,
+          "max_pair_iou": 0.5496734379304161,
+          "max_overlap_over_smaller": 0.9280563352093281
+        },
+        {
+          "frame_index": 139,
+          "person_count": 3,
+          "max_pair_iou": 0.3757976622480334,
+          "max_overlap_over_smaller": 0.7962981612831476
+        },
+        {
+          "frame_index": 140,
+          "person_count": 3,
+          "max_pair_iou": 0.24671744927224054,
+          "max_overlap_over_smaller": 0.5544062816525523
+        },
+        {
+          "frame_index": 199,
+          "person_count": 3,
+          "max_pair_iou": 0.5866199893560758,
+          "max_overlap_over_smaller": 1.0
+        },
+        {
+          "frame_index": 200,
+          "person_count": 3,
+          "max_pair_iou": 0.5844661547544588,
+          "max_overlap_over_smaller": 1.0
+        },
+        {
+          "frame_index": 205,
+          "person_count": 2,
+          "max_pair_iou": 0.540255493347977,
+          "max_overlap_over_smaller": 0.9069258673971913
+        },
+        {
+          "frame_index": 206,
+          "person_count": 2,
+          "max_pair_iou": 0.48490327068891226,
+          "max_overlap_over_smaller": 0.6949157119639806
+        },
+        {
+          "frame_index": 303,
+          "person_count": 3,
+          "max_pair_iou": 0.5053935401637487,
+          "max_overlap_over_smaller": 0.9386303106428014
+        },
+        {
+          "frame_index": 304,
+          "person_count": 3,
+          "max_pair_iou": 0.6237459900222418,
+          "max_overlap_over_smaller": 0.9522765080674175
+        },
+        {
+          "frame_index": 305,
+          "person_count": 3,
+          "max_pair_iou": 0.5621541940481368,
+          "max_overlap_over_smaller": 0.8950751714387496
+        }
+      ],
+      "risk_note": "Overlap risk is a detector/crop upstream signal; this script does not judge identity correctness."
+    },
+    {
+      "path": "D:\\orchard_farmer_group1\\docs\\video_detection_json\\round2_car_video.json",
+      "frame_count": 124,
+      "person_detection_count": 91,
+      "multi_person_frames": 8,
+      "multi_person_frame_ratio": 0.06451612903225806,
+      "mean_persons_per_frame": 0.7338709677419355,
+      "mean_confidence": 0.6463366023131779,
+      "overlap_frames_iou_threshold": 0.25,
+      "overlap_frames_gt_iou_threshold": 6,
+      "overlap_frames_overlap_smaller_threshold": 0.55,
+      "overlap_frames_gt_overlap_smaller_threshold": 7,
+      "max_pair_iou": 0.5543333908482067,
+      "max_overlap_over_smaller": 1.0,
+      "risky_pair_count": 10,
+      "containment_like_pair_count": 8,
+      "score_gap_suppression_candidate_count": 7,
+      "simulated_suppressed_detection_count": 7,
+      "simulated_sanitized_person_detection_count": 84,
+      "containment_overlap_threshold": 0.9,
+      "score_gap_threshold": 0.18,
+      "risky_frame_examples": [
+        {
+          "frame_index": 2,
+          "person_count": 2,
+          "max_pair_iou": 0.4414470236295459,
+          "max_overlap_over_smaller": 0.733437150417007
+        },
+        {
+          "frame_index": 46,
+          "person_count": 2,
+          "max_pair_iou": 0.4734280927548834,
+          "max_overlap_over_smaller": 0.7711900130624358
+        },
+        {
+          "frame_index": 51,
+          "person_count": 3,
+          "max_pair_iou": 0.48580960352037844,
+          "max_overlap_over_smaller": 1.0
+        },
+        {
+          "frame_index": 55,
+          "person_count": 2,
+          "max_pair_iou": 0.3775248154471424,
+          "max_overlap_over_smaller": 1.0
+        },
+        {
+          "frame_index": 56,
+          "person_count": 2,
+          "max_pair_iou": 0.5190107792784635,
+          "max_overlap_over_smaller": 0.9989592718993706
+        },
+        {
+          "frame_index": 57,
+          "person_count": 3,
+          "max_pair_iou": 0.5543333908482067,
+          "max_overlap_over_smaller": 0.9940865331198527
+        },
+        {
+          "frame_index": 58,
+          "person_count": 2,
+          "max_pair_iou": 0.22783497282644588,
+          "max_overlap_over_smaller": 0.9928999069150836
+        }
+      ],
+      "risk_note": "Overlap risk is a detector/crop upstream signal; this script does not judge identity correctness."
+    },
+    {
+      "path": "D:\\orchard_farmer_group1\\docs\\video_detection_json\\round2_orchard_video.json",
+      "frame_count": 167,
+      "person_detection_count": 165,
+      "multi_person_frames": 6,
+      "multi_person_frame_ratio": 0.03592814371257485,
+      "mean_persons_per_frame": 0.9880239520958084,
+      "mean_confidence": 0.6468436353134387,
+      "overlap_frames_iou_threshold": 0.25,
+      "overlap_frames_gt_iou_threshold": 4,
+      "overlap_frames_overlap_smaller_threshold": 0.55,
+      "overlap_frames_gt_overlap_smaller_threshold": 4,
+      "max_pair_iou": 0.5979715226741135,
+      "max_overlap_over_smaller": 0.9906004646507314,
+      "risky_pair_count": 4,
+      "containment_like_pair_count": 3,
+      "score_gap_suppression_candidate_count": 1,
+      "simulated_suppressed_detection_count": 1,
+      "simulated_sanitized_person_detection_count": 164,
+      "containment_overlap_threshold": 0.9,
+      "score_gap_threshold": 0.18,
+      "risky_frame_examples": [
+        {
+          "frame_index": 31,
+          "person_count": 2,
+          "max_pair_iou": 0.5979715226741135,
+          "max_overlap_over_smaller": 0.9906004646507314
+        },
+        {
+          "frame_index": 35,
+          "person_count": 2,
+          "max_pair_iou": 0.5875506371121,
+          "max_overlap_over_smaller": 0.9703954329147239
+        },
+        {
+          "frame_index": 42,
+          "person_count": 2,
+          "max_pair_iou": 0.596533584175285,
+          "max_overlap_over_smaller": 0.989489273613
+        },
+        {
+          "frame_index": 89,
+          "person_count": 2,
+          "max_pair_iou": 0.3357997046171232,
+          "max_overlap_over_smaller": 0.5686124258529567
+        }
+      ],
+      "risk_note": "Overlap risk is a detector/crop upstream signal; this script does not judge identity correctness."
+    }
+  ],
+  "summary": {
+    "files_with_overlap_iou_risk": 3,
+    "files_with_overlap_over_smaller_risk": 3,
+    "total_containment_like_pairs": 21,
+    "total_score_gap_suppression_candidates": 15,
+    "total_simulated_suppressed_detections": 15
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "video": "C:\\Users\\ASUS\\Desktop\\test_video.mp4",
+  "target_state": "C:\\Users\\ASUS\\Desktop\\tracking_handoff_to_yolo_reid\\tracking_handoff_to_yolo_reid\\outputs\\orchard_yolo_reid_full_video_eval\\target_state.jsonl",
+  "out_video": "C:\\Users\\ASUS\\Desktop\\tracking_handoff_to_yolo_reid\\tracking_handoff_to_yolo_reid\\outputs\\orchard_yolo_reid_full_video_eval\\handoff_full_video_eval.mp4",
+  "fps": 30.165180524728548,
+  "width": 720,
+  "height": 1280,
+  "target_state_rows": 442,
+  "written_frames": 442,
+  "key_frames": [
+    121,
+    201,
+    203,
+    207,
+    441
+  ],
+  "missing_target_row_count": 0,
+  "missing_target_row_examples": []
+}

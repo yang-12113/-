@@ -1,0 +1,21 @@
+{
+  "adapter": "OrchardReIDAdapter",
+  "runtime_config_path": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.json",
+  "input_size": [
+    256,
+    128
+  ],
+  "embedding_dim": 512,
+  "similarity_threshold": 0.6,
+  "started_at_local": "2026-04-24T18:07:40",
+  "calls": 935,
+  "invalid_crops": 0,
+  "crop_width_min": 20.0,
+  "crop_width_max": 231.0,
+  "crop_height_min": 122.0,
+  "crop_height_max": 586.0,
+  "embedding_dim_observed": 512,
+  "embedding_norm_min": 0.9999998807907104,
+  "embedding_norm_max": 1.0000001192092896,
+  "updated_at_local": "2026-04-24T18:08:10"
+}

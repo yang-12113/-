@@ -1,0 +1,71 @@
+﻿**********************
+Windows PowerShell 脚本开始
+开始时间: 20260424090313
+用户名: LAPTOP-948UTT37\ASUS
+RunAs 用户: LAPTOP-948UTT37\ASUS
+配置名称: 
+计算机: LAPTOP-948UTT37 (Microsoft Windows NT 10.0.26200.0)
+主机应用程序: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+进程 ID: 24436
+PSVersion: 5.1.26100.8115
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8115
+BuildVersion: 10.0.26100.8115
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+已启动脚本，输出文件为 D:\orchard_farmer_group1\docs\reid_dotvenv_dependency_fix_20260424_090313.txt
+PS C:\Users\ASUS> Write-Host "`n===== 1) Python env ====="
+
+===== 1) Python env =====
+PS C:\Users\ASUS> & $PY -c "import sys; print('executable=', sys.executable); print('version=', sys.version)"
+
+PS C:\Users\ASUS> Write-Host "`n===== 2) Install missing ReID CLI dependency: tensorboard ====="
+
+===== 2) Install missing ReID CLI dependency: tensorboard =====
+PS C:\Users\ASUS> & $PY -m pip install tensorboard
+
+PS C:\Users\ASUS> Write-Host "`n===== 3) Show tensorboard ====="
+
+===== 3) Show tensorboard =====
+PS C:\Users\ASUS> & $PY -m pip show tensorboard
+
+PS C:\Users\ASUS> Write-Host "`n===== 4) Import smoke ====="
+
+===== 4) Import smoke =====
+PS C:\Users\ASUS> & $PY -c "import torch; import tensorboard; import torchreid; print('torch=', torch.__version__); print('cuda=', torch.cuda.is_available()); print('torchreid_ok=True'); print('tensorboard_ok=True')"
+
+PS C:\Users\ASUS> Write-Host "`n===== 5) ReID CLI help smoke: run_case_runtime_cli ====="
+
+===== 5) ReID CLI help smoke: run_case_runtime_cli =====
+PS C:\Users\ASUS> & $PY "$RT\run_case_runtime_cli.py" --help
+
+PS C:\Users\ASUS> Write-Host "`n===== 6) ReID CLI help smoke: export latest target state ====="
+
+===== 6) ReID CLI help smoke: export latest target state =====
+PS C:\Users\ASUS> & $PY "$RT\export_case_latest_target_state_cli.py" --help
+
+PS C:\Users\ASUS> Write-Host "`n===== 7) ReID CLI help smoke: verify case runtime ====="
+
+===== 7) ReID CLI help smoke: verify case runtime =====
+PS C:\Users\ASUS> & $PY "$RT\verify_case_runtime_cli.py" --help
+
+PS C:\Users\ASUS> Write-Host "`n===== 8) pip check ====="
+
+===== 8) pip check =====
+PS C:\Users\ASUS> & $PY -m pip check
+
+PS C:\Users\ASUS> Write-Host "`n===== DONE ====="
+
+===== DONE =====
+PS C:\Users\ASUS> Write-Host "普通 .venv 的 ReID CLI 依赖补齐检查完成。"
+普通 .venv 的 ReID CLI 依赖补齐检查完成。
+PS C:\Users\ASUS> Write-Host "log = $LOG"
+log = D:\orchard_farmer_group1\docs\reid_dotvenv_dependency_fix_20260424_090313.txt
+PS C:\Users\ASUS> Stop-Transcript
+**********************
+Windows PowerShell 脚本结束
+结束时间: 20260424090329
+**********************

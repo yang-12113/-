@@ -1,0 +1,12 @@
+{
+  "data_yaml": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\data.yaml",
+  "dataset_root": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge",
+  "train_dir": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train",
+  "val_dir": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val",
+  "train_image_count": 3395,
+  "val_image_count": 210,
+  "missing_label_count": 0,
+  "names": {
+    "0": "person"
+  }
+}

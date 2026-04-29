@@ -1,0 +1,156 @@
+﻿[
+    {
+        "path":  "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  40530284,
+        "last_write_time":  "2026-04-20 21:33:40"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\last.pt",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  40530284,
+        "last_write_time":  "2026-04-20 21:33:40"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\args.yaml",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  1974,
+        "last_write_time":  "2026-04-20 19:51:00"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\results.csv",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  4609,
+        "last_write_time":  "2026-04-20 21:33:38"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\docs\\official_val__orchard_person_v7_clean_dedup_industrial_ft35_8963.json",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  967,
+        "last_write_time":  "2026-04-20 21:49:09"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\docs\\detector_candidate_vs_baseline_strict_compare.json",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  1050,
+        "last_write_time":  "2026-04-21 10:18:45"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\docs\\current_detector_runtime_entry.json",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  1090,
+        "last_write_time":  "2026-04-21 10:47:19"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\docs\\detector_handoff_entry.json",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  1999,
+        "last_write_time":  "2026-04-21 10:42:46"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\docs\\detector_candidate_predict_index.json",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  1494,
+        "last_write_time":  "2026-04-21 10:26:33"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\manifest\\freeze_manifest.json",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  2910,
+        "last_write_time":  "2026-04-21 10:22:58"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\scripts\\detector_mainline_common.py",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  3633,
+        "last_write_time":  "2026-04-20 17:35:44"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\scripts\\freeze_from_official_val.py",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  16626,
+        "last_write_time":  "2026-04-20 17:31:55"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\scripts\\bucket_orchard_frames_dense.py",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  3644,
+        "last_write_time":  "2026-04-20 17:34:07"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\scripts\\export_video_detection_json.py",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  8470,
+        "last_write_time":  "2026-04-20 22:05:58"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\scripts\\run_official_val.py",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  5335,
+        "last_write_time":  "2026-04-20 17:35:27"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\scripts\\run_val_dump.py",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  3361,
+        "last_write_time":  "2026-04-20 17:35:31"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\scripts\\train_industrial_sprint.py",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  1023,
+        "last_write_time":  "2026-04-20 19:50:47"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\scripts\\train_detector_mainline.py",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  3748,
+        "last_write_time":  "2026-04-20 17:35:07"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\scripts\\finalize_detector_predict_index.py",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  1538,
+        "last_write_time":  "2026-04-21 10:26:26"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\samples\\orchard_video.mp4",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  1301456,
+        "last_write_time":  "2026-04-18 14:11:52"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\raw\\orchard_mining\\frames_dense",
+        "exists":  true,
+        "type":  "dir",
+        "size_bytes":  null,
+        "last_write_time":  "2026-04-19 19:12:08"
+    },
+    {
+        "path":  "D:\\orchard_farmer_group1\\raw\\orchard_videos_from_car\\root\\yolo_test\\output.avi",
+        "exists":  true,
+        "type":  "file",
+        "size_bytes":  3627740,
+        "last_write_time":  "2026-04-19 19:00:47"
+    }
+]

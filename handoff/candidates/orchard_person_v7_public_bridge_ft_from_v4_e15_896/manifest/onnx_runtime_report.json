@@ -1,0 +1,48 @@
+{
+  "onnx_path": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_ft_from_v4_e15_896\\weights\\best.onnx",
+  "onnx": {
+    "version": "1.21.0",
+    "ir_version": 9,
+    "opset_imports": [
+      {
+        "domain": "ai.onnx",
+        "version": 19
+      }
+    ],
+    "check_model": "ok"
+  },
+  "onnxruntime": {
+    "version": "1.24.4",
+    "available_providers": [
+      "TensorrtExecutionProvider",
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "session_providers": [
+      "CPUExecutionProvider"
+    ],
+    "inputs": [
+      {
+        "name": "images",
+        "shape": [
+          1,
+          3,
+          896,
+          896
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "output0",
+        "shape": [
+          1,
+          5,
+          16464
+        ],
+        "type": "tensor(float)"
+      }
+    ]
+  }
+}

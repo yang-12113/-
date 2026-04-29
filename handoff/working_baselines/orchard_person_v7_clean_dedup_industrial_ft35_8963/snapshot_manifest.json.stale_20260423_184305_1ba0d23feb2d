@@ -1,0 +1,88 @@
+﻿{
+    "run_name":  "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+    "snapshot_dir":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963",
+    "file_count":  10,
+    "created_at":  "2026-04-22 21:15:06",
+    "files":  [
+                  {
+                      "key":  "freeze_manifest_json",
+                      "source_path":  "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\manifest\\freeze_manifest.json",
+                      "snapshot_path":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\freeze_manifest.json",
+                      "size_bytes":  2910,
+                      "last_write":  "2026-04-21 10:22:58",
+                      "sha256":  "86C59694FE1B090A7A29B23F4804233E49C830D3F28C19AC5DD0E042DEB7F721"
+                  },
+                  {
+                      "key":  "handoff_entry_json",
+                      "source_path":  "D:\\orchard_farmer_group1\\docs\\detector_handoff_entry.json",
+                      "snapshot_path":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\detector_handoff_entry.json",
+                      "size_bytes":  1999,
+                      "last_write":  "2026-04-21 10:42:46",
+                      "sha256":  "71D42B24FB5838B1356BBE80AE5FE984FAE14E01132871A3E73E47D572930D73"
+                  },
+                  {
+                      "key":  "last_pt",
+                      "source_path":  "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\last.pt",
+                      "snapshot_path":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\last.pt",
+                      "size_bytes":  40530284,
+                      "last_write":  "2026-04-20 21:33:40",
+                      "sha256":  "7463144CA96070DE4911787725ABD1772D29A9FE75B63B6FBF46F991BE3501AD"
+                  },
+                  {
+                      "key":  "official_val_json",
+                      "source_path":  "D:\\orchard_farmer_group1\\docs\\official_val__orchard_person_v7_clean_dedup_industrial_ft35_8963.json",
+                      "snapshot_path":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\official_val__orchard_person_v7_clean_dedup_industrial_ft35_8963.json",
+                      "size_bytes":  967,
+                      "last_write":  "2026-04-20 21:49:09",
+                      "sha256":  "7C0D8539867966A9D52A3A04383189906F9E7231EC42E8437F3A76C16BAA68A8"
+                  },
+                  {
+                      "key":  "runtime_entry_json",
+                      "source_path":  "D:\\orchard_farmer_group1\\docs\\current_detector_runtime_entry.json",
+                      "snapshot_path":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\current_detector_runtime_entry.json",
+                      "size_bytes":  1090,
+                      "last_write":  "2026-04-21 10:47:19",
+                      "sha256":  "73C54ABBDA989B109B9A07FB7FA8044A4D5E0CAE65875B9C7F7AC1FD801B278D"
+                  },
+                  {
+                      "key":  "predict_index_json",
+                      "source_path":  "D:\\orchard_farmer_group1\\docs\\detector_candidate_predict_index.json",
+                      "snapshot_path":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\detector_candidate_predict_index.json",
+                      "size_bytes":  1494,
+                      "last_write":  "2026-04-22 16:16:46",
+                      "sha256":  "8B5F7EF086819C90CACAE367A1A6B743B002448E0EC65E2D4C0F33D30482C08E"
+                  },
+                  {
+                      "key":  "best_pt",
+                      "source_path":  "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+                      "snapshot_path":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\best.pt",
+                      "size_bytes":  40530284,
+                      "last_write":  "2026-04-20 21:33:40",
+                      "sha256":  "47FEE21C111DA17F3D7BDE20E2C22A8D9DF7ACE0F3B2CE013BD694C13BE7361B"
+                  },
+                  {
+                      "key":  "args_yaml",
+                      "source_path":  "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\args.yaml",
+                      "snapshot_path":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\args.yaml",
+                      "size_bytes":  1974,
+                      "last_write":  "2026-04-20 19:51:00",
+                      "sha256":  "EAD649DAE6D014D9F1A46DF4789900565E118B9BCA0C7CB577BED28DB0342673"
+                  },
+                  {
+                      "key":  "results_csv",
+                      "source_path":  "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\results.csv",
+                      "snapshot_path":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\results.csv",
+                      "size_bytes":  4609,
+                      "last_write":  "2026-04-20 21:33:38",
+                      "sha256":  "2BBA8D3265C3717A5412F7D67EA1760BAE87A65463FA418A9BB760264F18037C"
+                  },
+                  {
+                      "key":  "strict_compare_json",
+                      "source_path":  "D:\\orchard_farmer_group1\\docs\\detector_candidate_vs_baseline_strict_compare.json",
+                      "snapshot_path":  "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\detector_candidate_vs_baseline_strict_compare.json",
+                      "size_bytes":  1050,
+                      "last_write":  "2026-04-21 10:18:45",
+                      "sha256":  "19EC2F39D960BBB53F6952F7990037F25E4CE94CCC65FB599EBB874CC081A7DF"
+                  }
+              ]
+}

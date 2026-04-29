@@ -1,0 +1,27 @@
+﻿{
+  "candidate_run": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "baseline_run": "orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896",
+  "candidate_metrics": {
+    "metrics/precision(B)": 0.810815367674281,
+    "metrics/recall(B)": 0.8433986443067029,
+    "metrics/mAP50(B)": 0.8893097711557734,
+    "metrics/mAP50-95(B)": 0.5984320356844239,
+    "fitness": 0.5984320356844239
+  },
+  "baseline_metrics": {
+    "metrics/precision(B)": 0.8299738108600621,
+    "metrics/recall(B)": 0.7841714407930767,
+    "metrics/mAP50(B)": 0.8551849109028116,
+    "metrics/mAP50-95(B)": 0.5446763154458316,
+    "fitness": 0.5446763154458316
+  },
+  "delta_candidate_minus_baseline": {
+    "precision": -0.019158443185781082,
+    "recall": 0.0592272035136262,
+    "map50": 0.0341248602529618,
+    "map50_95": 0.05375572023859232,
+    "fitness": 0.05375572023859232
+  },
+  "winner_by_map50_95": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "recommended_next": "Freeze the current winner orchard_person_v7_clean_dedup_industrial_ft35_8963 as the working detector baseline, keep conf030 predict artifacts, and treat ONNX only as smoke-level evidence."
+}

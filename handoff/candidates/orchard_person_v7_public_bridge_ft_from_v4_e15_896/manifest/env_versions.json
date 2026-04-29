@@ -1,0 +1,25 @@
+{
+  "python": "3.11.5 (tags/v3.11.5:cce6ba9, Aug 24 2023, 14:38:34) [MSC v.1936 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "torch": {
+    "version": "2.7.1+cu118",
+    "cuda_available": true,
+    "torch_cuda": "11.8",
+    "device_count": 1,
+    "device_name_0": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "ultralytics": {
+    "version": "8.4.38"
+  },
+  "onnx": {
+    "version": "1.21.0"
+  },
+  "onnxruntime": {
+    "version": "1.24.4",
+    "available_providers": [
+      "TensorrtExecutionProvider",
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  }
+}

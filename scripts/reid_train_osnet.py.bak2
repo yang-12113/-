@@ -1,0 +1,285 @@
+﻿from __future__ import annotations
+
+import argparse
+import csv
+import json
+import logging
+import sys
+import traceback
+from collections import defaultdict
+from pathlib import Path
+
+LOGGER = logging.getLogger("reid_train_osnet")
+DATASET_CONTEXT: dict[str, object] = {}
+
+
+def configure_logging(verbose: bool) -> None:
+    logging.basicConfig(
+        level=logging.DEBUG if verbose else logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(message)s",
+        datefmt="%H:%M:%S",
+    )
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Torchreid OSNet dry-run / smoke-train entry.")
+    parser.add_argument("--train-csv", default=r"D:\orchard_farmer_group1\reid\data\splits\train.csv")
+    parser.add_argument("--val-csv", default=r"D:\orchard_farmer_group1\reid\data\splits\val.csv")
+    parser.add_argument("--save-dir", default=r"D:\orchard_farmer_group1\reid\outputs\osnet_smoke")
+    parser.add_argument("--report-json", default=r"D:\orchard_farmer_group1\reid\outputs\train_ready_report.json")
+    parser.add_argument("--model-name", default="osnet_x0_25")
+    parser.add_argument("--height", type=int, default=256)
+    parser.add_argument("--width", type=int, default=128)
+    parser.add_argument("--batch-size-train", type=int, default=8)
+    parser.add_argument("--batch-size-test", type=int, default=16)
+    parser.add_argument("--workers", type=int, default=0)
+    parser.add_argument("--lr", type=float, default=3e-4)
+    parser.add_argument("--max-epoch", type=int, default=1)
+    parser.add_argument("--eval-freq", type=int, default=1)
+    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--verbose", action="store_true")
+    return parser.parse_args()
+
+
+def ensure_parent(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+
+def safe_int(value: object, default: int = -1) -> int:
+    try:
+        return int(float(str(value)))
+    except Exception:
+        return default
+
+
+def load_csv_rows(path: Path) -> list[dict[str, str]]:
+    if not path.exists():
+        raise FileNotFoundError(f"CSV not found: {path}")
+    with path.open("r", encoding="utf-8", newline="") as file:
+        reader = csv.DictReader(file)
+        rows = list(reader)
+    if not rows:
+        raise ValueError(f"CSV is empty: {path}")
+    return rows
+
+
+def normalize_path(path_text: str) -> str:
+    return str(Path(path_text).resolve())
+
+
+def build_reid_splits(train_rows: list[dict[str, str]], val_rows: list[dict[str, str]]) -> dict[str, object]:
+    train_by_pid: dict[int, list[dict[str, str]]] = defaultdict(list)
+    val_by_pid: dict[int, list[dict[str, str]]] = defaultdict(list)
+
+    for row in train_rows:
+        pid = safe_int(row.get("person_id"), default=-1)
+        if pid >= 0:
+            train_by_pid[pid].append(row)
+
+    for row in val_rows:
+        pid = safe_int(row.get("person_id"), default=-1)
+        if pid >= 0:
+            val_by_pid[pid].append(row)
+
+    if not train_by_pid:
+        raise ValueError("No valid train person_id found.")
+    if not val_by_pid:
+        raise ValueError("No valid val person_id found.")
+
+    train_pid2label = {pid: idx for idx, pid in enumerate(sorted(train_by_pid.keys()))}
+
+    train_list: list[tuple[str, int, int]] = []
+    for pid in sorted(train_by_pid.keys()):
+        for row in train_by_pid[pid]:
+            img_path = normalize_path(str(row["image_path"]))
+            camid = safe_int(row.get("camera_id"), default=0)
+            train_list.append((img_path, train_pid2label[pid], camid))
+
+    query_list: list[tuple[str, int, int]] = []
+    gallery_list: list[tuple[str, int, int]] = []
+    val_singletons = 0
+
+    for pid in sorted(val_by_pid.keys()):
+        items = val_by_pid[pid]
+        items = sorted(items, key=lambda r: normalize_path(str(r["image_path"])).lower())
+
+        if len(items) < 2:
+            val_singletons += 1
+            continue
+
+        first = items[0]
+        query_list.append((normalize_path(str(first["image_path"])), pid, 0))
+
+        for row in items[1:]:
+            gallery_list.append((normalize_path(str(row["image_path"])), pid, 1))
+
+    if not query_list:
+        raise ValueError("No valid query set could be built from val.csv.")
+    if not gallery_list:
+        raise ValueError("No valid gallery set could be built from val.csv.")
+
+    return {
+        "train": train_list,
+        "query": query_list,
+        "gallery": gallery_list,
+        "stats": {
+            "train_rows": len(train_list),
+            "query_rows": len(query_list),
+            "gallery_rows": len(gallery_list),
+            "train_ids": len(train_pid2label),
+            "val_ids": len(val_by_pid),
+            "val_singletons_skipped": val_singletons,
+        },
+    }
+
+
+def write_report(report_path: Path, payload: dict[str, object]) -> None:
+    ensure_parent(report_path)
+    report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def main() -> int:
+    args = parse_args()
+    configure_logging(args.verbose)
+
+    train_csv = Path(args.train_csv).resolve()
+    val_csv = Path(args.val_csv).resolve()
+    save_dir = Path(args.save_dir).resolve()
+    report_json = Path(args.report_json).resolve()
+
+    report: dict[str, object] = {
+        "status": "started",
+        "train_csv": str(train_csv),
+        "val_csv": str(val_csv),
+        "save_dir": str(save_dir),
+        "report_json": str(report_json),
+        "model_name": args.model_name,
+        "dry_run": args.dry_run,
+        "torch_available": False,
+        "torchreid_available": False,
+        "model_built": False,
+        "datamanager_built": False,
+        "engine_built": False,
+    }
+
+    try:
+        train_rows = load_csv_rows(train_csv)
+        val_rows = load_csv_rows(val_csv)
+        split_pack = build_reid_splits(train_rows, val_rows)
+        report.update(split_pack["stats"])
+
+        import torch
+        report["torch_available"] = True
+        report["torch_version"] = torch.__version__
+        report["cuda_available"] = bool(torch.cuda.is_available())
+        report["cuda_device_count"] = int(torch.cuda.device_count())
+
+        use_gpu = bool(torch.cuda.is_available() and args.device.lower().startswith("cuda"))
+        report["use_gpu"] = use_gpu
+        if use_gpu:
+            report["cuda_device_name"] = torch.cuda.get_device_name(0)
+
+        import torchreid
+        report["torchreid_available"] = True
+        report["torchreid_version"] = getattr(torchreid, "__version__", "unknown")
+
+        from torchreid.data import ImageDataset, register_image_dataset, ImageDataManager
+
+        DATASET_CONTEXT["train"] = split_pack["train"]
+        DATASET_CONTEXT["query"] = split_pack["query"]
+        DATASET_CONTEXT["gallery"] = split_pack["gallery"]
+
+        class OrchardReIDMVP(ImageDataset):
+            dataset_dir = "orchard_reid_mvp"
+
+            def __init__(self, root="", **kwargs):
+                train = DATASET_CONTEXT["train"]
+                query = DATASET_CONTEXT["query"]
+                gallery = DATASET_CONTEXT["gallery"]
+                super().__init__(train, query, gallery, **kwargs)
+
+        dataset_name = "orchard_reid_mvp"
+        try:
+            register_image_dataset(dataset_name, OrchardReIDMVP)
+        except ValueError:
+            pass
+
+        datamanager = ImageDataManager(
+            root=".",
+            sources=dataset_name,
+            targets=dataset_name,
+            height=args.height,
+            width=args.width,
+            batch_size_train=args.batch_size_train,
+            batch_size_test=args.batch_size_test,
+            workers=args.workers,
+            transforms=["random_flip", "color_jitter"],
+            use_gpu=use_gpu,
+            train_sampler="RandomSampler",
+        )
+        report["datamanager_built"] = True
+        report["num_train_pids"] = int(datamanager.num_train_pids)
+        report["num_train_cams"] = int(datamanager.num_train_cams)
+
+        model = torchreid.models.build_model(
+            name=args.model_name,
+            num_classes=datamanager.num_train_pids,
+            loss="softmax",
+            pretrained=True,
+        )
+        if use_gpu:
+            model = model.cuda()
+        report["model_built"] = True
+
+        optimizer = torchreid.optim.build_optimizer(
+            model,
+            optim="adam",
+            lr=args.lr,
+        )
+        scheduler = torchreid.optim.build_lr_scheduler(
+            optimizer,
+            lr_scheduler="single_step",
+            stepsize=max(1, args.max_epoch),
+        )
+
+        engine = torchreid.engine.ImageSoftmaxEngine(
+            datamanager,
+            model,
+            optimizer=optimizer,
+            scheduler=scheduler,
+            use_gpu=use_gpu,
+            label_smooth=True,
+        )
+        report["engine_built"] = True
+
+        if args.dry_run:
+            report["status"] = "dry_run_ok"
+            write_report(report_json, report)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0
+
+        save_dir.mkdir(parents=True, exist_ok=True)
+        engine.run(
+            save_dir=str(save_dir),
+            max_epoch=args.max_epoch,
+            eval_freq=args.eval_freq,
+            print_freq=10,
+            test_only=False,
+        )
+        report["status"] = "train_run_finished"
+        write_report(report_json, report)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+
+    except Exception as exc:
+        report["status"] = "failed"
+        report["error"] = str(exc)
+        report["traceback"] = traceback.format_exc()
+        write_report(report_json, report)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

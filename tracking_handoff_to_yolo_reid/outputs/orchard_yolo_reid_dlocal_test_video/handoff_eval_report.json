@@ -1,0 +1,1053 @@
+{
+  "decision": "needs_manual_video_review",
+  "decision_reasons": [
+    "Automatic metrics passed hard gates, but handoff TargetManager lacks rootfix_v2 suspicious-crop protection and target identity semantics; review rendered key frames before bridge precheck."
+  ],
+  "schema_mapping": {
+    "handoff_visible_like": "valid=true and state in {tracking,reidentified}",
+    "handoff_uncertain_like": "valid=true and state in {occluded,extrapolated}",
+    "handoff_lost_like": "valid=false or state=lost",
+    "runtime_visible_like": "visibility_state=BOUND_VISIBLE",
+    "runtime_uncertain_like": "visibility_state=BOUND_UNCERTAIN",
+    "runtime_lost_like": "visibility_state=BOUND_LOST",
+    "identity_warning": "handoff target_id is not equivalent to runtime target_identity_id"
+  },
+  "handoff": {
+    "path": "D:\\orchard_farmer_group1\\tracking_handoff_to_yolo_reid\\outputs\\orchard_yolo_reid_dlocal_test_video\\target_state.jsonl",
+    "rows": 442,
+    "first_row": {
+      "timestamp": 0.0,
+      "frame_id": 0,
+      "valid": true,
+      "target_id": 1,
+      "bbox": [
+        457.51,
+        521.671,
+        606.815,
+        979.443
+      ],
+      "center": [
+        532.163,
+        750.557
+      ],
+      "area": 68347.648,
+      "confidence": 0.8911,
+      "state": "tracking",
+      "lost_frames": 0,
+      "source": "bytetrack",
+      "reid_score": null
+    },
+    "last_row": {
+      "timestamp": 14.619504751131222,
+      "frame_id": 441,
+      "valid": true,
+      "target_id": 1,
+      "bbox": [
+        166.912,
+        534.93,
+        329.577,
+        1023.364
+      ],
+      "center": [
+        248.245,
+        779.147
+      ],
+      "area": 79451.117,
+      "confidence": 0.8649,
+      "state": "tracking",
+      "lost_frames": 0,
+      "source": "bytetrack",
+      "reid_score": null
+    },
+    "valid_counts": {
+      "valid": 442
+    },
+    "state_counts": {
+      "tracking": 431,
+      "reidentified": 6,
+      "occluded": 1,
+      "extrapolated": 4
+    },
+    "target_ids": [
+      1
+    ],
+    "target_id_stable": true,
+    "reidentified_count": 6,
+    "max_consecutive_invalid_or_lost": 0,
+    "max_consecutive_invalid": 0,
+    "max_consecutive_lost": 0,
+    "comparable_counts": {
+      "visible_like": 437,
+      "uncertain_like": 5,
+      "lost_like": 0
+    },
+    "keyframes": {
+      "121": {
+        "timestamp": 4.011247335344394,
+        "frame_id": 121,
+        "valid": true,
+        "target_id": 1,
+        "bbox": [
+          476.258,
+          540.88,
+          642.156,
+          1060.176
+        ],
+        "center": [
+          559.207,
+          800.528
+        ],
+        "area": 86150.168,
+        "confidence": 0.8061,
+        "state": "tracking",
+        "lost_frames": 0,
+        "source": "bytetrack",
+        "reid_score": null
+      },
+      "201": {
+        "timestamp": 6.663311689291101,
+        "frame_id": 201,
+        "valid": true,
+        "target_id": 1,
+        "bbox": [
+          374.235,
+          528.93,
+          539.512,
+          984.206
+        ],
+        "center": [
+          456.873,
+          756.568
+        ],
+        "area": 75246.651,
+        "confidence": 0.6647,
+        "state": "reidentified",
+        "lost_frames": 0,
+        "source": "bytetrack",
+        "reid_score": 0.8358
+      },
+      "203": {
+        "timestamp": 6.7296132981397685,
+        "frame_id": 203,
+        "valid": true,
+        "target_id": 1,
+        "bbox": [
+          347.467,
+          530.917,
+          514.046,
+          985.897
+        ],
+        "center": [
+          430.757,
+          758.407
+        ],
+        "area": 75790.113,
+        "confidence": 0.6842,
+        "state": "tracking",
+        "lost_frames": 0,
+        "source": "bytetrack",
+        "reid_score": null
+      },
+      "207": {
+        "timestamp": 6.862216515837104,
+        "frame_id": 207,
+        "valid": true,
+        "target_id": 1,
+        "bbox": [
+          387.012,
+          530.648,
+          534.57,
+          1046.409
+        ],
+        "center": [
+          460.791,
+          788.529
+        ],
+        "area": 76104.662,
+        "confidence": 0.6829,
+        "state": "tracking",
+        "lost_frames": 0,
+        "source": "bytetrack",
+        "reid_score": null
+      },
+      "441": {
+        "timestamp": 14.619504751131222,
+        "frame_id": 441,
+        "valid": true,
+        "target_id": 1,
+        "bbox": [
+          166.912,
+          534.93,
+          329.577,
+          1023.364
+        ],
+        "center": [
+          248.245,
+          779.147
+        ],
+        "area": 79451.117,
+        "confidence": 0.8649,
+        "state": "tracking",
+        "lost_frames": 0,
+        "source": "bytetrack",
+        "reid_score": null
+      }
+    },
+    "jump_stats": {
+      "center_jumps": [
+        {
+          "frame": 238,
+          "center_delta": 559.1290733891415,
+          "state": "reidentified"
+        },
+        {
+          "frame": 377,
+          "center_delta": 426.5752057797077,
+          "state": "reidentified"
+        },
+        {
+          "frame": 163,
+          "center_delta": 367.1855328985607,
+          "state": "reidentified"
+        },
+        {
+          "frame": 201,
+          "center_delta": 71.54761002297698,
+          "state": "reidentified"
+        },
+        {
+          "frame": 321,
+          "center_delta": 43.22593066667275,
+          "state": "reidentified"
+        },
+        {
+          "frame": 259,
+          "center_delta": 36.230430745438326,
+          "state": "tracking"
+        },
+        {
+          "frame": 239,
+          "center_delta": 35.66149695399792,
+          "state": "tracking"
+        },
+        {
+          "frame": 275,
+          "center_delta": 33.4169032975828,
+          "state": "tracking"
+        },
+        {
+          "frame": 276,
+          "center_delta": 27.201650611681554,
+          "state": "tracking"
+        },
+        {
+          "frame": 207,
+          "center_delta": 24.80698903535049,
+          "state": "tracking"
+        }
+      ],
+      "area_jumps": [
+        {
+          "frame": 259,
+          "area_delta": 20670.316,
+          "area_ratio": 0.7159586059488984,
+          "state": "tracking"
+        },
+        {
+          "frame": 275,
+          "area_delta": 19559.975,
+          "area_ratio": 1.5062623647493516,
+          "state": "tracking"
+        },
+        {
+          "frame": 276,
+          "area_delta": 17598.820999999996,
+          "area_ratio": 1.302405925738666,
+          "state": "tracking"
+        },
+        {
+          "frame": 238,
+          "area_delta": 16036.843999999997,
+          "area_ratio": 0.695934859614753,
+          "state": "reidentified"
+        },
+        {
+          "frame": 260,
+          "area_delta": 11646.136999999995,
+          "area_ratio": 0.776473766397681,
+          "state": "tracking"
+        },
+        {
+          "frame": 163,
+          "area_delta": 11371.827999999994,
+          "area_ratio": 1.1983824952956277,
+          "state": "reidentified"
+        },
+        {
+          "frame": 241,
+          "area_delta": 10560.731,
+          "area_ratio": 1.198209332667301,
+          "state": "tracking"
+        },
+        {
+          "frame": 360,
+          "area_delta": 10488.943,
+          "area_ratio": 0.8925823176056736,
+          "state": "tracking"
+        },
+        {
+          "frame": 292,
+          "area_delta": 10150.441000000006,
+          "area_ratio": 1.1441715508398247,
+          "state": "tracking"
+        },
+        {
+          "frame": 262,
+          "area_delta": 9682.248,
+          "area_ratio": 1.2559402347013873,
+          "state": "tracking"
+        }
+      ],
+      "speed_jumps": [
+        {
+          "frame": 238,
+          "speed_delta": 553.3564461709677,
+          "speed": 559.1290733891415,
+          "state": "reidentified"
+        },
+        {
+          "frame": 239,
+          "speed_delta": 523.4675764351435,
+          "speed": 35.66149695399792,
+          "state": "tracking"
+        },
+        {
+          "frame": 377,
+          "speed_delta": 419.5792776783047,
+          "speed": 426.5752057797077,
+          "state": "reidentified"
+        },
+        {
+          "frame": 378,
+          "speed_delta": 415.20847410345175,
+          "speed": 11.366731676255943,
+          "state": "tracking"
+        },
+        {
+          "frame": 164,
+          "speed_delta": 365.6975759099349,
+          "speed": 1.4879569886257713,
+          "state": "tracking"
+        },
+        {
+          "frame": 163,
+          "speed_delta": 361.62971396702596,
+          "speed": 367.1855328985607,
+          "state": "reidentified"
+        },
+        {
+          "frame": 201,
+          "speed_delta": 64.83873321683424,
+          "speed": 71.54761002297698,
+          "state": "reidentified"
+        },
+        {
+          "frame": 202,
+          "speed_delta": 53.71737771938654,
+          "speed": 17.830232303590442,
+          "state": "tracking"
+        },
+        {
+          "frame": 322,
+          "speed_delta": 37.39634774848726,
+          "speed": 5.829582918185493,
+          "state": "tracking"
+        },
+        {
+          "frame": 321,
+          "speed_delta": 36.26363758177609,
+          "speed": 43.22593066667275,
+          "state": "reidentified"
+        }
+      ]
+    }
+  },
+  "runtime_baselines": {
+    "rootfix_v2": {
+      "name": "rootfix_v2",
+      "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\mp4_detector_test_reid_rootfix_v2_no_sanitizer",
+      "rows": 442,
+      "run_summary_counts": {
+        "num_frames": 442,
+        "num_visible_frames": 248,
+        "num_uncertain_frames": 183,
+        "num_lost_frames": 11,
+        "num_tracks_records": 944,
+        "num_identity_records": 944,
+        "num_unique_identity_ids": 10
+      },
+      "state_counts": {
+        "BOUND_VISIBLE": 248,
+        "BOUND_UNCERTAIN": 183,
+        "BOUND_LOST": 11
+      },
+      "target_identity_ids": [
+        1
+      ],
+      "target_track_ids": [
+        1,
+        2,
+        4,
+        5,
+        9
+      ],
+      "comparable_counts": {
+        "visible_like": 248,
+        "uncertain_like": 183,
+        "lost_like": 11
+      },
+      "first_row": {
+        "frame_index": 0,
+        "target_locked": true,
+        "target_identity_id": 1,
+        "target_track_id": 1,
+        "target_bbox_xyxy": [
+          457.51043701171875,
+          521.67138671875,
+          606.8150634765625,
+          979.443359375
+        ],
+        "identity_score": 0.9999996757507325,
+        "visibility_state": "BOUND_VISIBLE",
+        "lost_age": 0
+      },
+      "last_row": {
+        "frame_index": 441,
+        "target_locked": true,
+        "target_identity_id": 1,
+        "target_track_id": 9,
+        "target_bbox_xyxy": [
+          411.8294982910156,
+          537.222900390625,
+          548.0452880859375,
+          1037.7757568359375
+        ],
+        "identity_score": 0.9068729408301476,
+        "visibility_state": "BOUND_VISIBLE",
+        "lost_age": 0
+      },
+      "keyframes": {
+        "121": {
+          "frame_index": 121,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 4,
+          "target_bbox_xyxy": [
+            449.5266418457031,
+            531.9390258789062,
+            589.8042602539062,
+            1047.1134033203125
+          ],
+          "identity_score": 0.7024288931603414,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0
+        },
+        "201": {
+          "frame_index": 201,
+          "target_locked": false,
+          "target_identity_id": 1,
+          "target_track_id": 4,
+          "target_bbox_xyxy": null,
+          "identity_score": 0.7334038527230378,
+          "visibility_state": "BOUND_UNCERTAIN",
+          "lost_age": 1
+        },
+        "203": {
+          "frame_index": 203,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 2,
+          "target_bbox_xyxy": [
+            356.2696228027344,
+            532.13232421875,
+            501.95245361328125,
+            980.519775390625
+          ],
+          "identity_score": 0.7925424538338854,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0
+        },
+        "207": {
+          "frame_index": 207,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 5,
+          "target_bbox_xyxy": [
+            412.4310302734375,
+            530.94921875,
+            527.880615234375,
+            1048.33447265625
+          ],
+          "identity_score": 0.7453112624763704,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0
+        },
+        "441": {
+          "frame_index": 441,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 9,
+          "target_bbox_xyxy": [
+            411.8294982910156,
+            537.222900390625,
+            548.0452880859375,
+            1037.7757568359375
+          ],
+          "identity_score": 0.9068729408301476,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0
+        }
+      },
+      "jump_stats": {
+        "center_jumps": [
+          {
+            "frame": 212,
+            "center_delta": 87.90780732431203,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 135,
+            "center_delta": 72.62526632536186,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 118,
+            "center_delta": 72.60716144711907,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 203,
+            "center_delta": 69.94275635460468,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 207,
+            "center_delta": 66.11080273728939,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 423,
+            "center_delta": 64.1556119036135,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 107,
+            "center_delta": 54.19003131332903,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 108,
+            "center_delta": 50.38478662151726,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 211,
+            "center_delta": 40.96193418095618,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 436,
+            "center_delta": 35.861894832135526,
+            "state": "BOUND_VISIBLE"
+          }
+        ],
+        "area_jumps": [
+          {
+            "frame": 211,
+            "area_delta": 38119.60702415928,
+            "area_ratio": 0.48291399244549615,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 227,
+            "area_delta": 34004.34347574413,
+            "area_ratio": 0.6757636352080526,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 423,
+            "area_delta": 33027.416086539626,
+            "area_ratio": 1.9202932478888155,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 121,
+            "area_delta": 32311.353616710752,
+            "area_ratio": 1.80867173943182,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 139,
+            "area_delta": 31816.906129257524,
+            "area_ratio": 0.42981432865162156,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 104,
+            "area_delta": 31485.113244203952,
+            "area_ratio": 0.5018683836996117,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 118,
+            "area_delta": 29581.884117758702,
+            "area_ratio": 0.5866353268580079,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 206,
+            "area_delta": 25961.62211504951,
+            "area_ratio": 0.679074355502424,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 198,
+            "area_delta": 24633.499948384284,
+            "area_ratio": 0.680959466731307,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 125,
+            "area_delta": 22262.36190117166,
+            "area_ratio": 0.6526416876299173,
+            "state": "BOUND_VISIBLE"
+          }
+        ],
+        "speed_jumps": [
+          {
+            "frame": 213,
+            "speed_delta": 71.22920315181801,
+            "speed": 16.67860417249402,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 119,
+            "speed_delta": 70.76818846628542,
+            "speed": 1.838972980833645,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 118,
+            "speed_delta": 70.5466273620161,
+            "speed": 72.60716144711907,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 135,
+            "speed_delta": 66.65119863162923,
+            "speed": 72.62526632536186,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 136,
+            "speed_delta": 63.16407486848926,
+            "speed": 9.461191456872603,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 203,
+            "speed_delta": 61.5863493931354,
+            "speed": 69.94275635460468,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 424,
+            "speed_delta": 59.2836230579273,
+            "speed": 4.871988845686201,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 423,
+            "speed_delta": 57.4834340821608,
+            "speed": 64.1556119036135,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 208,
+            "speed_delta": 55.04338842366638,
+            "speed": 11.06741431362301,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 107,
+            "speed_delta": 52.02902093235092,
+            "speed": 54.19003131332903,
+            "state": "BOUND_VISIBLE"
+          }
+        ]
+      }
+    },
+    "bytetrack_probe": {
+      "name": "bytetrack_probe",
+      "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\mp4_detector_test_bytetrack_jsonl_probe_20260424_1515",
+      "rows": 442,
+      "run_summary_counts": {
+        "num_frames": 442,
+        "num_visible_frames": 247,
+        "num_uncertain_frames": 192,
+        "num_lost_frames": 3,
+        "num_tracks_records": 928,
+        "num_identity_records": 928,
+        "num_unique_identity_ids": 11
+      },
+      "state_counts": {
+        "BOUND_VISIBLE": 247,
+        "BOUND_UNCERTAIN": 192,
+        "BOUND_LOST": 3
+      },
+      "target_identity_ids": [
+        1
+      ],
+      "target_track_ids": [
+        1,
+        2,
+        4,
+        7,
+        19
+      ],
+      "comparable_counts": {
+        "visible_like": 247,
+        "uncertain_like": 192,
+        "lost_like": 3
+      },
+      "first_row": {
+        "frame_index": 0,
+        "target_locked": true,
+        "target_identity_id": 1,
+        "target_track_id": 1,
+        "target_bbox_xyxy": [
+          457.5104064941406,
+          521.67138671875,
+          606.8150634765625,
+          979.443359375
+        ],
+        "identity_score": 0.9999996488761395,
+        "visibility_state": "BOUND_VISIBLE",
+        "lost_age": 0
+      },
+      "last_row": {
+        "frame_index": 441,
+        "target_locked": true,
+        "target_identity_id": 1,
+        "target_track_id": 19,
+        "target_bbox_xyxy": [
+          405.5033264160156,
+          538.4669189453125,
+          552.8610229492188,
+          1038.7939453125
+        ],
+        "identity_score": 0.9095266612436822,
+        "visibility_state": "BOUND_VISIBLE",
+        "lost_age": 0
+      },
+      "keyframes": {
+        "121": {
+          "frame_index": 121,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 1,
+          "target_bbox_xyxy": [
+            476.2580261230469,
+            540.8795166015625,
+            548.320361328125,
+            1060.1756591796875
+          ],
+          "identity_score": 0.6821758848079272,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0
+        },
+        "201": {
+          "frame_index": 201,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 2,
+          "target_bbox_xyxy": [
+            374.2353210449219,
+            528.9299926757812,
+            539.5126342773438,
+            984.205810546875
+          ],
+          "identity_score": 0.762070316230746,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0
+        },
+        "203": {
+          "frame_index": 203,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 2,
+          "target_bbox_xyxy": [
+            347.466552734375,
+            530.916748046875,
+            514.046142578125,
+            985.896728515625
+          ],
+          "identity_score": 0.834721534544007,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0
+        },
+        "207": {
+          "frame_index": 207,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 7,
+          "target_bbox_xyxy": [
+            398.5650634765625,
+            530.1263427734375,
+            523.1744384765625,
+            1042.0350341796875
+          ],
+          "identity_score": 0.7649622481336857,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0
+        },
+        "441": {
+          "frame_index": 441,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 19,
+          "target_bbox_xyxy": [
+            405.5033264160156,
+            538.4669189453125,
+            552.8610229492188,
+            1038.7939453125
+          ],
+          "identity_score": 0.9095266612436822,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0
+        }
+      },
+      "jump_stats": {
+        "center_jumps": [
+          {
+            "frame": 137,
+            "center_delta": 64.61553223281628,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 118,
+            "center_delta": 63.15892619275909,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 421,
+            "center_delta": 49.25709532342365,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 200,
+            "center_delta": 47.73099117968837,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 207,
+            "center_delta": 39.50766463902202,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 141,
+            "center_delta": 32.94125136513516,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 104,
+            "center_delta": 31.64751911547496,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 201,
+            "center_delta": 30.57224574228003,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 436,
+            "center_delta": 25.074311927110497,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 227,
+            "center_delta": 23.835808808047453,
+            "state": "BOUND_VISIBLE"
+          }
+        ],
+        "area_jumps": [
+          {
+            "frame": 201,
+            "area_delta": 47253.99802846296,
+            "area_ratio": 2.688078918259663,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 200,
+            "area_delta": 44413.06428670345,
+            "area_ratio": 0.38660928057292476,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 104,
+            "area_delta": 31901.663371742965,
+            "area_ratio": 0.5442382199754805,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 122,
+            "area_delta": 28610.578104215092,
+            "area_ratio": 1.7645452688563066,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 118,
+            "area_delta": 23971.304522458762,
+            "area_ratio": 0.6048323774378911,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 141,
+            "area_delta": 21527.857538762633,
+            "area_ratio": 0.6118989109638454,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 207,
+            "area_delta": 21341.08744481951,
+            "area_ratio": 0.7493109331556187,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 144,
+            "area_delta": 19268.367816658254,
+            "area_ratio": 1.502343100591662,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 137,
+            "area_delta": 17958.101970949916,
+            "area_ratio": 1.429300331445764,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 126,
+            "area_delta": 16569.653949647436,
+            "area_ratio": 0.6948942762816988,
+            "state": "BOUND_VISIBLE"
+          }
+        ],
+        "speed_jumps": [
+          {
+            "frame": 119,
+            "speed_delta": 62.022399850034695,
+            "speed": 1.1365263427243923,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 137,
+            "speed_delta": 61.57772129533458,
+            "speed": 64.61553223281628,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 118,
+            "speed_delta": 61.25517652716113,
+            "speed": 63.15892619275909,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 138,
+            "speed_delta": 60.80646349541947,
+            "speed": 3.8090687373968097,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 421,
+            "speed_delta": 44.780373397360606,
+            "speed": 49.25709532342365,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 422,
+            "speed_delta": 42.02104210058876,
+            "speed": 7.236053222834889,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 200,
+            "speed_delta": 39.485365974627676,
+            "speed": 47.73099117968837,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 142,
+            "speed_delta": 29.90448601208714,
+            "speed": 3.0367653530480196,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 105,
+            "speed_delta": 28.476343166782918,
+            "speed": 3.1711759486920417,
+            "state": "BOUND_VISIBLE"
+          },
+          {
+            "frame": 104,
+            "speed_delta": 28.363209502131916,
+            "speed": 31.64751911547496,
+            "state": "BOUND_VISIBLE"
+          }
+        ]
+      }
+    }
+  },
+  "detector_summary": {
+    "adapter": "OrchardYOLODetector",
+    "model_path": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+    "imgsz": 896,
+    "conf_threshold": 0.3,
+    "iou": 0.6,
+    "device": "0",
+    "person_class_ids": [
+      0
+    ],
+    "started_at_local": "2026-04-24T18:14:22",
+    "frames": 442,
+    "frames_with_detections": 442,
+    "total_detections": 935,
+    "dropped_invalid_after_clamp": 0,
+    "score_min": 0.3010176122188568,
+    "score_max": 0.8987491130828857,
+    "class_counts": {
+      "0": 935
+    },
+    "updated_at_local": "2026-04-24T18:14:53"
+  },
+  "reid_summary": {
+    "adapter": "OrchardReIDAdapter",
+    "runtime_config_path": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.json",
+    "input_size": [
+      256,
+      128
+    ],
+    "embedding_dim": 512,
+    "similarity_threshold": 0.6,
+    "started_at_local": "2026-04-24T18:14:23",
+    "calls": 935,
+    "invalid_crops": 0,
+    "crop_width_min": 20.0,
+    "crop_width_max": 231.0,
+    "crop_height_min": 122.0,
+    "crop_height_max": 586.0,
+    "embedding_dim_observed": 512,
+    "embedding_norm_min": 0.9999998807907104,
+    "embedding_norm_max": 1.0000001192092896,
+    "updated_at_local": "2026-04-24T18:14:53"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "env": {
+    "python": "3.11.5 (tags/v3.11.5:cce6ba9, Aug 24 2023, 14:38:34) [MSC v.1936 64 bit (AMD64)]",
+    "torch": {
+      "version": "2.7.1+cu118",
+      "cuda_available": true,
+      "torch_cuda": "11.8",
+      "device_count": 1,
+      "device_name_0": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "cudnn_enabled": true,
+      "cudnn_version": 90100
+    },
+    "ultralytics_version": "8.4.38",
+    "nvidia_smi": {
+      "cmd": [
+        "nvidia-smi",
+        "--query-gpu=name,driver_version,memory.total,memory.used,utilization.gpu,utilization.memory,temperature.gpu",
+        "--format=csv,noheader,nounits"
+      ],
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 4060 Laptop GPU, 566.07, 8188, 26, 0, 0, 51\n",
+      "stderr": ""
+    }
+  },
+  "dataset_integrity": {
+    "data_yaml": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\data.yaml",
+    "dataset_root": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup",
+    "train_dir": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\train",
+    "val_dir": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\val",
+    "train_count": 2710,
+    "val_count": 210,
+    "train_missing_label_count": 0,
+    "val_missing_label_count": 0,
+    "train_internal_sha_dup_count": 0,
+    "val_internal_sha_dup_count": 0,
+    "train_val_sha_dup_count": 0,
+    "train_missing_label_examples": [],
+    "val_missing_label_examples": [],
+    "train_internal_sha_dup_examples": [],
+    "val_internal_sha_dup_examples": [],
+    "train_val_sha_dup_examples": [],
+    "train_images": [
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\train\\box_1--173-_jpg.rf.ad9bcb5acbef0014f48969ada70bc45a.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\train\\box_1--175-_jpg.rf.2913048b67289e4b2dae70f252b8b2f1.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\train\\box_1--177-_jpg.rf.88ccb6fbdf0b016d3a81a2e54822140f.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\train\\box_1--179-_jpg.rf.a73c2e5894e191b35021ccce0717b0a3.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\train\\box_1--181-_jpg.rf.e472fd703f02e6a434901d85a9235283.jpg"
+    ],
+    "val_images": [
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\val\\box_0_png.rf.c8a80a34764cce06537aca40b1060bea.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\val\\box_1--187-_jpg.rf.37e8499f57650dbb074e2a62c3a44e5e.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\val\\box_1--24-_jpg.rf.4a14cfa6a18b72f569d67e8dc9dd68fe.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\val\\box_1--313-_jpg.rf.1ccce9f8c364a648db00a5fc6362105a.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\images\\val\\box_1--321-_jpg.rf.a3a861c0a440bb2ae1acce23cfe12288.jpg"
+    ]
+  },
+  "image_decode_bench": {
+    "sample_count": 200,
+    "decode_ms_avg": 4.0190870012156665,
+    "decode_ms_p95": 15.4770000372082,
+    "resize_ms_avg": 1.499155000783503,
+    "width_min": 199,
+    "width_max": 1920,
+    "height_min": 256,
+    "height_max": 1080
+  },
+  "gpu_forward_bench": {
+    "iters": 30,
+    "avg_ms": 124.5583266679508,
+    "min_ms": 95.7477000192739,
+    "max_ms": 176.51469999691471,
+    "gpu_mem_allocated_mb": 243.15771484375,
+    "gpu_mem_reserved_mb": 1262.0
+  }
+}

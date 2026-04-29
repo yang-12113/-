@@ -1,0 +1,38 @@
+{
+  "date": "2026-04-22",
+  "scope": "Build a minimal regression pack from locked round2 evidence only. Do not invent generator scripts.",
+  "current_runtime_locked": {
+    "formal_entry": "D:\\orchard_farmer_group1\\reid\\runtime\\run_case01_runtime_entry.py",
+    "runtime_model_name": "osnet_x0_25",
+    "tracking_mode": "naive_iou",
+    "case_id": "case01_reentry_real"
+  },
+  "input_files": {
+    "lock_json": "D:\\orchard_farmer_group1\\docs\\handoff\\reid_round2_evidence_lock_2026-04-22.json",
+    "registry_csv": "D:\\orchard_farmer_group1\\docs\\handoff\\reid_round2_crop_registry_2026-04-22.csv",
+    "combined_review_index_csv": "D:\\orchard_farmer_group1\\reid\\round2_combined_review_v2\\combined_review_index.csv",
+    "cluster_pair_scores_csv": "D:\\orchard_farmer_group1\\reid\\round2_cluster_dedup\\cluster_pair_scores.csv"
+  },
+  "output_files": {
+    "minireg_manifest_csv": "D:\\orchard_farmer_group1\\docs\\handoff\\reid_round2_minireg_manifest_2026-04-22.csv",
+    "minireg_pack_json": "D:\\orchard_farmer_group1\\docs\\handoff\\reid_round2_minireg_pack_2026-04-22.json",
+    "minireg_pack_md": "D:\\orchard_farmer_group1\\docs\\handoff\\reid_round2_minireg_pack_2026-04-22.md"
+  },
+  "selection_policy": {
+    "cluster_representative_topk_per_cluster": 3,
+    "cross_source_pair_keep_all_sorted_by_similarity": true,
+    "generator_status_policy": "generator_not_found_yet"
+  },
+  "summary": {
+    "manifest_rows": 29,
+    "cluster_representative_rows": 23,
+    "cross_source_pair_rows": 6,
+    "source_counts": {
+      "orchard_video": 11,
+      "car_video": 7,
+      "frames_dense": 5,
+      "round2_cluster_dedup": 6
+    }
+  },
+  "note": "This is a regression pack built from locked evidence, not a newly generated round2 asset pipeline."
+}

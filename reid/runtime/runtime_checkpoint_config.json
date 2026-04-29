@@ -1,0 +1,9 @@
+{
+  "reid_checkpoint_path": "D:\\orchard_farmer_group1\\reid\\outputs\\mars_imageized_warmup\\model\\model.pth.tar-6",
+  "reid_model_name": "osnet_x0_25",
+  "reid_train_output_dir": "D:\\orchard_farmer_group1\\reid\\outputs\\mars_imageized_warmup",
+  "status": "checkpoint_ready_mars_warmup",
+  "checkpoint_role": "default_runtime_baseline",
+  "checkpoint_source": "external_mars_imageized_warmup_x0_25",
+  "note": "Default runtime checkpoint. Orchard smoke checkpoints are not promoted to default until true identity fine-tuning passes case regression."
+}

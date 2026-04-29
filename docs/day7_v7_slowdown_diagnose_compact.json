@@ -1,0 +1,78 @@
+﻿{
+    "env":  {
+                "python":  "3.11.5 (tags/v3.11.5:cce6ba9, Aug 24 2023, 14:38:34) [MSC v.1936 64 bit (AMD64)]",
+                "torch":  {
+                              "version":  "2.7.1+cu118",
+                              "cuda_available":  true,
+                              "torch_cuda":  "11.8",
+                              "device_count":  1,
+                              "device_name_0":  "NVIDIA GeForce RTX 4060 Laptop GPU",
+                              "cudnn_enabled":  true,
+                              "cudnn_version":  90100
+                          },
+                "ultralytics_version":  "8.4.38",
+                "nvidia_smi":  {
+                                   "cmd":  [
+                                               "nvidia-smi",
+                                               "--query-gpu=name,driver_version,memory.total,memory.used,utilization.gpu,utilization.memory,temperature.gpu",
+                                               "--format=csv,noheader,nounits"
+                                           ],
+                                   "returncode":  0,
+                                   "stdout":  "NVIDIA GeForce RTX 4060 Laptop GPU, 566.07, 8188, 26, 0, 0, 51\n",
+                                   "stderr":  ""
+                               }
+            },
+    "dataset_integrity":  {
+                              "train_count":  3186,
+                              "val_count":  210,
+                              "train_missing_label_count":  0,
+                              "val_missing_label_count":  0,
+                              "train_internal_sha_dup_count":  393,
+                              "val_internal_sha_dup_count":  0,
+                              "train_val_sha_dup_count":  0,
+                              "train_internal_sha_dup_examples":  [
+                                                                      {
+                                                                          "sha256":  "8380b967316d747331f43e86d0e4c54a85743977d2f29c18b600e8c1cf9825f9",
+                                                                          "images":  [
+                                                                                         "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--173-_jpg.rf.ad9bcb5acbef0014f48969ada70bc45a.jpg",
+                                                                                         "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\edge_box_1--173-_jpg.rf.ad9bcb5acbef0014f48969ada70bc45a.jpg"
+                                                                                     ]
+                                                                      },
+                                                                      {
+                                                                          "sha256":  "975a8d63d9e5ac579c483923325bee02b09ee567904bd86b2efbd8811ad229eb",
+                                                                          "images":  [
+                                                                                         "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--189-_jpg.rf.7dc1d13452be25a44110896566047f16.jpg",
+                                                                                         "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\tiny_box_1--189-_jpg.rf.7dc1d13452be25a44110896566047f16.jpg"
+                                                                                     ]
+                                                                      },
+                                                                      {
+                                                                          "sha256":  "d0c88b919f061a7c51dc26c1479ce7e1083cd66de39d1338fc2c92bc1a11dc06",
+                                                                          "images":  [
+                                                                                         "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--20-_jpg.rf.80c0fb8e1b1d4dc57de8dd0c3b075b34.jpg",
+                                                                                         "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\close_box_1--20-_jpg.rf.80c0fb8e1b1d4dc57de8dd0c3b075b34.jpg"
+                                                                                     ]
+                                                                      }
+                                                                  ],
+                              "train_val_sha_dup_examples":  {
+
+                                                             }
+                          },
+    "image_decode_bench":  {
+                               "sample_count":  200,
+                               "decode_ms_avg":  3.451342999469489,
+                               "decode_ms_p95":  12.862200033850968,
+                               "resize_ms_avg":  1.184149500913918,
+                               "width_min":  199,
+                               "width_max":  1920,
+                               "height_min":  256,
+                               "height_max":  1496
+                           },
+    "gpu_forward_bench":  {
+                              "iters":  30,
+                              "avg_ms":  126.52918666911621,
+                              "min_ms":  97.69919997779652,
+                              "max_ms":  180.04219996510074,
+                              "gpu_mem_allocated_mb":  243.15771484375,
+                              "gpu_mem_reserved_mb":  1262.0
+                          }
+}

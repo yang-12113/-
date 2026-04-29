@@ -1,0 +1,25 @@
+﻿{
+  "candidate_run": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "predict_validation_paths": {
+    "candidate_run": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+    "candidate_model": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+    "conf025_dir": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963_conf025",
+    "conf030_dir": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963_conf030",
+    "conf036_dir": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963_conf036",
+    "orchard_video_conf030_dir": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963_orchard_video_conf030",
+    "frames_dense_conf030_dir": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963_frames_dense_conf030",
+    "car_video_conf030_dir": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963_car_video_conf030"
+  },
+  "predict_validation_status": {
+    "candidate_model": true,
+    "conf025_dir": false,
+    "conf030_dir": true,
+    "conf036_dir": false,
+    "orchard_video_conf030_dir": true,
+    "frames_dense_conf030_dir": true,
+    "car_video_conf030_dir": true
+  },
+  "all_predict_targets_ready": false,
+  "source_runtime_entry": "D:\\orchard_farmer_group1\\docs\\current_detector_runtime_entry.json",
+  "note": "This file is the normalized predict-validation index for the current detector candidate."
+}

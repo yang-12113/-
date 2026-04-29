@@ -1,0 +1,189 @@
+{
+  "project_root": "D:\\orchard_farmer_group1",
+  "current_detector_run": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "current_detector_model": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+  "model_path_matches_run_best_pt": true,
+  "all_required_assets_exist": true,
+  "checks": {
+    "best_pt": {
+      "path": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+      "exists": true,
+      "kind": "file",
+      "size_bytes": 40530284
+    },
+    "last_pt": {
+      "path": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\last.pt",
+      "exists": true,
+      "kind": "file",
+      "size_bytes": 40530284
+    },
+    "args_yaml": {
+      "path": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\args.yaml",
+      "exists": true,
+      "kind": "file",
+      "size_bytes": 1974
+    },
+    "results_csv": {
+      "path": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\results.csv",
+      "exists": true,
+      "kind": "file",
+      "size_bytes": 4609
+    },
+    "official_val_json": {
+      "path": "D:\\orchard_farmer_group1\\docs\\official_val__orchard_person_v7_clean_dedup_industrial_ft35_8963.json",
+      "exists": true,
+      "kind": "file",
+      "size_bytes": 967
+    },
+    "strict_compare_json": {
+      "path": "D:\\orchard_farmer_group1\\docs\\detector_candidate_vs_baseline_strict_compare.json",
+      "exists": true,
+      "kind": "file",
+      "size_bytes": 1195
+    },
+    "runtime_entry_json": {
+      "path": "D:\\orchard_farmer_group1\\docs\\current_detector_runtime_entry.json",
+      "exists": true,
+      "kind": "file",
+      "size_bytes": 1730
+    },
+    "handoff_entry_json": {
+      "path": "D:\\orchard_farmer_group1\\docs\\detector_handoff_entry.json",
+      "exists": true,
+      "kind": "file",
+      "size_bytes": 1995
+    },
+    "predict_index_json": {
+      "path": "D:\\orchard_farmer_group1\\docs\\detector_candidate_predict_index.json",
+      "exists": true,
+      "kind": "file",
+      "size_bytes": 1586
+    },
+    "freeze_manifest_json": {
+      "path": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\manifest\\freeze_manifest.json",
+      "exists": true,
+      "kind": "file",
+      "size_bytes": 2910
+    }
+  },
+  "working_baseline_pointer": {
+    "all_pointer_fields_present": true,
+    "all_pointer_fields_match_expected": true,
+    "all_pointer_paths_exist": true,
+    "checks": {
+      "working_baseline_dir": {
+        "present": true,
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963",
+        "expected": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963",
+        "matches_expected": true,
+        "exists": true
+      },
+      "working_baseline_model": {
+        "present": true,
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\best.pt",
+        "expected": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\best.pt",
+        "matches_expected": true,
+        "exists": true
+      },
+      "working_baseline_snapshot_manifest": {
+        "present": true,
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\snapshot_manifest.json",
+        "expected": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\snapshot_manifest.json",
+        "matches_expected": true,
+        "exists": true
+      },
+      "working_baseline_hashes_csv": {
+        "present": true,
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\snapshot_hashes.csv",
+        "expected": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\snapshot_hashes.csv",
+        "matches_expected": true,
+        "exists": true
+      }
+    }
+  },
+  "note": "Read-only detector asset audit. This does not train, predict, freeze, or export.",
+  "working_baseline": {
+    "snapshot_dir": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963",
+    "all_required_snapshot_assets_exist": true,
+    "manifest_parse_ok": true,
+    "hashes_parse_ok": true,
+    "checks": {
+      "best.pt": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\best.pt",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 40530284
+      },
+      "last.pt": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\last.pt",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 40530284
+      },
+      "args.yaml": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\args.yaml",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 1974
+      },
+      "results.csv": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\results.csv",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 4609
+      },
+      "official_val__orchard_person_v7_clean_dedup_industrial_ft35_8963.json": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\official_val__orchard_person_v7_clean_dedup_industrial_ft35_8963.json",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 967
+      },
+      "detector_candidate_vs_baseline_strict_compare.json": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\detector_candidate_vs_baseline_strict_compare.json",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 1195
+      },
+      "current_detector_runtime_entry.json": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\current_detector_runtime_entry.json",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 1730
+      },
+      "detector_handoff_entry.json": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\detector_handoff_entry.json",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 1995
+      },
+      "detector_candidate_predict_index.json": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\detector_candidate_predict_index.json",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 1592
+      },
+      "freeze_manifest.json": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\freeze_manifest.json",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 2910
+      },
+      "snapshot_manifest.json": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\snapshot_manifest.json",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 6344
+      },
+      "snapshot_hashes.csv": {
+        "path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\snapshot_hashes.csv",
+        "exists": true,
+        "kind": "file",
+        "size_bytes": 3905
+      }
+    },
+    "manifest_file_count": 10,
+    "hash_row_count": 10,
+    "stale_records": [],
+    "stale_records_ok": true
+  }
+}

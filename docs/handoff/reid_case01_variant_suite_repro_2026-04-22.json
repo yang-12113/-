@@ -1,0 +1,45 @@
+{
+  "date": "2026-04-22",
+  "formal_entry": "D:\\orchard_farmer_group1\\reid\\runtime\\run_case01_runtime_entry.py",
+  "scope": "Create explicit reproducible generators for case01 variant result dirs using existing variant configs.",
+  "default_runtime_restored": true,
+  "default_result_restored": true,
+  "variants": [
+    {
+      "variant": "market1501warmup",
+      "config_path": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.market1501.json",
+      "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\case01_reentry_real_market1501warmup",
+      "num_tracks_records": 944,
+      "num_visible_frames": 344,
+      "num_lost_frames": 96,
+      "final_visibility_state": "BOUND_VISIBLE",
+      "final_target_track_id": 14,
+      "final_identity_score": 0.7243432402610779
+    },
+    {
+      "variant": "marswarmup",
+      "config_path": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.mars.json",
+      "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\case01_reentry_real_marswarmup",
+      "num_tracks_records": 944,
+      "num_visible_frames": 353,
+      "num_lost_frames": 86,
+      "final_visibility_state": "BOUND_VISIBLE",
+      "final_target_track_id": 14,
+      "final_identity_score": 0.5940237045288086
+    },
+    {
+      "variant": "mars_x05",
+      "config_path": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.mars_x05.json",
+      "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\case01_reentry_real_mars_x05",
+      "num_tracks_records": 944,
+      "num_visible_frames": 252,
+      "num_lost_frames": 184,
+      "final_visibility_state": "BOUND_VISIBLE",
+      "final_target_track_id": 17,
+      "final_identity_score": 0.8776823878288269
+    }
+  ],
+  "failed": false,
+  "fail_reason": null,
+  "note": "This suite creates explicit reproducibility for case01 variants. It does not prove historical generator scripts existed."
+}

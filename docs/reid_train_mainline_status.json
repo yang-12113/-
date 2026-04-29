@@ -1,0 +1,9 @@
+{
+  "stage": "reid_training_mainline",
+  "status": "checkpoint_landed",
+  "evidence": [
+    "D:\\orchard_farmer_group1\\reid\\outputs\\osnet_smoke\\model\\model.pth.tar-1",
+    "D:\\orchard_farmer_group1\\reid\\outputs\\osnet_smoke"
+  ],
+  "next_stage": "runtime_integration_case01"
+}

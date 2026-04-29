@@ -1,0 +1,13 @@
+{
+  "case_id": "case01_reentry_real",
+  "source": "manual_select_from_candidates",
+  "init_frame_index": 0,
+  "selected_candidate_id": 0,
+  "selected_bbox_xyxy": [
+    457.51043701171875,
+    521.67138671875,
+    606.8150634765625,
+    979.443359375
+  ],
+  "label": "target_farmer"
+}

@@ -1,0 +1,74 @@
+# Python / local environments
+.venv/
+.venv_reid/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local IDE / OS files
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# Large datasets, model artifacts, and generated outputs
+datasets/
+downloads/
+raw/
+logs/
+temp/
+runs/
+runs_archive/
+exports/
+reports/
+codex_audit_pack/
+codex_fix_pack/
+_cleanup_archive_*/
+_tmp*/
+hard_cases/
+
+# ReID / obstacle generated data and runtime outputs
+reid/data/
+reid/external_data/
+reid/outputs/
+reid/runtime/results/
+reid/runtime/debug/
+reid/runtime/backups/
+reid/annotation_packages/
+reid/round2_*/
+
+# Local backup snapshots
+*.bak
+*.bak_*
+*.bad_before_rollback_*
+
+# ML weights and export formats
+*.pt
+*.pth
+*.pth.tar
+*.pth.tar-*
+*.onnx
+*.engine
+*.torchscript
+*.safetensors
+
+# Large media / archives
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+
+# Generated image dumps
+tmp_frame_*.jpg
+*.cache

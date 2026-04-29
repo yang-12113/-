@@ -1,0 +1,33 @@
+{
+  "profile_name": "case01_manual",
+  "scope": "case_specific",
+  "source_case": "case01_reentry_real",
+  "default_allowed_case_ids": [
+    "case01_reentry_real",
+    "case01_bootstrap_check"
+  ],
+  "manual_override": true,
+  "not_global_default": true,
+  "recommended": {
+    "refresh_gap": 4,
+    "confirm_thresh": 0.72,
+    "init_confirm_thresh": 0.72,
+    "init_margin_thresh": 0.08,
+    "reject_thresh": 0.44,
+    "hold_thresh": 0.55,
+    "margin_thresh": 0.08,
+    "rebind_confirm_thresh": 0.78,
+    "rebind_margin_thresh": 0.15,
+    "rebind_single_candidate_thresh": 0.86,
+    "strong_rebind_thresh": 0.86,
+    "recent_rebind_window": 12,
+    "recent_rebind_confirm_thresh": 0.74,
+    "recent_rebind_margin_thresh": 0.04,
+    "recent_rebind_single_candidate_thresh": 0.76,
+    "rebind_streak": 2,
+    "max_lost_age": 24,
+    "reentry_cooldown": 2,
+    "min_lost_age_for_recheck": 2
+  },
+  "notes": "Manual profile calibrated on case01 after switching to motion-buffered tracking and stricter rebind gating. It is not a global runtime default for new videos."
+}

@@ -1,0 +1,50 @@
+{
+  "project_root": "D:\\orchard_farmer_group1",
+  "python_executable": "D:\\orchard_farmer_group1\\.venv_reid\\Scripts\\python.exe",
+  "detection_json": "D:\\orchard_farmer_group1\\docs\\delivery\\mp4_detector_test.json",
+  "detection_json_exists": true,
+  "video_path": "C:\\Users\\ASUS\\Desktop\\test_video.mp4",
+  "video_exists": true,
+  "ultralytics": {
+    "ultralytics_available": false,
+    "ultralytics_error": "ModuleNotFoundError(\"No module named 'ultralytics'\")",
+    "ultralytics_trackers_available": false,
+    "byte_tracker_available": false,
+    "byte_tracker_origin": null,
+    "bytetrack_yaml_candidates": [
+      "D:\\orchard_farmer_group1\\.venv\\Lib\\site-packages\\ultralytics\\cfg\\trackers\\bytetrack.yaml",
+      "D:\\orchard_farmer_group1\\.venv_reid\\Lib\\site-packages\\ultralytics\\cfg\\trackers\\bytetrack.yaml"
+    ],
+    "bytetrack_yaml_existing": [
+      "D:\\orchard_farmer_group1\\.venv\\Lib\\site-packages\\ultralytics\\cfg\\trackers\\bytetrack.yaml"
+    ],
+    "bytetrack_yaml_available": true
+  },
+  "detection_schema": {
+    "ok": true,
+    "frame_count": 442,
+    "person_detection_count": 944,
+    "score_min": 0.26201799511909485,
+    "score_max": 0.8987491130828857,
+    "bad_record_count": 0,
+    "bad_record_examples": []
+  },
+  "required_adapter_contract": {
+    "output_type": "list[schemas.TrackRecord]",
+    "fields": [
+      "frame_index",
+      "track_id",
+      "bbox_xyxy",
+      "score",
+      "source_det_index"
+    ],
+    "do_not_change": [
+      "IdentityRegistry",
+      "IdentityManager",
+      "TargetState schema",
+      "YOLO detector outputs"
+    ]
+  },
+  "ready_for_next_step": false,
+  "next_step": "Implement ByteTrack -> TrackRecord conversion in track_adapter.build_tracks(...) after choosing the runtime Python environment."
+}

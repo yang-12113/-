@@ -1,0 +1,147 @@
+{
+  "generated_at_local": "2026-04-25 11:52:08",
+  "project_root": "D:\\orchard_farmer_group1",
+  "local_mars": {
+    "path": "D:\\orchard_farmer_group1\\reid\\external_data\\mars",
+    "exists": true,
+    "subsets": {
+      "bbox_train": {
+        "path": "D:\\orchard_farmer_group1\\reid\\external_data\\mars\\bbox_train",
+        "exists": true,
+        "image_count": 509914,
+        "identity_count_estimate": 625,
+        "min_images_per_identity": 37,
+        "max_images_per_identity": 22641
+      },
+      "bbox_test": {
+        "path": "D:\\orchard_farmer_group1\\reid\\external_data\\mars\\bbox_test",
+        "exists": true,
+        "image_count": 681089,
+        "identity_count_estimate": 635,
+        "min_images_per_identity": 29,
+        "max_images_per_identity": 23380
+      }
+    },
+    "zip_files": [
+      {
+        "path": "D:\\orchard_farmer_group1\\reid\\external_data\\mars\\bbox_test.zip",
+        "size_bytes": 3790635918,
+        "mtime_local": "2026-04-22 00:25:25.371447"
+      },
+      {
+        "path": "D:\\orchard_farmer_group1\\reid\\external_data\\mars\\bbox_train.zip",
+        "size_bytes": 2927921038,
+        "mtime_local": "2026-04-22 00:19:43.539986"
+      },
+      {
+        "path": "D:\\orchard_farmer_group1\\reid\\external_data\\mars\\MARS-evaluation-master.zip",
+        "size_bytes": 3243027,
+        "mtime_local": "2026-04-21 23:40:11.130431"
+      }
+    ],
+    "summary_json": {
+      "mars_root": "D:\\orchard_farmer_group1\\reid\\external_data\\mars",
+      "bbox_train_zip_exists": true,
+      "bbox_test_zip_exists": true,
+      "bbox_train_dir_exists": true,
+      "bbox_test_dir_exists": true,
+      "info_dir_exists": true
+    }
+  },
+  "public_datasets": [
+    {
+      "name": "MARS",
+      "type": "video-based person ReID",
+      "identity_labels": true,
+      "orchard_fit": "medium",
+      "fine_tune_use": "runtime warm-up / general pedestrian ReID baseline",
+      "risk": "urban surveillance domain; not orchard clothing/occlusion distribution",
+      "license_note": "check official dataset terms before redistribution",
+      "source": "https://github.com/liangzheng06/MARS-evaluation"
+    },
+    {
+      "name": "Market1501",
+      "type": "image-based person ReID",
+      "identity_labels": true,
+      "orchard_fit": "low-medium",
+      "fine_tune_use": "benchmark comparison, not orchard-specific fine-tune target",
+      "risk": "campus multi-camera domain; images not video tracklets",
+      "license_note": "academic benchmark; verify terms",
+      "source": "https://zheng-lab.cecs.anu.edu.au/Project/project_reid.html"
+    },
+    {
+      "name": "MSMT17",
+      "type": "large-scale person ReID",
+      "identity_labels": true,
+      "orchard_fit": "medium",
+      "fine_tune_use": "strong cross-scene pretraining candidate",
+      "risk": "still not agriculture; larger training cost",
+      "license_note": "verify official distribution terms",
+      "source": "https://arxiv.org/abs/1711.08565"
+    },
+    {
+      "name": "Occluded-DukeMTMC",
+      "type": "occluded person ReID",
+      "identity_labels": true,
+      "orchard_fit": "medium",
+      "fine_tune_use": "occlusion robustness comparison",
+      "risk": "DukeMTMC derivatives may have licensing/ethics constraints",
+      "license_note": "do not use without confirming current legal/ethical status",
+      "source": "https://github.com/lightas/Occluded-DukeMTMC-Dataset"
+    },
+    {
+      "name": "AG-ReID / AG-ReID.v2",
+      "type": "aerial-ground person ReID",
+      "identity_labels": true,
+      "orchard_fit": "medium for viewpoint variation",
+      "fine_tune_use": "only if accessible and terms allow; useful for viewpoint domain gap",
+      "risk": "aerial-ground viewpoint differs from robot ground camera",
+      "license_note": "check release status and license",
+      "source": "https://arxiv.org/abs/2303.08597"
+    },
+    {
+      "name": "LUPerson / Person30K",
+      "type": "large-scale person ReID pretraining",
+      "identity_labels": "varies/noisy or pretraining labels",
+      "orchard_fit": "medium for generalization",
+      "fine_tune_use": "pretraining/model selection, not orchard identity ground truth",
+      "risk": "large data and license constraints; not a substitute for orchard target labels",
+      "license_note": "verify official terms before use",
+      "source": "https://arxiv.org/abs/2012.03753"
+    },
+    {
+      "name": "Generic agriculture/orchard person detection datasets",
+      "type": "detection/tracking, usually not ReID",
+      "identity_labels": false,
+      "orchard_fit": "high for detector, low for ReID unless identities are annotated",
+      "fine_tune_use": "detector training or crop-domain adaptation only",
+      "risk": "must not be treated as ReID identity labels",
+      "license_note": "dataset-specific",
+      "source": "search required per dataset"
+    }
+  ],
+  "orchard_assets": {
+    "manifests_found": [
+      {
+        "path": "D:\\orchard_farmer_group1\\reid\\data\\manifests\\reid_manifest.csv",
+        "size_bytes": 119853
+      },
+      {
+        "path": "D:\\orchard_farmer_group1\\reid\\data\\manifests\\reid_manifest.jsonl",
+        "size_bytes": 164320
+      },
+      {
+        "path": "D:\\orchard_farmer_group1\\reid\\data\\manifests\\reid_manifest_stats.json",
+        "size_bytes": 351
+      },
+      {
+        "path": "D:\\orchard_farmer_group1\\reid\\outputs\\orchard_reid_audit.json",
+        "size_bytes": 1017
+      }
+    ],
+    "manifest_count": 4,
+    "warning": "Presence of crop manifests is not proof of true identity labels; QA must verify each pid spans real identity across frames/segments."
+  },
+  "training_allowed": false,
+  "note": "This audit does not download datasets and does not train models."
+}

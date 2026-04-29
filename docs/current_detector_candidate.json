@@ -1,0 +1,9 @@
+﻿{
+    "current_detector_candidate_model":  "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+    "previous_trusted_baseline_model":  "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896\\weights\\best.pt",
+    "current_detector_candidate_run":  "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+    "note":  "Current detector candidate fixed after strict same-protocol val compare.",
+    "previous_trusted_baseline_run":  "orchard_person_v7_public_bridge_clean_dedup_ft_from_v4_e15_896",
+    "compare_md":  "D:\\orchard_farmer_group1\\docs\\detector_candidate_vs_baseline_strict_compare.md",
+    "compare_json":  "D:\\orchard_farmer_group1\\docs\\detector_candidate_vs_baseline_strict_compare.json"
+}

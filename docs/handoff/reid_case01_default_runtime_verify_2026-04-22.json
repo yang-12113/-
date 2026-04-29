@@ -1,0 +1,58 @@
+{
+  "date": "2026-04-22",
+  "detector_run": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "formal_entry": "D:\\orchard_farmer_group1\\reid\\runtime\\run_case01_runtime_entry.py",
+  "underlying_runner": "D:\\orchard_farmer_group1\\reid\\runtime\\run_case_offline.py",
+  "runtime_model_name": "osnet_x0_25",
+  "runtime_checkpoint_path": "D:\\orchard_farmer_group1\\reid\\outputs\\mars_imageized_warmup\\model\\model.pth.tar-6",
+  "tracking_mode": "naive_iou",
+  "current_case01_summary": {
+    "case_id": "case01_reentry_real",
+    "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\case01_reentry_real",
+    "num_tracks_records": 944,
+    "num_visible_frames": 353,
+    "num_lost_frames": 86,
+    "final_state": {
+      "frame_index": 441,
+      "target_locked": true,
+      "target_track_id": 14,
+      "target_bbox_xyxy": [
+        164.85220336914062,
+        534.9584350585938,
+        334.9744567871094,
+        1025.2340087890625
+      ],
+      "identity_score": 0.5940237045288086,
+      "visibility_state": "BOUND_VISIBLE",
+      "lost_age": 0
+    }
+  },
+  "reference_old_marswarmup_summary": {
+    "case_id": "case01_reentry_real",
+    "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\case01_reentry_real_marswarmup",
+    "num_tracks_records": 944,
+    "num_visible_frames": 353,
+    "num_lost_frames": 86,
+    "final_state": {
+      "frame_index": 441,
+      "target_locked": true,
+      "target_track_id": 14,
+      "target_bbox_xyxy": [
+        164.85220336914062,
+        534.9584350585938,
+        334.9744567871094,
+        1025.2340087890625
+      ],
+      "identity_score": 0.5940237045288086,
+      "visibility_state": "BOUND_VISIBLE",
+      "lost_age": 0
+    }
+  },
+  "delta_current_minus_old": {
+    "num_tracks_records": 0,
+    "num_visible_frames": 0,
+    "num_lost_frames": 0
+  },
+  "decision": "current_default_runtime_is_consistent_with_or_better_than_old_marswarmup",
+  "note": "Do not treat this as ByteTrack-based runtime. Current tracking mode is naive_iou."
+}

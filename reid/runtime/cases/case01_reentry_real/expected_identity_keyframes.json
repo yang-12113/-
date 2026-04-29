@@ -1,0 +1,117 @@
+{
+  "case_id": "case01_reentry_real",
+  "require_consistent_target_identity": true,
+  "consistent_identity_keyframes": [
+    0,
+    171,
+    209,
+    441
+  ],
+  "keyframes": [
+    {
+      "frame_index": 0,
+      "label": "bootstrap_white_shirt",
+      "allowed_visibility_states": [
+        "BOUND_VISIBLE"
+      ],
+      "expected_bbox_xyxy": [
+        457.51043701171875,
+        521.67138671875,
+        606.8150634765625,
+        979.443359375
+      ],
+      "min_iou": 0.45
+    },
+    {
+      "frame_index": 124,
+      "label": "white_shirt_competitive_switch_from_merged_track",
+      "allowed_visibility_states": [
+        "BOUND_VISIBLE"
+      ],
+      "expected_bbox_xyxy": [
+        424.501708984375,
+        533.0613403320312,
+        566.7783813476562,
+        983.5250854492188
+      ],
+      "min_iou": 0.3,
+      "forbidden_bbox_xyxy": [
+        {
+          "bbox_xyxy": [
+            493.91290283203125,
+            540.04443359375,
+            654.51904296875,
+            1061.3017578125
+          ],
+          "max_iou": 0.45
+        }
+      ]
+    },
+    {
+      "frame_index": 171,
+      "label": "white_shirt_mid_run",
+      "allowed_visibility_states": [
+        "BOUND_VISIBLE"
+      ],
+      "expected_bbox_xyxy": [
+        239.78829956054688,
+        531.7924194335938,
+        375.1043701171875,
+        968.4710083007812
+      ],
+      "min_iou": 0.35
+    },
+    {
+      "frame_index": 209,
+      "label": "white_shirt_before_occlusion",
+      "allowed_visibility_states": [
+        "BOUND_VISIBLE"
+      ],
+      "expected_bbox_xyxy": [
+        420.9091796875,
+        534.536865234375,
+        557.939208984375,
+        1050.4525146484375
+      ],
+      "min_iou": 0.35
+    },
+    {
+      "frame_index": 291,
+      "label": "no_wrong_rebind_gray_vest",
+      "allowed_visibility_states": [
+        "BOUND_LOST",
+        "BOUND_UNCERTAIN"
+      ]
+    },
+    {
+      "frame_index": 330,
+      "label": "no_wrong_rebind_floral",
+      "allowed_visibility_states": [
+        "BOUND_LOST",
+        "BOUND_UNCERTAIN"
+      ]
+    },
+    {
+      "frame_index": 413,
+      "label": "still_not_gray_vest",
+      "allowed_visibility_states": [
+        "BOUND_LOST",
+        "BOUND_UNCERTAIN"
+      ]
+    },
+    {
+      "frame_index": 441,
+      "label": "white_shirt_reacquired",
+      "allowed_visibility_states": [
+        "BOUND_VISIBLE"
+      ],
+      "expected_bbox_xyxy": [
+        411.8294982910156,
+        537.222900390625,
+        548.0452880859375,
+        1037.7757568359375
+      ],
+      "min_iou": 0.35
+    }
+  ]
+}

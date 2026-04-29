@@ -1,0 +1,102 @@
+﻿{
+  "run_name": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "snapshot_dir": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "file_count": 10,
+  "files": [
+    {
+      "key": "best_pt",
+      "source_path": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+      "snapshot_path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\best.pt",
+      "action": "copied",
+      "size_bytes": 40530284,
+      "source_sha256": "47fee21c111da17f3d7bde20e2c22a8d9df7ace0f3b2ce013bd694c13be7361b",
+      "snapshot_sha256": "47fee21c111da17f3d7bde20e2c22a8d9df7ace0f3b2ce013bd694c13be7361b"
+    },
+    {
+      "key": "last_pt",
+      "source_path": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\last.pt",
+      "snapshot_path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\last.pt",
+      "action": "copied",
+      "size_bytes": 40530284,
+      "source_sha256": "7463144ca96070de4911787725abd1772d29a9fe75b63b6fbf46f991be3501ad",
+      "snapshot_sha256": "7463144ca96070de4911787725abd1772d29a9fe75b63b6fbf46f991be3501ad"
+    },
+    {
+      "key": "args_yaml",
+      "source_path": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\args.yaml",
+      "snapshot_path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\args.yaml",
+      "action": "copied",
+      "size_bytes": 1974,
+      "source_sha256": "ead649dae6d014d9f1a46df4789900565e118b9bca0c7cb577bed28db0342673",
+      "snapshot_sha256": "ead649dae6d014d9f1a46df4789900565e118b9bca0c7cb577bed28db0342673"
+    },
+    {
+      "key": "results_csv",
+      "source_path": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\results.csv",
+      "snapshot_path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\results.csv",
+      "action": "copied",
+      "size_bytes": 4609,
+      "source_sha256": "2bba8d3265c3717a5412f7d67ea1760bae87a65463fa418a9bb760264f18037c",
+      "snapshot_sha256": "2bba8d3265c3717a5412f7d67ea1760bae87a65463fa418a9bb760264f18037c"
+    },
+    {
+      "key": "official_val_json",
+      "source_path": "D:\\orchard_farmer_group1\\docs\\official_val__orchard_person_v7_clean_dedup_industrial_ft35_8963.json",
+      "snapshot_path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\official_val__orchard_person_v7_clean_dedup_industrial_ft35_8963.json",
+      "action": "copied",
+      "size_bytes": 967,
+      "source_sha256": "7c0d8539867966a9d52a3a04383189906f9e7231ec42e8437f3a76c16baa68a8",
+      "snapshot_sha256": "7c0d8539867966a9d52a3a04383189906f9e7231ec42e8437f3a76c16baa68a8"
+    },
+    {
+      "key": "strict_compare_json",
+      "source_path": "D:\\orchard_farmer_group1\\docs\\detector_candidate_vs_baseline_strict_compare.json",
+      "snapshot_path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\detector_candidate_vs_baseline_strict_compare.json",
+      "action": "copied",
+      "size_bytes": 1195,
+      "source_sha256": "e35d7ca6c9fd5771b7ac0d9a4da65e9bc9b2f2a6ee9e4ae03b08af51ed4b2615",
+      "snapshot_sha256": "e35d7ca6c9fd5771b7ac0d9a4da65e9bc9b2f2a6ee9e4ae03b08af51ed4b2615"
+    },
+    {
+      "key": "runtime_entry_json",
+      "source_path": "D:\\orchard_farmer_group1\\docs\\current_detector_runtime_entry.json",
+      "snapshot_path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\current_detector_runtime_entry.json",
+      "action": "copied",
+      "size_bytes": 1730,
+      "source_sha256": "be935d01fc4ea55c85c2d8f88eae1c89f8e3a57195435e70e891b605943a61ea",
+      "snapshot_sha256": "be935d01fc4ea55c85c2d8f88eae1c89f8e3a57195435e70e891b605943a61ea"
+    },
+    {
+      "key": "handoff_entry_json",
+      "source_path": "D:\\orchard_farmer_group1\\docs\\detector_handoff_entry.json",
+      "snapshot_path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\detector_handoff_entry.json",
+      "action": "copied",
+      "size_bytes": 1995,
+      "source_sha256": "9d44bda61d1a959e26068966f6665b7017c9bff5c3ff4b80072097e3d07d0472",
+      "snapshot_sha256": "9d44bda61d1a959e26068966f6665b7017c9bff5c3ff4b80072097e3d07d0472"
+    },
+    {
+      "key": "predict_index_json",
+      "source_path": "D:\\orchard_farmer_group1\\docs\\detector_candidate_predict_index.json",
+      "snapshot_path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\detector_candidate_predict_index.json",
+      "action": "copied",
+      "size_bytes": 1592,
+      "source_sha256": "83d4f6ba1090efda1d6b57febbb5e54e8d411a84eddc0bf7975160ed7e2c913c",
+      "snapshot_sha256": "83d4f6ba1090efda1d6b57febbb5e54e8d411a84eddc0bf7975160ed7e2c913c"
+    },
+    {
+      "key": "freeze_manifest_json",
+      "source_path": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\manifest\\freeze_manifest.json",
+      "snapshot_path": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\freeze_manifest.json",
+      "action": "copied",
+      "size_bytes": 2910,
+      "source_sha256": "86c59694fe1b090a7a29b23f4804233e49c830d3f28c19ac5dd0e042deb7f721",
+      "snapshot_sha256": "86c59694fe1b090a7a29b23f4804233e49c830d3f28c19ac5dd0e042deb7f721"
+    }
+  ],
+  "generated_files": {
+    "snapshot_hashes_csv": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\snapshot_hashes.csv",
+    "snapshot_manifest_json": "D:\\orchard_farmer_group1\\handoff\\working_baselines\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\snapshot_manifest.json"
+  },
+  "note": "Working baseline snapshot refreshed from latest canonical detector artifacts."
+}

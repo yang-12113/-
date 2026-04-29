@@ -1,0 +1,299 @@
+{
+  "backend": {
+    "runtime_config": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.market1501.json",
+    "model_name": "osnet_x0_25",
+    "checkpoint_path": "D:\\orchard_farmer_group1\\reid\\outputs\\market1501_warmup\\model\\model.pth.tar-10",
+    "device": "cuda",
+    "height": 256,
+    "width": 128,
+    "num_classes": 751,
+    "model_training": false
+  },
+  "public_reid_sanity": [
+    {
+      "name": "Market-1501 sampled query/gallery",
+      "sampling_meta": {
+        "eligible_pids": 750,
+        "selected_pids": 32
+      },
+      "num_query_images": 32,
+      "num_gallery_images": 160,
+      "embedding_dim": 512,
+      "embedding_norm": {
+        "count": 192,
+        "mean": 0.9999999882032474,
+        "std": 2.5980765562389885e-08,
+        "min": 0.9999999403953552,
+        "p05": 0.9999999403953552,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p95": 1.0,
+        "max": 1.0000001192092896
+      },
+      "retrieval": {
+        "num_queries_with_positive": 32,
+        "rank1": 0.875,
+        "mAP": 0.8437245718510694,
+        "positive_count_per_query": {
+          "count": 32,
+          "mean": 4.6875,
+          "std": 0.5266343608235224,
+          "min": 3.0,
+          "p05": 4.0,
+          "p25": 4.0,
+          "p50": 5.0,
+          "p75": 5.0,
+          "p95": 5.0,
+          "max": 5.0
+        },
+        "top1_score": {
+          "count": 32,
+          "mean": 0.72776323184371,
+          "std": 0.06696604104431376,
+          "min": 0.560158908367157,
+          "p05": 0.6166627943515778,
+          "p25": 0.694764569401741,
+          "p50": 0.7137693464756012,
+          "p75": 0.7763521820306778,
+          "p95": 0.8254952698945999,
+          "max": 0.8803577423095703
+        },
+        "top1_positive_score": {
+          "count": 28,
+          "mean": 0.7360332863671439,
+          "std": 0.06322646614810373,
+          "min": 0.6159180402755737,
+          "p05": 0.6274676740169525,
+          "p25": 0.6961797475814819,
+          "p50": 0.7356053292751312,
+          "p75": 0.7846312969923019,
+          "p95": 0.8283136278390885,
+          "max": 0.8803577423095703
+        },
+        "top1_negative_score": {
+          "count": 4,
+          "mean": 0.6698728501796722,
+          "std": 0.06373735303726255,
+          "min": 0.560158908367157,
+          "p05": 0.5803694069385529,
+          "p25": 0.6612114012241364,
+          "p50": 0.7033936679363251,
+          "p75": 0.712055116891861,
+          "p95": 0.7124471485614776,
+          "max": 0.7125451564788818
+        }
+      },
+      "note": "sampled sanity check, not official full-dataset benchmark"
+    },
+    {
+      "name": "MARS sampled bbox_test",
+      "sampling_meta": {
+        "eligible_pids": 22,
+        "selected_pids": 22
+      },
+      "num_query_images": 22,
+      "num_gallery_images": 108,
+      "embedding_dim": 512,
+      "embedding_norm": {
+        "count": 130,
+        "mean": 0.999999984411093,
+        "std": 2.7217905484081833e-08,
+        "min": 0.9999998807907104,
+        "p05": 0.9999999403953552,
+        "p25": 0.9999999552965164,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "retrieval": {
+        "num_queries_with_positive": 22,
+        "rank1": 0.6818181818181818,
+        "mAP": 0.7535021457613282,
+        "positive_count_per_query": {
+          "count": 22,
+          "mean": 3.909090909090909,
+          "std": 0.41659779045053097,
+          "min": 2.0,
+          "p05": 4.0,
+          "p25": 4.0,
+          "p50": 4.0,
+          "p75": 4.0,
+          "p95": 4.0,
+          "max": 4.0
+        },
+        "top1_score": {
+          "count": 22,
+          "mean": 0.669561811468818,
+          "std": 0.06796809266250681,
+          "min": 0.5546884536743164,
+          "p05": 0.566674342751503,
+          "p25": 0.6061427742242813,
+          "p50": 0.6641660332679749,
+          "p75": 0.730581745505333,
+          "p95": 0.7668230026960373,
+          "max": 0.773099958896637
+        },
+        "top1_positive_score": {
+          "count": 15,
+          "mean": 0.6871506492296855,
+          "std": 0.06951980240560551,
+          "min": 0.5546884536743164,
+          "p05": 0.5719484448432922,
+          "p25": 0.6357909440994263,
+          "p50": 0.7046183347702026,
+          "p75": 0.7456562519073486,
+          "p95": 0.7689042687416077,
+          "max": 0.773099958896637
+        },
+        "top1_negative_score": {
+          "count": 7,
+          "mean": 0.6318714448383876,
+          "std": 0.04559614235311454,
+          "min": 0.5660074353218079,
+          "p05": 0.5725909888744354,
+          "p25": 0.5935562551021576,
+          "p50": 0.6453443765640259,
+          "p75": 0.6592494547367096,
+          "p95": 0.6930215775966644,
+          "max": 0.7061368823051453
+        }
+      },
+      "note": "sampled sanity check, not official full-dataset benchmark"
+    }
+  ],
+  "orchard_crop_similarity": [
+    {
+      "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\mp4_detector_test_reid_bytetrack_bridge_prediction_v1",
+      "video_path": "C:\\Users\\ASUS\\Desktop\\test_video.mp4",
+      "runtime_summary": {
+        "num_frames": 442,
+        "num_visible_frames": 245,
+        "num_uncertain_frames": 194,
+        "num_lost_frames": 3,
+        "target_identity_id": 1
+      },
+      "identity_record_counts": {
+        "1": 245,
+        "2": 150,
+        "3": 190,
+        "4": 89,
+        "5": 18,
+        "6": 115,
+        "7": 94,
+        "8": 4
+      },
+      "num_sampled_crops": 60,
+      "embedding_dim": 512,
+      "embedding_norm": {
+        "count": 60,
+        "mean": 0.9999999890724818,
+        "std": 3.689019804721503e-08,
+        "min": 0.9999998807907104,
+        "p05": 0.9999999403953552,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p95": 1.0,
+        "max": 1.0000001192092896
+      },
+      "similarity_distribution": {
+        "num_samples": 60,
+        "num_identities": 8,
+        "same_identity_similarity": {
+          "count": 202,
+          "mean": 0.7473072973218294,
+          "std": 0.1302674094929931,
+          "min": 0.3699447512626648,
+          "p05": 0.5243728816509247,
+          "p25": 0.6557295918464661,
+          "p50": 0.7531303763389587,
+          "p75": 0.8335576057434082,
+          "p95": 0.9472696870565415,
+          "max": 0.98572838306427
+        },
+        "different_identity_similarity": {
+          "count": 1568,
+          "mean": 0.6306957400270871,
+          "std": 0.09889395870170302,
+          "min": 0.3188973665237427,
+          "p05": 0.46367049515247344,
+          "p25": 0.5615849047899246,
+          "p50": 0.6359812617301941,
+          "p75": 0.6974416077136993,
+          "p95": 0.7910419344902037,
+          "max": 0.9033623933792114
+        },
+        "same_minus_diff_mean": 0.11661155729474237,
+        "note": "orchard identities are runtime-assigned, not human ground truth"
+      }
+    },
+    {
+      "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\white_clothes_dataset_20260424\\runtime_results\\a1dd599e6852fca89e0102959620048d_bytetrack_reid_black_female_target_hypothesis_v5",
+      "video_path": "D:\\数据测试集\\a1dd599e6852fca89e0102959620048d.mp4",
+      "runtime_summary": {
+        "num_frames": 498,
+        "num_visible_frames": 324,
+        "num_uncertain_frames": 139,
+        "num_lost_frames": 35,
+        "target_identity_id": 1
+      },
+      "identity_record_counts": {
+        "1": 324,
+        "2": 329,
+        "3": 1,
+        "4": 1,
+        "5": 10,
+        "6": 1,
+        "7": 24,
+        "8": 78,
+        "9": 34
+      },
+      "num_sampled_crops": 51,
+      "embedding_dim": 512,
+      "embedding_norm": {
+        "count": 51,
+        "mean": 0.9999999742881924,
+        "std": 3.179258110180893e-08,
+        "min": 0.9999998807907104,
+        "p05": 0.9999999403953552,
+        "p25": 0.9999999403953552,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "similarity_distribution": {
+        "num_samples": 51,
+        "num_identities": 9,
+        "same_identity_similarity": {
+          "count": 168,
+          "mean": 0.7818569019436836,
+          "std": 0.11633398573181557,
+          "min": 0.4879688024520874,
+          "p05": 0.5764244645833969,
+          "p25": 0.7079026401042938,
+          "p50": 0.7897563576698303,
+          "p75": 0.8741087466478348,
+          "p95": 0.9491757750511169,
+          "max": 0.9780557751655579
+        },
+        "different_identity_similarity": {
+          "count": 1107,
+          "mean": 0.6324157026725087,
+          "std": 0.10112555869549576,
+          "min": 0.36588531732559204,
+          "p05": 0.48704284727573394,
+          "p25": 0.5549510717391968,
+          "p50": 0.6207079887390137,
+          "p75": 0.7058721780776978,
+          "p95": 0.8106508314609528,
+          "max": 0.922974705696106
+        },
+        "same_minus_diff_mean": 0.14944119927117494,
+        "note": "orchard identities are runtime-assigned, not human ground truth"
+      }
+    }
+  ]
+}

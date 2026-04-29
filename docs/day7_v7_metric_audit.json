@@ -1,0 +1,195 @@
+{
+  "run_name": "orchard_person_v7_public_bridge_ft_from_v4_e15_896",
+  "results_csv": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_public_bridge_ft_from_v4_e15_896\\results.csv",
+  "data_yaml": "D:\\orchard_farmer_group1\\handoff\\candidates\\orchard_person_v7_public_bridge_ft_from_v4_e15_896\\train_artifacts\\data.yaml",
+  "env_versions": {
+    "python": "3.11.5 (tags/v3.11.5:cce6ba9, Aug 24 2023, 14:38:34) [MSC v.1936 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "torch": {
+      "version": "2.7.1+cu118",
+      "cuda_available": true,
+      "torch_cuda": "11.8",
+      "device_count": 1,
+      "device_name_0": "NVIDIA GeForce RTX 4060 Laptop GPU"
+    },
+    "ultralytics": {
+      "version": "8.4.38"
+    },
+    "onnx": {
+      "version": "1.21.0"
+    },
+    "onnxruntime": {
+      "version": "1.24.4",
+      "available_providers": [
+        "TensorrtExecutionProvider",
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ]
+    }
+  },
+  "metric_compare": {
+    "expected": {
+      "precision": 0.883,
+      "recall": 0.871,
+      "map50": 0.942,
+      "map50_95": 0.67,
+      "tolerance": 0.005
+    },
+    "actual": {
+      "precision": 0.8808535537460833,
+      "recall": 0.890729448667639,
+      "map50": 0.942452050368623,
+      "map50_95": 0.6717605244449344
+    },
+    "delta": {
+      "precision": -0.0021464462539166895,
+      "recall": 0.019729448667639038,
+      "map50": 0.00045205036862305814,
+      "map50_95": 0.0017605244449343527
+    },
+    "within_tolerance": {
+      "precision": true,
+      "recall": false,
+      "map50": true,
+      "map50_95": true
+    },
+    "all_within_tolerance": false
+  },
+  "results_last_row": {
+    "epoch": 15.0,
+    "metrics/precision(B)": 0.8797,
+    "metrics/recall(B)": 0.8755,
+    "metrics/mAP50(B)": 0.94183,
+    "metrics/mAP50-95(B)": 0.6693
+  },
+  "results_best_row": {
+    "selected_by": "metrics/mAP50-95(B)",
+    "epoch": 15.0,
+    "metrics/precision(B)": 0.8797,
+    "metrics/recall(B)": 0.8755,
+    "metrics/mAP50(B)": 0.94183,
+    "metrics/mAP50-95(B)": 0.6693
+  },
+  "actual_vs_results_last_absdiff": {
+    "precision": 0.00115355374608328,
+    "recall": 0.01522944866763909,
+    "map50": 0.0006220503686230616,
+    "map50_95": 0.0024605244449343866
+  },
+  "actual_vs_results_best_absdiff": {
+    "precision": 0.00115355374608328,
+    "recall": 0.01522944866763909,
+    "map50": 0.0006220503686230616,
+    "map50_95": 0.0024605244449343866
+  },
+  "dataset_check": {
+    "dataset_root": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge",
+    "train_dir": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train",
+    "val_dir": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val",
+    "train_count": 3395,
+    "val_count": 210,
+    "train_val_stem_overlap_count": 0,
+    "train_val_stem_overlap_examples": [],
+    "train_val_sha256_overlap_count": 93,
+    "train_val_sha256_overlap_examples": [
+      {
+        "sha256": "b676f3e4e6f7aad09c625b1c57b1b91ea7d0add819049c4444d9ca033bf4525c",
+        "val_image": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val\\box_148_png.rf.e2c5989d603d8156d54f37211d95b2c3.jpg",
+        "train_images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\crowd_hc_mul_orchard_box_148_png.rf.e2c5989d603d8156d54f37211d95b2c3.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_mul_orchard_box_148_png.rf.e2c5989d603d8156d54f37211d95b2c3.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\tiny_hc_mul_orchard_box_148_png.rf.e2c5989d603d8156d54f37211d95b2c3.jpg"
+        ]
+      },
+      {
+        "sha256": "c1341ace1cefa59717f40d5eeb24227636b15c6d3bde80741df5b7b9a7567e28",
+        "val_image": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val\\box_158_png.rf.d5e8ac85c9ff987eb4a87bfa1a047536.jpg",
+        "train_images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\crowd_hc_mul_orchard_box_158_png.rf.d5e8ac85c9ff987eb4a87bfa1a047536.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_mul_orchard_box_158_png.rf.d5e8ac85c9ff987eb4a87bfa1a047536.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\tiny_hc_mul_orchard_box_158_png.rf.d5e8ac85c9ff987eb4a87bfa1a047536.jpg"
+        ]
+      },
+      {
+        "sha256": "1b844d9d5436fc3ba9b1c339f9a5b367c4a5c2de8b7dc1257e74234dfb073e6d",
+        "val_image": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val\\box_165_png.rf.27ff7f71551dd606b5e03d31517d1796.jpg",
+        "train_images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\crowd_hc_mul_orchard_box_165_png.rf.27ff7f71551dd606b5e03d31517d1796.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_mul_orchard_box_165_png.rf.27ff7f71551dd606b5e03d31517d1796.jpg"
+        ]
+      },
+      {
+        "sha256": "51b49433f3c6f1c3d9f11f330e9335f4dff9363359f0d85d661c2de378d0c937",
+        "val_image": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val\\box_174_png.rf.e18a2202b58e2b6a28fc924a7762abc2.jpg",
+        "train_images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\close_hc_mul_orchard_box_174_png.rf.e18a2202b58e2b6a28fc924a7762abc2.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\crowd_hc_mul_orchard_box_174_png.rf.e18a2202b58e2b6a28fc924a7762abc2.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\edge_hc_mul_orchard_box_174_png.rf.e18a2202b58e2b6a28fc924a7762abc2.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_mul_orchard_box_174_png.rf.e18a2202b58e2b6a28fc924a7762abc2.jpg"
+        ]
+      },
+      {
+        "sha256": "74ae24c2600161ea4a278c79973c950d4832403c4a31ad352b9b582de4484ed4",
+        "val_image": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val\\box_175_png.rf.57a37c496b468ae40ea4a0c3dea10a66.jpg",
+        "train_images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\crowd_hc_fn_orchard_box_175_png.rf.57a37c496b468ae40ea4a0c3dea10a66.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\crowd_hc_mul_orchard_box_175_png.rf.57a37c496b468ae40ea4a0c3dea10a66.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\edge_hc_fn_orchard_box_175_png.rf.57a37c496b468ae40ea4a0c3dea10a66.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_fn_orchard_box_175_png.rf.57a37c496b468ae40ea4a0c3dea10a66.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_mul_orchard_box_175_png.rf.57a37c496b468ae40ea4a0c3dea10a66.jpg"
+        ]
+      },
+      {
+        "sha256": "c50e381b7cddcda8cd7d075a2076c0746a0722687b580301f74e219c1bb76d77",
+        "val_image": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val\\box_200_png.rf.c3fcbfce6934534af23dbf5d535e1820.jpg",
+        "train_images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\close_hc_fn_orchard_box_200_png.rf.c3fcbfce6934534af23dbf5d535e1820.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_fn_orchard_box_200_png.rf.c3fcbfce6934534af23dbf5d535e1820.jpg"
+        ]
+      },
+      {
+        "sha256": "662c2ad99ab7a06c76186822f53a5bd0990107ae85ea2beeb5d6ff560ca5f364",
+        "val_image": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val\\box_202_png.rf.262b53e314d6f3ee78a123db2d6b2dfb.jpg",
+        "train_images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\close_hc_fn_orchard_box_202_png.rf.262b53e314d6f3ee78a123db2d6b2dfb.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\crowd_hc_fn_orchard_box_202_png.rf.262b53e314d6f3ee78a123db2d6b2dfb.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\crowd_hc_mul_orchard_box_202_png.rf.262b53e314d6f3ee78a123db2d6b2dfb.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\edge_hc_fn_orchard_box_202_png.rf.262b53e314d6f3ee78a123db2d6b2dfb.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_fn_orchard_box_202_png.rf.262b53e314d6f3ee78a123db2d6b2dfb.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_mul_orchard_box_202_png.rf.262b53e314d6f3ee78a123db2d6b2dfb.jpg"
+        ]
+      },
+      {
+        "sha256": "fbe01c95a060a70c23a9477c93fad79f3fda012569bc562035fdcfed0d803a14",
+        "val_image": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val\\box_3--313-_jpg.rf.78ed956e836fa045c6d2a5d261ae98e3.jpg",
+        "train_images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\edge_hc_fn_orchard_box_3--313-_jpg.rf.78ed956e836fa045c6d2a5d261ae98e3.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_fn_orchard_box_3--313-_jpg.rf.78ed956e836fa045c6d2a5d261ae98e3.jpg"
+        ]
+      },
+      {
+        "sha256": "2c6c3a08edcda25e6baefeea07caea6eea4b2a0e5901fc5806298ae79dc0b4d7",
+        "val_image": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val\\box_3--327-_jpg.rf.d04989f980805411a27f50deaa48b472.jpg",
+        "train_images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\edge_hc_fn_orchard_box_3--327-_jpg.rf.d04989f980805411a27f50deaa48b472.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_fn_orchard_box_3--327-_jpg.rf.d04989f980805411a27f50deaa48b472.jpg"
+        ]
+      },
+      {
+        "sha256": "65747cc539edef817b567f3b369d1c81f6219cd553ae8b9fe7a2c84a5e9ad250",
+        "val_image": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\val\\box_3--329-_jpg.rf.86c9af8f4c08da3e676b95bb2d2f3630.jpg",
+        "train_images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\edge_hc_fn_orchard_box_3--329-_jpg.rf.86c9af8f4c08da3e676b95bb2d2f3630.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge\\images\\train\\hc_fn_orchard_box_3--329-_jpg.rf.86c9af8f4c08da3e676b95bb2d2f3630.jpg"
+        ]
+      }
+    ]
+  },
+  "conclusion": {
+    "actual_matches_last_row_better": true,
+    "expected_recall_near_last_row": 0.0044999999999999485,
+    "expected_recall_near_best_row": 0.0044999999999999485,
+    "train_val_stem_overlap_count": 0,
+    "train_val_sha256_overlap_count": 93
+  }
+}

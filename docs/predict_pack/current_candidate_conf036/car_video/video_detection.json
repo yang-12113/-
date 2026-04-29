@@ -1,0 +1,1646 @@
+[
+  {
+    "frame_index": 0,
+    "timestamp": 0.0,
+    "detections": []
+  },
+  {
+    "frame_index": 1,
+    "timestamp": 0.1,
+    "detections": []
+  },
+  {
+    "frame_index": 2,
+    "timestamp": 0.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          189.4920196533203,
+          150.38258361816406,
+          224.7899169921875,
+          210.15736389160156
+        ],
+        "score": 0.3888147473335266,
+        "class_name": "person",
+        "class_id": 0
+      },
+      {
+        "bbox_xyxy": [
+          205.3717498779297,
+          151.07803344726562,
+          231.84732055664062,
+          208.2108917236328
+        ],
+        "score": 0.36426645517349243,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 3,
+    "timestamp": 0.3,
+    "detections": []
+  },
+  {
+    "frame_index": 4,
+    "timestamp": 0.4,
+    "detections": []
+  },
+  {
+    "frame_index": 5,
+    "timestamp": 0.5,
+    "detections": []
+  },
+  {
+    "frame_index": 6,
+    "timestamp": 0.6,
+    "detections": []
+  },
+  {
+    "frame_index": 7,
+    "timestamp": 0.7,
+    "detections": []
+  },
+  {
+    "frame_index": 8,
+    "timestamp": 0.8,
+    "detections": []
+  },
+  {
+    "frame_index": 9,
+    "timestamp": 0.9,
+    "detections": []
+  },
+  {
+    "frame_index": 10,
+    "timestamp": 1.0,
+    "detections": []
+  },
+  {
+    "frame_index": 11,
+    "timestamp": 1.1,
+    "detections": []
+  },
+  {
+    "frame_index": 12,
+    "timestamp": 1.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          159.07794189453125,
+          7.016318321228027,
+          238.47129821777344,
+          219.29666137695312
+        ],
+        "score": 0.5265393853187561,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 13,
+    "timestamp": 1.3,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          189.7340850830078,
+          0.3766959011554718,
+          299.1615905761719,
+          241.4765167236328
+        ],
+        "score": 0.8186046481132507,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 14,
+    "timestamp": 1.4,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          220.22409057617188,
+          0.1243809312582016,
+          298.2071533203125,
+          225.69070434570312
+        ],
+        "score": 0.8754761815071106,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 15,
+    "timestamp": 1.5,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          238.10276794433594,
+          0.0,
+          305.7891845703125,
+          235.53323364257812
+        ],
+        "score": 0.8010299205780029,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 16,
+    "timestamp": 1.6,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          250.03128051757812,
+          0.0,
+          350.1473083496094,
+          234.47555541992188
+        ],
+        "score": 0.8251559734344482,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 17,
+    "timestamp": 1.7,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          265.1879577636719,
+          0.012664794921875,
+          356.2833557128906,
+          234.70779418945312
+        ],
+        "score": 0.6421511769294739,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 18,
+    "timestamp": 1.8,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          300.6865539550781,
+          0.121917724609375,
+          389.1950378417969,
+          244.42359924316406
+        ],
+        "score": 0.4328474998474121,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 19,
+    "timestamp": 1.9,
+    "detections": []
+  },
+  {
+    "frame_index": 20,
+    "timestamp": 2.0,
+    "detections": []
+  },
+  {
+    "frame_index": 21,
+    "timestamp": 2.1,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          308.4004821777344,
+          0.2444676011800766,
+          477.6189880371094,
+          252.71316528320312
+        ],
+        "score": 0.6239295601844788,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 22,
+    "timestamp": 2.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          308.1629333496094,
+          0.5577959418296814,
+          442.531494140625,
+          251.65602111816406
+        ],
+        "score": 0.5263765454292297,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 23,
+    "timestamp": 2.3,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          300.8507995605469,
+          0.4266793429851532,
+          443.35333251953125,
+          255.3729248046875
+        ],
+        "score": 0.47707802057266235,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 24,
+    "timestamp": 2.4,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          277.6641845703125,
+          0.2507237195968628,
+          433.9488525390625,
+          252.13824462890625
+        ],
+        "score": 0.8279746174812317,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 25,
+    "timestamp": 2.5,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          281.98260498046875,
+          0.684661865234375,
+          364.8020935058594,
+          255.2458038330078
+        ],
+        "score": 0.3915989100933075,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 26,
+    "timestamp": 2.6,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          278.78466796875,
+          0.0,
+          424.08465576171875,
+          256.5555419921875
+        ],
+        "score": 0.7826368808746338,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 27,
+    "timestamp": 2.7,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          274.94097900390625,
+          0.0,
+          421.6844482421875,
+          253.07843017578125
+        ],
+        "score": 0.7809615135192871,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 28,
+    "timestamp": 2.8,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          270.78814697265625,
+          0.0,
+          416.4317932128906,
+          254.28680419921875
+        ],
+        "score": 0.6259002685546875,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 29,
+    "timestamp": 2.9,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          265.5533447265625,
+          11.737213134765625,
+          414.6122741699219,
+          253.7830810546875
+        ],
+        "score": 0.633161723613739,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 30,
+    "timestamp": 3.0,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          251.30044555664062,
+          0.2350725531578064,
+          414.5125427246094,
+          254.17515563964844
+        ],
+        "score": 0.5081512928009033,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 31,
+    "timestamp": 3.1,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          249.6110382080078,
+          0.305023193359375,
+          418.31396484375,
+          253.69134521484375
+        ],
+        "score": 0.7690790295600891,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 32,
+    "timestamp": 3.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          250.79856872558594,
+          0.0,
+          426.991455078125,
+          248.50259399414062
+        ],
+        "score": 0.7844423055648804,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 33,
+    "timestamp": 3.3,
+    "detections": []
+  },
+  {
+    "frame_index": 34,
+    "timestamp": 3.4,
+    "detections": []
+  },
+  {
+    "frame_index": 35,
+    "timestamp": 3.5,
+    "detections": []
+  },
+  {
+    "frame_index": 36,
+    "timestamp": 3.6,
+    "detections": []
+  },
+  {
+    "frame_index": 37,
+    "timestamp": 3.7,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          273.89056396484375,
+          0.0,
+          425.5868225097656,
+          250.00839233398438
+        ],
+        "score": 0.8582496643066406,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 38,
+    "timestamp": 3.8,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          276.3515930175781,
+          0.0,
+          410.728515625,
+          241.82125854492188
+        ],
+        "score": 0.7357087731361389,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 39,
+    "timestamp": 3.9,
+    "detections": []
+  },
+  {
+    "frame_index": 40,
+    "timestamp": 4.0,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          247.25970458984375,
+          0.4319545328617096,
+          454.24700927734375,
+          250.3582000732422
+        ],
+        "score": 0.5877127051353455,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 41,
+    "timestamp": 4.1,
+    "detections": []
+  },
+  {
+    "frame_index": 42,
+    "timestamp": 4.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          288.4503173828125,
+          14.889200210571289,
+          449.31231689453125,
+          244.63011169433594
+        ],
+        "score": 0.7689342498779297,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 43,
+    "timestamp": 4.3,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          289.6109313964844,
+          0.10101318359375,
+          449.6391906738281,
+          248.820068359375
+        ],
+        "score": 0.7655478119850159,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 44,
+    "timestamp": 4.4,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          298.52056884765625,
+          45.473873138427734,
+          436.5172424316406,
+          249.4930419921875
+        ],
+        "score": 0.7861341238021851,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 45,
+    "timestamp": 4.5,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          291.9816589355469,
+          1.6667829751968384,
+          436.40673828125,
+          253.37716674804688
+        ],
+        "score": 0.7598128914833069,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 46,
+    "timestamp": 4.6,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          326.19219970703125,
+          58.76190185546875,
+          430.5707702636719,
+          254.32342529296875
+        ],
+        "score": 0.7326654195785522,
+        "class_name": "person",
+        "class_id": 0
+      },
+      {
+        "bbox_xyxy": [
+          294.23065185546875,
+          0.0,
+          407.8270568847656,
+          251.5945281982422
+        ],
+        "score": 0.7042193412780762,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 47,
+    "timestamp": 4.7,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          297.7589111328125,
+          0.011138916015625,
+          433.7051086425781,
+          256.3801574707031
+        ],
+        "score": 0.864845871925354,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 48,
+    "timestamp": 4.8,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          296.0825500488281,
+          75.70026397705078,
+          357.2447509765625,
+          256.287353515625
+        ],
+        "score": 0.6722245216369629,
+        "class_name": "person",
+        "class_id": 0
+      },
+      {
+        "bbox_xyxy": [
+          348.0317687988281,
+          68.62322235107422,
+          431.5545654296875,
+          252.9855194091797
+        ],
+        "score": 0.39052143692970276,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 49,
+    "timestamp": 4.9,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          293.854248046875,
+          0.03108433447778225,
+          405.34808349609375,
+          256.3439636230469
+        ],
+        "score": 0.8371932506561279,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 50,
+    "timestamp": 5.0,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          295.450927734375,
+          0.0363595150411129,
+          403.4353332519531,
+          249.9420166015625
+        ],
+        "score": 0.7132653594017029,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 51,
+    "timestamp": 5.1,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          290.0156555175781,
+          0.0,
+          406.24237060546875,
+          253.39669799804688
+        ],
+        "score": 0.7082834839820862,
+        "class_name": "person",
+        "class_id": 0
+      },
+      {
+        "bbox_xyxy": [
+          288.10577392578125,
+          86.24623107910156,
+          352.8694152832031,
+          253.27110290527344
+        ],
+        "score": 0.364714652299881,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 52,
+    "timestamp": 5.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          287.78900146484375,
+          0.3898402750492096,
+          418.414794921875,
+          254.66030883789062
+        ],
+        "score": 0.8362413644790649,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 53,
+    "timestamp": 5.3,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          288.02325439453125,
+          58.29221725463867,
+          377.0010070800781,
+          253.34251403808594
+        ],
+        "score": 0.7137418985366821,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 54,
+    "timestamp": 5.4,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          296.7707214355469,
+          0.3009469211101532,
+          416.0204772949219,
+          253.4855499267578
+        ],
+        "score": 0.7337214350700378,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 55,
+    "timestamp": 5.5,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          294.3096923828125,
+          0.742318332195282,
+          410.9882507324219,
+          257.2980651855469
+        ],
+        "score": 0.826840341091156,
+        "class_name": "person",
+        "class_id": 0
+      },
+      {
+        "bbox_xyxy": [
+          352.53424072265625,
+          14.630999565124512,
+          408.6145935058594,
+          216.14608764648438
+        ],
+        "score": 0.361824095249176,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 56,
+    "timestamp": 5.6,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          281.7543640136719,
+          0.1901681125164032,
+          401.234619140625,
+          252.5452117919922
+        ],
+        "score": 0.6444272994995117,
+        "class_name": "person",
+        "class_id": 0
+      },
+      {
+        "bbox_xyxy": [
+          285.504150390625,
+          0.0,
+          371.2812194824219,
+          182.7260284423828
+        ],
+        "score": 0.38223713636398315,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 57,
+    "timestamp": 5.7,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          260.8712463378906,
+          0.8843994140625,
+          398.3690490722656,
+          254.04258728027344
+        ],
+        "score": 0.8175067901611328,
+        "class_name": "person",
+        "class_id": 0
+      },
+      {
+        "bbox_xyxy": [
+          289.0216979980469,
+          0.0,
+          365.3459167480469,
+          124.9896240234375
+        ],
+        "score": 0.4638254642486572,
+        "class_name": "person",
+        "class_id": 0
+      },
+      {
+        "bbox_xyxy": [
+          293.4940490722656,
+          0.0,
+          398.0828552246094,
+          149.5568389892578
+        ],
+        "score": 0.37196123600006104,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 58,
+    "timestamp": 5.8,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          261.42474365234375,
+          0.9328134059906006,
+          400.5966796875,
+          254.98777770996094
+        ],
+        "score": 0.8354886770248413,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 59,
+    "timestamp": 5.9,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          261.7522277832031,
+          66.41889190673828,
+          406.0724792480469,
+          255.3558807373047
+        ],
+        "score": 0.7482989430427551,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 60,
+    "timestamp": 6.0,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          261.778564453125,
+          24.956010818481445,
+          408.3199768066406,
+          253.1931915283203
+        ],
+        "score": 0.5983125567436218,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 61,
+    "timestamp": 6.1,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          253.10189819335938,
+          0.014931815676391125,
+          409.09259033203125,
+          251.91238403320312
+        ],
+        "score": 0.6547485589981079,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 62,
+    "timestamp": 6.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          245.1975860595703,
+          0.0,
+          410.873291015625,
+          251.15940856933594
+        ],
+        "score": 0.4271983206272125,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 63,
+    "timestamp": 6.3,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          243.14231872558594,
+          0.234789177775383,
+          383.79534912109375,
+          251.23443603515625
+        ],
+        "score": 0.6725437641143799,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 64,
+    "timestamp": 6.4,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          240.5823211669922,
+          0.0,
+          350.3583679199219,
+          254.15771484375
+        ],
+        "score": 0.7523350715637207,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 65,
+    "timestamp": 6.5,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          217.0397491455078,
+          0.1963588148355484,
+          326.4064636230469,
+          243.99742126464844
+        ],
+        "score": 0.848006010055542,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 66,
+    "timestamp": 6.6,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          214.51312255859375,
+          0.0,
+          327.6595153808594,
+          244.27391052246094
+        ],
+        "score": 0.8657179474830627,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 67,
+    "timestamp": 6.7,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          211.58201599121094,
+          0.2298409640789032,
+          324.35272216796875,
+          245.83053588867188
+        ],
+        "score": 0.7768909931182861,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 68,
+    "timestamp": 6.8,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          212.25350952148438,
+          0.0,
+          321.5343322753906,
+          244.09359741210938
+        ],
+        "score": 0.8432523012161255,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 69,
+    "timestamp": 6.9,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          231.05319213867188,
+          0.0,
+          358.0874938964844,
+          244.95675659179688
+        ],
+        "score": 0.6114472150802612,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 70,
+    "timestamp": 7.0,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          260.1897888183594,
+          0.0,
+          396.6534118652344,
+          243.92379760742188
+        ],
+        "score": 0.7444228529930115,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 71,
+    "timestamp": 7.1,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          313.8265075683594,
+          0.0803484246134758,
+          408.2117614746094,
+          250.3966522216797
+        ],
+        "score": 0.48814910650253296,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 72,
+    "timestamp": 7.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          317.2494201660156,
+          0.0878034308552742,
+          411.5807189941406,
+          243.7073211669922
+        ],
+        "score": 0.6708090901374817,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 73,
+    "timestamp": 7.3,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          273.19403076171875,
+          0.0,
+          404.3336486816406,
+          244.81460571289062
+        ],
+        "score": 0.4334985911846161,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 74,
+    "timestamp": 7.4,
+    "detections": []
+  },
+  {
+    "frame_index": 75,
+    "timestamp": 7.5,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          237.78482055664062,
+          0.1223100945353508,
+          349.57427978515625,
+          246.71485900878906
+        ],
+        "score": 0.8139251470565796,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 76,
+    "timestamp": 7.6,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          219.27178955078125,
+          0.0,
+          348.9400329589844,
+          242.94102478027344
+        ],
+        "score": 0.7568828463554382,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 77,
+    "timestamp": 7.7,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          232.44171142578125,
+          0.0,
+          390.8648681640625,
+          253.9287567138672
+        ],
+        "score": 0.8055874109268188,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 78,
+    "timestamp": 7.8,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          277.6611022949219,
+          0.1416233628988266,
+          415.2097473144531,
+          257.7686767578125
+        ],
+        "score": 0.6768052577972412,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 79,
+    "timestamp": 7.9,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          274.9422302246094,
+          0.0,
+          423.8764343261719,
+          262.0882263183594
+        ],
+        "score": 0.8681678771972656,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 80,
+    "timestamp": 8.0,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          217.4730224609375,
+          0.0,
+          424.97100830078125,
+          258.35186767578125
+        ],
+        "score": 0.48356205224990845,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 81,
+    "timestamp": 8.1,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          109.03133392333984,
+          0.0,
+          387.97149658203125,
+          277.74896240234375
+        ],
+        "score": 0.7136742472648621,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 82,
+    "timestamp": 8.2,
+    "detections": []
+  },
+  {
+    "frame_index": 83,
+    "timestamp": 8.3,
+    "detections": []
+  },
+  {
+    "frame_index": 84,
+    "timestamp": 8.4,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          92.6565170288086,
+          0.2159336656332016,
+          301.0610046386719,
+          283.4776916503906
+        ],
+        "score": 0.6330273151397705,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 85,
+    "timestamp": 8.5,
+    "detections": []
+  },
+  {
+    "frame_index": 86,
+    "timestamp": 8.6,
+    "detections": []
+  },
+  {
+    "frame_index": 87,
+    "timestamp": 8.7,
+    "detections": []
+  },
+  {
+    "frame_index": 88,
+    "timestamp": 8.8,
+    "detections": []
+  },
+  {
+    "frame_index": 89,
+    "timestamp": 8.9,
+    "detections": []
+  },
+  {
+    "frame_index": 90,
+    "timestamp": 9.0,
+    "detections": []
+  },
+  {
+    "frame_index": 91,
+    "timestamp": 9.1,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          133.4904327392578,
+          0.0,
+          437.88043212890625,
+          298.1782531738281
+        ],
+        "score": 0.45893722772598267,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 92,
+    "timestamp": 9.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          117.00942993164062,
+          0.0,
+          289.1416931152344,
+          274.5988464355469
+        ],
+        "score": 0.6832951307296753,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 93,
+    "timestamp": 9.3,
+    "detections": []
+  },
+  {
+    "frame_index": 94,
+    "timestamp": 9.4,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          107.62422943115234,
+          0.004970005713403225,
+          316.23968505859375,
+          277.8232727050781
+        ],
+        "score": 0.3721245229244232,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 95,
+    "timestamp": 9.5,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          219.00352478027344,
+          0.0,
+          402.43438720703125,
+          283.46044921875
+        ],
+        "score": 0.37277302145957947,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 96,
+    "timestamp": 9.6,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          162.4066619873047,
+          0.3559657633304596,
+          383.32037353515625,
+          288.9830322265625
+        ],
+        "score": 0.38696905970573425,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 97,
+    "timestamp": 9.7,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          283.2003479003906,
+          0.048370361328125,
+          443.2558898925781,
+          281.2951354980469
+        ],
+        "score": 0.4340880811214447,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 98,
+    "timestamp": 9.8,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          259.7630920410156,
+          0.0,
+          440.6638488769531,
+          277.1060485839844
+        ],
+        "score": 0.6284931302070618,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 99,
+    "timestamp": 9.9,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          242.4614715576172,
+          0.0,
+          415.8112487792969,
+          275.19659423828125
+        ],
+        "score": 0.7599135637283325,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 100,
+    "timestamp": 10.0,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          197.9051513671875,
+          0.0,
+          354.3166198730469,
+          275.3990783691406
+        ],
+        "score": 0.7720739841461182,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 101,
+    "timestamp": 10.1,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          191.40655517578125,
+          0.185089111328125,
+          334.00299072265625,
+          265.2364196777344
+        ],
+        "score": 0.6821098923683167,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 102,
+    "timestamp": 10.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          192.40737915039062,
+          0.0,
+          335.7593078613281,
+          258.4607849121094
+        ],
+        "score": 0.8123093843460083,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 103,
+    "timestamp": 10.3,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          206.8639678955078,
+          0.1328604519367218,
+          326.9563903808594,
+          252.02926635742188
+        ],
+        "score": 0.764879584312439,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 104,
+    "timestamp": 10.4,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          222.9608917236328,
+          0.1061357781291008,
+          323.0301513671875,
+          243.32827758789062
+        ],
+        "score": 0.8022603988647461,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 105,
+    "timestamp": 10.5,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          213.7168731689453,
+          0.0,
+          303.39312744140625,
+          234.88055419921875
+        ],
+        "score": 0.8633626103401184,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 106,
+    "timestamp": 10.6,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          194.49533081054688,
+          2.6650564670562744,
+          277.31524658203125,
+          239.43234252929688
+        ],
+        "score": 0.7941744327545166,
+        "class_name": "person",
+        "class_id": 0
+      }
+    ]
+  },
+  {
+    "frame_index": 107,
+    "timestamp": 10.7,
+    "detections": []
+  },
+  {
+    "frame_index": 108,
+    "timestamp": 10.8,
+    "detections": []
+  },
+  {
+    "frame_index": 109,
+    "timestamp": 10.9,
+    "detections": []
+  },
+  {
+    "frame_index": 110,
+    "timestamp": 11.0,
+    "detections": []
+  },
+  {
+    "frame_index": 111,
+    "timestamp": 11.1,
+    "detections": []
+  },
+  {
+    "frame_index": 112,
+    "timestamp": 11.2,
+    "detections": []
+  },
+  {
+    "frame_index": 113,
+    "timestamp": 11.3,
+    "detections": []
+  },
+  {
+    "frame_index": 114,
+    "timestamp": 11.4,
+    "detections": []
+  },
+  {
+    "frame_index": 115,
+    "timestamp": 11.5,
+    "detections": []
+  },
+  {
+    "frame_index": 116,
+    "timestamp": 11.6,
+    "detections": []
+  },
+  {
+    "frame_index": 117,
+    "timestamp": 11.7,
+    "detections": []
+  },
+  {
+    "frame_index": 118,
+    "timestamp": 11.8,
+    "detections": []
+  },
+  {
+    "frame_index": 119,
+    "timestamp": 11.9,
+    "detections": []
+  },
+  {
+    "frame_index": 120,
+    "timestamp": 12.0,
+    "detections": []
+  },
+  {
+    "frame_index": 121,
+    "timestamp": 12.1,
+    "detections": []
+  },
+  {
+    "frame_index": 122,
+    "timestamp": 12.2,
+    "detections": []
+  },
+  {
+    "frame_index": 123,
+    "timestamp": 12.3,
+    "detections": []
+  }
+]

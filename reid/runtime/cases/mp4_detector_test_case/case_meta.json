@@ -1,0 +1,9 @@
+{
+  "case_id": "mp4_detector_test_case",
+  "video_path": "C:\\Users\\ASUS\\Desktop\\test_video.mp4",
+  "detection_json_path": "D:\\orchard_farmer_group1\\docs\\delivery\\mp4_detector_test.json",
+  "detector_run": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "init_frame_index": 0,
+  "active_frame_range": null,
+  "notes": "auto-generated-by-bootstrap_new_case.py"
+}

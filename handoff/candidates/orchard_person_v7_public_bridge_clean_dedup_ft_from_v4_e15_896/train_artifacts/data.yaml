@@ -1,0 +1,5 @@
+path: D:/orchard_farmer_group1/datasets/orchard_person_v7_public_bridge_clean_dedup
+train: images/train
+val: images/val
+names:
+  0: person

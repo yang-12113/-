@@ -1,0 +1,22 @@
+{
+  "adapter": "OrchardYOLODetector",
+  "model_path": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+  "imgsz": 896,
+  "conf_threshold": 0.3,
+  "iou": 0.6,
+  "device": "0",
+  "person_class_ids": [
+    0
+  ],
+  "started_at_local": "2026-04-24T18:20:20",
+  "frames": 442,
+  "frames_with_detections": 442,
+  "total_detections": 935,
+  "dropped_invalid_after_clamp": 0,
+  "score_min": 0.3010176122188568,
+  "score_max": 0.8987491130828857,
+  "class_counts": {
+    "0": 935
+  },
+  "updated_at_local": "2026-04-24T18:20:50"
+}

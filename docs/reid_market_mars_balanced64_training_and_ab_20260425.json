@@ -1,0 +1,316 @@
+{
+  "training": {
+    "manifest_dir": "D:\\orchard_farmer_group1\\reid\\data\\external_warmup\\market_mars_balanced64",
+    "checkpoint": "D:\\orchard_farmer_group1\\reid\\outputs\\market_mars_balanced64_osnet_x025\\model\\model.pth.tar-6",
+    "log": "D:\\orchard_farmer_group1\\reid\\outputs\\logs\\market_mars_balanced64_osnet_x025_train_20260425.log",
+    "report": "D:\\orchard_farmer_group1\\reid\\outputs\\market_mars_balanced64_osnet_x025_report.json",
+    "train_rows": 48825,
+    "val_rows": 20732,
+    "train_ids": 1313,
+    "val_ids": 814,
+    "train_note": "OSNet x0.25 trained from ImageNet-pretrained torchreid weights on combined public Market-1501 + MARS manifest; not orchard fine-tune.",
+    "final_eval_from_log": {
+      "epoch": 6,
+      "rank1": 0.823,
+      "mAP": 0.617,
+      "rank10": 0.948
+    }
+  },
+  "runtime_config": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.market_mars_balanced64_osnet_x025.json",
+  "phase_a_public_sanity": [
+    {
+      "name": "Market-1501 sampled query/gallery",
+      "rank1": 0.90625,
+      "mAP": 0.8687356728158537,
+      "embedding_dim": 512,
+      "norm_mean": 0.9999999773378173
+    },
+    {
+      "name": "MARS sampled bbox_test",
+      "rank1": 0.9545454545454546,
+      "mAP": 0.9547856814902268,
+      "embedding_dim": 512,
+      "norm_mean": 0.9999999912885519
+    }
+  ],
+  "phase_a_orchard_similarity": [
+    {
+      "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\mp4_detector_test_reid_bytetrack_bridge_prediction_v1",
+      "same_mean": 0.7842605137588954,
+      "diff_mean": 0.6546187753389988,
+      "gap": 0.12964173841989657
+    },
+    {
+      "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\white_clothes_dataset_20260424\\runtime_results\\a1dd599e6852fca89e0102959620048d_bytetrack_reid_black_female_target_hypothesis_v5",
+      "same_mean": 0.7583420251806577,
+      "diff_mean": 0.5574990743813261,
+      "gap": 0.20084295079933168
+    }
+  ],
+  "cases": [
+    {
+      "case_name": "mp4_detector_test",
+      "baseline": {
+        "name": "default_mars_x025_test_video",
+        "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\mp4_detector_test_reid_bytetrack_bridge_prediction_v1",
+        "runtime_config_path": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.json",
+        "num_frames": 442,
+        "visible": 245,
+        "uncertain": 194,
+        "lost": 3,
+        "prediction": 197,
+        "unique_identities": 8,
+        "mean_event_top1_score": 0.9768619958277813,
+        "max_identity_score_seen": 0.9999996488761395,
+        "target_identity_id": 1,
+        "final_state": {
+          "frame_index": 441,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 6,
+          "target_bbox_xyxy": [
+            399.1988525390625,
+            538.4644775390625,
+            559.180908203125,
+            1038.442626953125
+          ],
+          "identity_score": 0.90352185470092,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0,
+          "predicted_bbox_xyxy": null,
+          "prediction_source": null,
+          "prediction_age": 0,
+          "prediction_confidence": null
+        },
+        "audit_ok": true,
+        "strict_failures": [],
+        "target_identity_constant": true,
+        "duplicate_identity_frame_count": 0,
+        "duplicate_track_frame_count": 0,
+        "generic_suspicious_ratio": 0.055248618784530384,
+        "candidate_suspicious_ratio": 0.1580110497237569,
+        "target_bbox_refined_events": 25,
+        "render_ok": true,
+        "render_video": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\mp4_detector_test_reid_bytetrack_bridge_prediction_v1\\bytetrack_bridge_prediction_v1.mp4",
+        "event_counts": {
+          "GALLERY_REFRESH": 62,
+          "IDENTITY_REACTIVATED": 9,
+          "INIT_BIND_CONFIRM": 1,
+          "KEEP_TRACK_BIND": 889,
+          "NEW_IDENTITY": 7,
+          "REENTRY_RECHECK": 98,
+          "TARGET_BBOX_REFINED": 25,
+          "TARGET_CANDIDATE_QUALITY_SUSPICIOUS": 143,
+          "TARGET_CURRENT_TRACK_REJECTED_MERGED": 1,
+          "TARGET_FEATURE_UPDATE_SUPPRESSED_SUSPICIOUS": 40,
+          "TARGET_GALLERY_REFRESH_SUPPRESSED_SUSPICIOUS": 11,
+          "TARGET_MOTION_PREDICTED": 197,
+          "TARGET_TRACK_SWITCHED_COMPETITIVE": 3,
+          "TRACK_CROP_QUALITY_SUSPICIOUS": 50
+        }
+      },
+      "candidate": {
+        "name": "candidate_market_mars_balanced64_test_video",
+        "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\ab_market_mars_balanced64_mp4_detector_test_20260425",
+        "runtime_config_path": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.market_mars_balanced64_osnet_x025.json",
+        "num_frames": 442,
+        "visible": 347,
+        "uncertain": 95,
+        "lost": 0,
+        "prediction": 95,
+        "unique_identities": 6,
+        "mean_event_top1_score": 0.9573865048463606,
+        "max_identity_score_seen": 0.999999608344981,
+        "target_identity_id": 1,
+        "final_state": {
+          "frame_index": 441,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 6,
+          "target_bbox_xyxy": [
+            399.1988525390625,
+            538.4644775390625,
+            559.180908203125,
+            1038.442626953125
+          ],
+          "identity_score": 0.8775642822407453,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0,
+          "predicted_bbox_xyxy": null,
+          "prediction_source": null,
+          "prediction_age": 0,
+          "prediction_confidence": null
+        },
+        "audit_ok": true,
+        "strict_failures": [],
+        "target_identity_constant": true,
+        "duplicate_identity_frame_count": 0,
+        "duplicate_track_frame_count": 0,
+        "generic_suspicious_ratio": 0.055248618784530384,
+        "candidate_suspicious_ratio": 0.20552486187845304,
+        "target_bbox_refined_events": 35,
+        "render_ok": true,
+        "render_video": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\ab_market_mars_balanced64_mp4_detector_test_20260425\\ab_market_mars_balanced64_mp4_detector_test_overlay.mp4",
+        "event_counts": {
+          "GALLERY_REFRESH": 90,
+          "IDENTITY_REACTIVATED": 10,
+          "INIT_BIND_CONFIRM": 1,
+          "KEEP_TRACK_BIND": 889,
+          "NEW_IDENTITY": 6,
+          "REENTRY_RECHECK": 46,
+          "TARGET_BBOX_REFINED": 35,
+          "TARGET_CANDIDATE_QUALITY_SUSPICIOUS": 186,
+          "TARGET_CURRENT_TRACK_REJECTED_MERGED": 2,
+          "TARGET_FEATURE_UPDATE_SUPPRESSED_SUSPICIOUS": 71,
+          "TARGET_GALLERY_REFRESH_SUPPRESSED_SUSPICIOUS": 19,
+          "TARGET_MOTION_PREDICTED": 95,
+          "TARGET_REENTERED_REID": 8,
+          "TARGET_TRACK_SWITCHED_COMPETITIVE": 5,
+          "TRACK_CROP_QUALITY_SUSPICIOUS": 50
+        }
+      },
+      "delta_candidate_minus_baseline": {
+        "visible": 102,
+        "uncertain": -99,
+        "lost": -3,
+        "prediction": -102,
+        "unique_identities": -2,
+        "mean_event_top1_score": -0.019475490981420762,
+        "target_bbox_refined_events": 10
+      }
+    },
+    {
+      "case_name": "black_female_a1dd599e",
+      "baseline": {
+        "name": "default_mars_x025_black_female",
+        "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\white_clothes_dataset_20260424\\runtime_results\\a1dd599e6852fca89e0102959620048d_bytetrack_reid_black_female_target_hypothesis_v5",
+        "runtime_config_path": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.json",
+        "num_frames": 498,
+        "visible": 324,
+        "uncertain": 139,
+        "lost": 35,
+        "prediction": 144,
+        "unique_identities": 9,
+        "mean_event_top1_score": 0.9651385231857841,
+        "max_identity_score_seen": 0.9542831709328047,
+        "target_identity_id": 1,
+        "final_state": {
+          "frame_index": 497,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 9,
+          "target_bbox_xyxy": [
+            404.59344482421875,
+            108.05438232421875,
+            619.0021362304688,
+            713.2032470703125
+          ],
+          "identity_score": 0.7415258874638937,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0,
+          "predicted_bbox_xyxy": null,
+          "prediction_source": null,
+          "prediction_age": 0,
+          "prediction_confidence": null
+        },
+        "audit_ok": true,
+        "strict_failures": [],
+        "target_identity_constant": true,
+        "duplicate_identity_frame_count": 0,
+        "duplicate_track_frame_count": 0,
+        "generic_suspicious_ratio": 0.1433915211970075,
+        "candidate_suspicious_ratio": 0.23192019950124687,
+        "target_bbox_refined_events": 50,
+        "render_ok": true,
+        "render_video": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\white_clothes_dataset_20260424\\runtime_results\\a1dd599e6852fca89e0102959620048d_bytetrack_reid_black_female_target_hypothesis_v5\\black_female_hypothesis_v5.mp4",
+        "event_counts": {
+          "GALLERY_REFRESH": 83,
+          "IDENTITY_REACTIVATED": 4,
+          "INIT_BIND_CONFIRM": 1,
+          "KEEP_TRACK_BIND": 790,
+          "NEW_IDENTITY": 8,
+          "REENTRY_RECHECK": 71,
+          "TARGET_BBOX_REFINED": 50,
+          "TARGET_CANDIDATE_QUALITY_SUSPICIOUS": 186,
+          "TARGET_FEATURE_UPDATE_SUPPRESSED_SUSPICIOUS": 135,
+          "TARGET_GALLERY_REFRESH_SUPPRESSED_SUSPICIOUS": 48,
+          "TARGET_MOTION_PREDICTED": 144,
+          "TARGET_REENTERED_REID": 6,
+          "TARGET_TRACK_SWITCHED_COMPETITIVE": 1,
+          "TRACK_CROP_QUALITY_SUSPICIOUS": 115
+        }
+      },
+      "candidate": {
+        "name": "candidate_market_mars_balanced64_black_female",
+        "result_dir": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\white_clothes_dataset_20260424\\runtime_results\\ab_market_mars_balanced64_a1dd599e6852fca89e0102959620048d_black_female_20260425",
+        "runtime_config_path": "D:\\orchard_farmer_group1\\reid\\runtime\\runtime_checkpoint_config.market_mars_balanced64_osnet_x025.json",
+        "num_frames": 498,
+        "visible": 330,
+        "uncertain": 112,
+        "lost": 56,
+        "prediction": 138,
+        "unique_identities": 7,
+        "mean_event_top1_score": 0.9567650565290452,
+        "max_identity_score_seen": 0.9520948648863142,
+        "target_identity_id": 1,
+        "final_state": {
+          "frame_index": 497,
+          "target_locked": true,
+          "target_identity_id": 1,
+          "target_track_id": 9,
+          "target_bbox_xyxy": [
+            404.59344482421875,
+            108.05438232421875,
+            619.0021362304688,
+            713.2032470703125
+          ],
+          "identity_score": 0.711728378946728,
+          "visibility_state": "BOUND_VISIBLE",
+          "lost_age": 0,
+          "predicted_bbox_xyxy": null,
+          "prediction_source": null,
+          "prediction_age": 0,
+          "prediction_confidence": null
+        },
+        "audit_ok": false,
+        "strict_failures": [
+          "TARGET_BBOX_REFINED count 45 exceeds 40"
+        ],
+        "target_identity_constant": true,
+        "duplicate_identity_frame_count": 0,
+        "duplicate_track_frame_count": 0,
+        "generic_suspicious_ratio": 0.1433915211970075,
+        "candidate_suspicious_ratio": 0.1970074812967581,
+        "target_bbox_refined_events": 45,
+        "render_ok": true,
+        "render_video": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\white_clothes_dataset_20260424\\runtime_results\\ab_market_mars_balanced64_a1dd599e6852fca89e0102959620048d_black_female_20260425\\ab_market_mars_balanced64_black_female_overlay.mp4",
+        "event_counts": {
+          "GALLERY_REFRESH": 84,
+          "IDENTITY_REACTIVATED": 5,
+          "INIT_BIND_CONFIRM": 1,
+          "KEEP_TRACK_BIND": 790,
+          "NEW_IDENTITY": 7,
+          "REENTRY_RECHECK": 69,
+          "TARGET_BBOX_REFINED": 45,
+          "TARGET_CANDIDATE_QUALITY_SUSPICIOUS": 158,
+          "TARGET_FEATURE_UPDATE_SUPPRESSED_SUSPICIOUS": 117,
+          "TARGET_GALLERY_REFRESH_SUPPRESSED_SUSPICIOUS": 45,
+          "TARGET_MOTION_PREDICTED": 138,
+          "TARGET_REENTERED_REID": 5,
+          "TARGET_TRACK_SWITCHED_COMPETITIVE": 1,
+          "TRACK_CROP_QUALITY_SUSPICIOUS": 115
+        }
+      },
+      "delta_candidate_minus_baseline": {
+        "visible": 6,
+        "uncertain": -27,
+        "lost": 21,
+        "prediction": -6,
+        "unique_identities": -2,
+        "mean_event_top1_score": -0.008373466656738882,
+        "target_bbox_refined_events": -5
+      }
+    }
+  ],
+  "decision": "Do not promote to default yet. The candidate improves test_video numeric visibility, but black-female strict audit fails and lost frames increase from 35 to 56. Keep it as candidate for manual video review and further ReID data work."
+}

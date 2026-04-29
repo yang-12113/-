@@ -1,0 +1,34 @@
+tracker_type: bytetrack
+
+detector:
+  type: custom
+  adapter_class: orchard_yolo_adapter:OrchardYOLODetector
+  weight_path: 'D:\orchard_farmer_group1\runs\orchard_person_v7_clean_dedup_industrial_ft35_8963\weights\best.pt'
+  person_class_ids: [0]
+  conf_threshold: 0.3
+  imgsz: 896
+  iou: 0.60
+  device: '0'
+  summary_path: outputs/orchard_yolo_reid_full_video_eval/detector_adapter_summary.json
+
+reid:
+  enabled: true
+  type: custom
+  adapter_class: orchard_reid_adapter:OrchardReIDAdapter
+  runtime_config_path: 'D:\orchard_farmer_group1\reid\runtime\runtime_checkpoint_config.json'
+  input_size: [256, 128]
+  embedding_dim: 512
+  similarity_threshold: 0.6
+  summary_path: outputs/orchard_yolo_reid_full_video_eval/reid_adapter_summary.json
+
+target:
+  selection_mode: largest_bbox
+  initial_track_id: null
+  max_lost_frames: 30
+  max_extrapolate_frames: 10
+
+output:
+  target_state_path: outputs/orchard_yolo_reid_full_video_eval/target_state.jsonl
+  visualization_enabled: false
+  display_window: false
+

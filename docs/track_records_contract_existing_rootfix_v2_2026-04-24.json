@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "tracks_jsonl": "D:\\orchard_farmer_group1\\reid\\runtime\\results\\mp4_detector_test_reid_rootfix_v2_no_sanitizer\\tracks.jsonl",
+  "detection_json": "D:\\orchard_farmer_group1\\docs\\delivery\\mp4_detector_test.json",
+  "line_count": 944,
+  "frame_count": 442,
+  "track_id_count": 9,
+  "none_source_det_index_count": 0,
+  "errors": [],
+  "error_count": 0,
+  "warnings": [],
+  "warning_count": 0,
+  "contract": {
+    "required_keys": [
+      "frame_index",
+      "track_id",
+      "bbox_xyxy",
+      "score"
+    ],
+    "bbox_format": "xyxy pixel coordinates",
+    "source_det_index": "Optional but recommended; when present it should index the same-frame detection JSON detections list."
+  }
+}

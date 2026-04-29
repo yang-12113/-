@@ -1,0 +1,21 @@
+{
+  "python_executable": "D:\\orchard_farmer_group1\\.venv\\Scripts\\python.exe",
+  "run_name": "orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "model": "D:\\orchard_farmer_group1\\runs\\orchard_person_v7_clean_dedup_industrial_ft35_8963\\weights\\best.pt",
+  "data": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean_dedup\\data.yaml",
+  "imgsz": 896,
+  "batch": 4,
+  "device": "0",
+  "workers": 0,
+  "conf": 0.001,
+  "iou": 0.7,
+  "project": "D:\\orchard_farmer_group1\\runs\\official_val",
+  "name": "strict_compare__orchard_person_v7_clean_dedup_industrial_ft35_8963",
+  "metrics": {
+    "metrics/precision(B)": 0.810815367674281,
+    "metrics/recall(B)": 0.8433986443067029,
+    "metrics/mAP50(B)": 0.8893097711557734,
+    "metrics/mAP50-95(B)": 0.5984320356844239,
+    "fitness": 0.5984320356844239
+  }
+}

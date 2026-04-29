@@ -1,0 +1,146 @@
+{
+  "env": {
+    "python": "3.11.5 (tags/v3.11.5:cce6ba9, Aug 24 2023, 14:38:34) [MSC v.1936 64 bit (AMD64)]",
+    "torch": {
+      "version": "2.7.1+cu118",
+      "cuda_available": true,
+      "torch_cuda": "11.8",
+      "device_count": 1,
+      "device_name_0": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "cudnn_enabled": true,
+      "cudnn_version": 90100
+    },
+    "ultralytics_version": "8.4.38",
+    "nvidia_smi": {
+      "cmd": [
+        "nvidia-smi",
+        "--query-gpu=name,driver_version,memory.total,memory.used,utilization.gpu,utilization.memory,temperature.gpu",
+        "--format=csv,noheader,nounits"
+      ],
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 4060 Laptop GPU, 566.07, 8188, 26, 0, 0, 51\n",
+      "stderr": ""
+    }
+  },
+  "dataset_integrity": {
+    "data_yaml": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\data.yaml",
+    "dataset_root": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean",
+    "train_dir": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train",
+    "val_dir": "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\val",
+    "train_count": 3186,
+    "val_count": 210,
+    "train_missing_label_count": 0,
+    "val_missing_label_count": 0,
+    "train_internal_sha_dup_count": 393,
+    "val_internal_sha_dup_count": 0,
+    "train_val_sha_dup_count": 0,
+    "train_missing_label_examples": [],
+    "val_missing_label_examples": [],
+    "train_internal_sha_dup_examples": [
+      {
+        "sha256": "8380b967316d747331f43e86d0e4c54a85743977d2f29c18b600e8c1cf9825f9",
+        "images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--173-_jpg.rf.ad9bcb5acbef0014f48969ada70bc45a.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\edge_box_1--173-_jpg.rf.ad9bcb5acbef0014f48969ada70bc45a.jpg"
+        ]
+      },
+      {
+        "sha256": "975a8d63d9e5ac579c483923325bee02b09ee567904bd86b2efbd8811ad229eb",
+        "images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--189-_jpg.rf.7dc1d13452be25a44110896566047f16.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\tiny_box_1--189-_jpg.rf.7dc1d13452be25a44110896566047f16.jpg"
+        ]
+      },
+      {
+        "sha256": "d0c88b919f061a7c51dc26c1479ce7e1083cd66de39d1338fc2c92bc1a11dc06",
+        "images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--20-_jpg.rf.80c0fb8e1b1d4dc57de8dd0c3b075b34.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\close_box_1--20-_jpg.rf.80c0fb8e1b1d4dc57de8dd0c3b075b34.jpg"
+        ]
+      },
+      {
+        "sha256": "a0ccef0741366cc362851fd15527e667b02ac054cbc0edef74d04286778a3d5d",
+        "images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--253-_jpg.rf.8bd0981f8ecde742e2fa34e015a6d0a6.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\tiny_box_1--253-_jpg.rf.8bd0981f8ecde742e2fa34e015a6d0a6.jpg"
+        ]
+      },
+      {
+        "sha256": "fd253188865adf92975dc6d918b9efbc1ab9a60849789c5acdf423aef472ca64",
+        "images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--262-_jpg.rf.ebc0744d9d21f7c65d6af52fc020780d.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\tiny_box_1--262-_jpg.rf.ebc0744d9d21f7c65d6af52fc020780d.jpg"
+        ]
+      },
+      {
+        "sha256": "d816e2c424a72615006350a8f615531a10a1911945f7f5fb207f0c6679117560",
+        "images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--303-_jpg.rf.ec0e8d1e99017cdf490ce847cfff894e.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\tiny_box_1--303-_jpg.rf.ec0e8d1e99017cdf490ce847cfff894e.jpg"
+        ]
+      },
+      {
+        "sha256": "7c83876c4dcf7ecfc05dbedeea2cde05e8b55b4cf240b66d2fc8c770b58167d0",
+        "images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--305-_jpg.rf.abdb7feae6705cfd3271dd9e99d86d2d.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\tiny_box_1--305-_jpg.rf.abdb7feae6705cfd3271dd9e99d86d2d.jpg"
+        ]
+      },
+      {
+        "sha256": "e32835a6ca9997a2743e043c58857ae2633dbadf50a4eb7c43c5a4d5521cbca4",
+        "images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--307-_jpg.rf.1f79f61f8691881288ca0468c81cd389.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\tiny_box_1--307-_jpg.rf.1f79f61f8691881288ca0468c81cd389.jpg"
+        ]
+      },
+      {
+        "sha256": "29a8417ca0fbe3a0b214186da63cf3fc6a46c2867f7d9636386f8d30217ed6e2",
+        "images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--309-_jpg.rf.a6cdb0b2f513e3a6dead487fe85e8deb.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\tiny_box_1--309-_jpg.rf.a6cdb0b2f513e3a6dead487fe85e8deb.jpg"
+        ]
+      },
+      {
+        "sha256": "0f7bfa7fba5795673dd9b913da570971808202a5dfe81d89ef51a18d6706da18",
+        "images": [
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--311-_jpg.rf.be58c2c6a08b59dc147a9441502dd2ae.jpg",
+          "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\tiny_box_1--311-_jpg.rf.be58c2c6a08b59dc147a9441502dd2ae.jpg"
+        ]
+      }
+    ],
+    "val_internal_sha_dup_examples": [],
+    "train_val_sha_dup_examples": [],
+    "train_images": [
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--173-_jpg.rf.ad9bcb5acbef0014f48969ada70bc45a.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--175-_jpg.rf.2913048b67289e4b2dae70f252b8b2f1.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--177-_jpg.rf.88ccb6fbdf0b016d3a81a2e54822140f.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--179-_jpg.rf.a73c2e5894e191b35021ccce0717b0a3.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\train\\box_1--181-_jpg.rf.e472fd703f02e6a434901d85a9235283.jpg"
+    ],
+    "val_images": [
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\val\\box_0_png.rf.c8a80a34764cce06537aca40b1060bea.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\val\\box_1--187-_jpg.rf.37e8499f57650dbb074e2a62c3a44e5e.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\val\\box_1--24-_jpg.rf.4a14cfa6a18b72f569d67e8dc9dd68fe.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\val\\box_1--313-_jpg.rf.1ccce9f8c364a648db00a5fc6362105a.jpg",
+      "D:\\orchard_farmer_group1\\datasets\\orchard_person_v7_public_bridge_clean\\images\\val\\box_1--321-_jpg.rf.a3a861c0a440bb2ae1acce23cfe12288.jpg"
+    ]
+  },
+  "image_decode_bench": {
+    "sample_count": 200,
+    "decode_ms_avg": 3.451342999469489,
+    "decode_ms_p95": 12.862200033850968,
+    "resize_ms_avg": 1.184149500913918,
+    "width_min": 199,
+    "width_max": 1920,
+    "height_min": 256,
+    "height_max": 1496
+  },
+  "gpu_forward_bench": {
+    "iters": 30,
+    "avg_ms": 126.52918666911621,
+    "min_ms": 97.69919997779652,
+    "max_ms": 180.04219996510074,
+    "gpu_mem_allocated_mb": 243.15771484375,
+    "gpu_mem_reserved_mb": 1262.0
+  }
+}
