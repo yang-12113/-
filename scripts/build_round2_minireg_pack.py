@@ -1,6 +1,8 @@
 from __future__ import annotations
 import csv
 import json
+import logging
+logger = logging.getLogger(__name__)
 import sys
 from pathlib import Path
 
@@ -28,7 +30,8 @@ def read_text(path: Path) -> str:
     for enc in ("utf-8-sig", "utf-8", "gb18030", "latin-1"):
         try:
             return path.read_text(encoding=enc)
-        except Exception:
+        except Exception as e:
+            logger.debug("Error: %s", e)
             pass
     return path.read_text(encoding="utf-8", errors="ignore")
 
@@ -42,14 +45,16 @@ def read_csv_rows(path: Path):
 def to_float(x, default=0.0):
     try:
         return float(x)
-    except Exception:
-        return default
+    except Exception as e:
+        logger.debug("Parse error: %s", e)
+    return default
 
 def to_int_str(x):
     try:
         return str(int(float(x)))
-    except Exception:
-        return str(x)
+    except Exception as e:
+        logger.debug("Parse error: %s", e)
+    return str(x)
 
 def top_registry_rows(registry_rows, source_bucket, cluster_id, topk=3):
     asset_dir = SOURCE_TO_ASSET[source_bucket]

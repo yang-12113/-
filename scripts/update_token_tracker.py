@@ -10,7 +10,8 @@ Usage:
   python update_token_tracker.py --new-session
   python update_token_tracker.py --end-session
 """
-import json, sys, os, argparse
+import json, sys, os, argparse, logging
+logger = logging.getLogger(__name__)
 from datetime import datetime, timezone
 
 TRACKER_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".deep_read_token_tracker.json")
@@ -27,8 +28,8 @@ def save(data):
         import subprocess, sys
         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_dashboard.py")],
                        capture_output=True, cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), timeout=300)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.debug("Dashboard rebuild failed: %s", e)
 
 def estimate_tokens(char_count, lang="mixed"):
     """Rough token estimation: ~3 chars/token for mixed CN/EN code"""

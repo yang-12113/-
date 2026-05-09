@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import logging
+
+logger = logging.getLogger(__name__)
 import json
 import time
 import zipfile
@@ -102,7 +105,8 @@ def _remote_size(url: str, *, timeout: int = 60) -> int | None:
         r = requests.head(url, allow_redirects=True, timeout=timeout)
         if r.ok and r.headers.get("content-length"):
             return int(r.headers["content-length"])
-    except Exception:
+    except Exception as e:
+        logger.debug("Remote size check failed for %s: %s", url, e)
         return None
     return None
 

@@ -1,6 +1,8 @@
 import argparse
 import csv
 import json
+import logging
+logger = logging.getLogger(__name__)
 from collections import defaultdict
 from pathlib import Path
 
@@ -37,8 +39,8 @@ def _parse_bbox(text):
         val = json.loads(text)
         if isinstance(val, list) and len(val) == 4:
             return [float(x) for x in val]
-    except Exception:
-        pass
+    except Exception as e:
+        logger.debug("bbox parse error: %s", e)
     return None
 
 
