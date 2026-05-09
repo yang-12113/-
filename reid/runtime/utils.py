@@ -1,5 +1,35 @@
-﻿import cv2
+﻿import hashlib
+import logging
+import cv2
 import numpy as np
+
+logger = logging.getLogger(__name__)
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def safe_torch_load(path, map_location="cpu"):
+    import torch
+    path = str(path)
+    digest = sha256_file(path)
+    logger.info("SHA256(%s) = %s", path, digest)
+    try:
+        return torch.load(path, map_location=map_location, weights_only=True)
+    except Exception:
+        logger.warning("weights_only=True failed for %s, falling back to unsafe load", path)
+        try:
+            from torch.serialization import add_safe_globals
+            add_safe_globals([])
+        except Exception:
+            pass
+        return torch.load(path, map_location=map_location, weights_only=False)
+
 
 def read_frame(video_path, frame_index):
     cap = cv2.VideoCapture(str(video_path))

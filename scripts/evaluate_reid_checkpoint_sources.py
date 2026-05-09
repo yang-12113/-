@@ -6,6 +6,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+import sys
 import numpy as np
 import torch
 from PIL import Image
@@ -13,6 +14,9 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
 from reid_identity_tools import row_real_camera_id, safe_int
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "reid" / "runtime"))
+from utils import safe_torch_load
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:
@@ -101,7 +105,7 @@ def checkpoint_num_classes(checkpoint: dict[str, object]) -> int:
 def load_model(checkpoint_path: Path, model_name: str, device: torch.device):
     import torchreid
 
-    checkpoint = torch.load(str(checkpoint_path), map_location="cpu", weights_only=False)
+    checkpoint = safe_torch_load(str(checkpoint_path), map_location="cpu")
     if not isinstance(checkpoint, dict) or "state_dict" not in checkpoint:
         raise ValueError(f"unsupported checkpoint format: {checkpoint_path}")
     model = torchreid.models.build_model(

@@ -148,7 +148,7 @@ def main():
         cmd.extend(["--runtime-config", str(Path(args.runtime_config).resolve())])
 
     print("run_cmd =", cmd)
-    proc = subprocess.run(cmd, cwd=str(RUNTIME))
+    proc = subprocess.run(cmd, cwd=str(RUNTIME), timeout=300)
     print("cli_exit_code =", proc.returncode)
     raise SystemExit(proc.returncode)
 

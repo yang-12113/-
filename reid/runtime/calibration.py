@@ -7,6 +7,7 @@ from typing import Any
 
 
 RUNTIME_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = RUNTIME_DIR.parent.parent
 DEFAULT_CALIBRATION_CONFIG = RUNTIME_DIR / "reid_runtime_calibration.json"
 ENV_CALIBRATION_CONFIG = "REID_RUNTIME_CALIBRATION_CONFIG"
 
@@ -23,12 +24,23 @@ def read_json_auto(path: Path) -> dict[str, Any]:
     raise RuntimeError(f"Failed to decode JSON as UTF-8/UTF-8-SIG: {path}")
 
 
+def _validate_path_within_project(path: Path) -> Path:
+    resolved = path.resolve()
+    project_resolved = PROJECT_ROOT.resolve()
+    if not str(resolved).startswith(str(project_resolved)):
+        raise ValueError(
+            f"Calibration config path must be within project directory. "
+            f"Got: {resolved}, project: {project_resolved}"
+        )
+    return resolved
+
+
 def resolve_calibration_config_path(path_override: Path | str | None = None) -> Path:
     if path_override:
-        return Path(path_override).resolve()
+        return _validate_path_within_project(Path(path_override))
     env_path = os.environ.get(ENV_CALIBRATION_CONFIG)
     if env_path:
-        return Path(env_path).resolve()
+        return _validate_path_within_project(Path(env_path))
     return DEFAULT_CALIBRATION_CONFIG.resolve()
 
 

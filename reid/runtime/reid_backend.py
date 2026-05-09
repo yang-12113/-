@@ -8,9 +8,9 @@ import torchreid
 from PIL import Image
 
 try:
-    from .utils import l2_normalize
+    from .utils import l2_normalize, safe_torch_load
 except ImportError:
-    from utils import l2_normalize
+    from utils import l2_normalize, safe_torch_load
 
 
 DEFAULT_RUNTIME_CONFIG = Path(__file__).resolve().with_name("runtime_checkpoint_config.json")
@@ -116,12 +116,7 @@ class OSNetCheckpointBackend:
         return 1
 
     def _load_checkpoint_compat(self, ckpt_path):
-        checkpoint = torch.load(
-            ckpt_path,
-            map_location="cpu",
-            weights_only=False,
-        )
-        return checkpoint
+        return safe_torch_load(ckpt_path, map_location="cpu")
 
     def _filter_state_dict_for_model(self, state_dict, model):
         model_state = model.state_dict()

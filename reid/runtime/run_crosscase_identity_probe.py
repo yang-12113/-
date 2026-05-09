@@ -82,7 +82,7 @@ def prepare_round2_case(case_root: Path, case_id: str, video_path: Path, detecti
 
 
 def run_command(cmd: list[str], cwd: Path) -> dict[str, Any]:
-    proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=300)
     return {
         "cmd": cmd,
         "returncode": int(proc.returncode),

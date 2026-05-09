@@ -114,7 +114,7 @@ def copy_if_exists(src: Path, dst: Path) -> bool:
 
 def run_python_script(python_exe: Path, script: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
     command = [str(python_exe), str(script), *args]
-    return subprocess.run(command, check=True, text=True, capture_output=True)
+    return subprocess.run(command, check=True, text=True, capture_output=True, timeout=300)
 
 
 def env_versions() -> dict[str, Any]:

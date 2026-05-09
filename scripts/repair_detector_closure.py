@@ -89,12 +89,12 @@ def refresh_predict_index(root: Path, run: str) -> None:
 
 def refresh_handoff(root: Path) -> None:
     script = root / "scripts" / "finalize_detector_handoff_entry.py"
-    subprocess.run([sys.executable, str(script)], check=True)
+    subprocess.run([sys.executable, str(script)], check=True, timeout=300)
 
 
 def refresh_runtime(root: Path) -> None:
     script = root / "scripts" / "build_current_detector_runtime_entry.py"
-    subprocess.run([sys.executable, str(script)], check=True)
+    subprocess.run([sys.executable, str(script)], check=True, timeout=300)
 
 
 def refresh_working_baseline(root: Path, run: str) -> None:
@@ -197,7 +197,7 @@ def refresh_exports(root: Path, run: str) -> None:
 
 def assemble_delivery(root: Path, run: str) -> None:
     script = root / "scripts" / "assemble_group1_detector_delivery.py"
-    subprocess.run([sys.executable, str(script), "--project-root", str(root), "--run-name", run], check=True)
+    subprocess.run([sys.executable, str(script), "--project-root", str(root), "--run-name", run], check=True, timeout=300)
 
 
 def main() -> int:

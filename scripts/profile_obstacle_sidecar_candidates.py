@@ -356,10 +356,6 @@ def main() -> int:
     if not videos and args.auto_recent:
         videos = find_recent_raw_videos(ROOT, limit=int(args.max_videos))
     if not videos:
-        fallback = Path(r"C:\Users\ASUS\Desktop\test_video.mp4")
-        if fallback.exists():
-            videos = [fallback]
-    if not videos:
         raise FileNotFoundError("No input videos found. Pass --video or run after a live recording exists.")
 
     candidates = parse_candidates(str(args.candidates))

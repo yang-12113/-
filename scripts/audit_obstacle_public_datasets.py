@@ -1,4 +1,7 @@
 from __future__ import annotations
+import logging
+
+logger = logging.getLogger(__name__)
 
 import json
 from collections import Counter
@@ -25,7 +28,8 @@ def mask_unique_values(mask_dir: Path, limit: int = 80) -> dict[str, int]:
             break
         try:
             arr = np.asarray(Image.open(path))
-        except Exception:
+        except Exception as e:
+            logger.debug("Skipping item: %s", e)
             continue
         values = np.unique(arr)
         for value in values.tolist():
@@ -50,7 +54,8 @@ def make_contact_sheet(root: Path, out_path: Path) -> None:
     for idx, path in enumerate(candidates):
         try:
             img = Image.open(path).convert("RGB")
-        except Exception:
+        except Exception as e:
+            logger.debug("Skipping item: %s", e)
             continue
         img.thumbnail((thumb_w, thumb_h - 24))
         x = (idx % cols) * thumb_w
@@ -79,7 +84,8 @@ def make_fsoco_contact_sheet(root: Path, out_path: Path) -> None:
     for idx, path in enumerate(candidates[:12]):
         try:
             img = Image.open(path).convert("RGB")
-        except Exception:
+        except Exception as e:
+            logger.debug("Skipping item: %s", e)
             continue
         img.thumbnail((thumb_w, thumb_h - 24))
         x = (idx % cols) * thumb_w
@@ -105,7 +111,8 @@ def fsoco_counts(root: Path) -> dict:
     for ap in ann_files:
         try:
             data = json.loads(ap.read_text(encoding="utf-8"))
-        except Exception:
+        except Exception as e:
+            logger.debug("Skipping item: %s", e)
             continue
         for obj in data.get("objects", []) or []:
             class_counts[str(obj.get("classTitle"))] += 1

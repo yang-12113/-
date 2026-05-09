@@ -45,8 +45,6 @@ def _resolve_video_path(path_like):
     if dataset_candidate.exists():
         return dataset_candidate
     for root in [
-        Path(r"D:\数据测试集"),
-        Path(r"C:\Users\ASUS\Desktop"),
         PROJECT_ROOT,
     ]:
         candidate = root / name

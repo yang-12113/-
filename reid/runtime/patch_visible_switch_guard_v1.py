@@ -1,22 +1,25 @@
-﻿from pathlib import Path
-import re
-from datetime import datetime
+"""Patch identity_manager.py and run_case_runtime_cli.py for visible switch guard.
 
-rt = Path(r"D:\orchard_farmer_group1\reid\runtime")
+Usage:
+    python patch_visible_switch_guard_v1.py              # apply patch
+    python patch_visible_switch_guard_v1.py --dry-run    # preview changes only
+    python patch_visible_switch_guard_v1.py --rollback   # restore latest backup
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import re
+import shutil
+import sys
+from datetime import datetime
+from pathlib import Path
+
+rt = Path(__file__).resolve().parent
 idm = rt / "identity_manager.py"
 rcli = rt / "run_case_runtime_cli.py"
 
-stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-idm_bak = rt / f"identity_manager.py.bak_{stamp}"
-rcli_bak = rt / f"run_case_runtime_cli.py.bak_{stamp}"
-
-idm_text = idm.read_text(encoding="utf-8")
-rcli_text = rcli.read_text(encoding="utf-8")
-
-idm_bak.write_text(idm_text, encoding="utf-8")
-rcli_bak.write_text(rcli_text, encoding="utf-8")
-
-new_competitive = """    def _is_competitive_challenger(
+NEW_COMPETITIVE = """    def _is_competitive_challenger(
         self,
         *,
         best_track_id: int,
@@ -81,17 +84,7 @@ new_competitive = """    def _is_competitive_challenger(
 
     def force_switch"""
 
-idm_text2, n1 = re.subn(
-    r"    def _is_competitive_challenger\([\s\S]*?\n    def force_switch",
-    new_competitive,
-    idm_text,
-    count=1,
-)
-
-if n1 != 1:
-    raise RuntimeError("Failed to patch identity_manager.py")
-
-new_effective = """        if registry_match and appearance >= 0.70:
+NEW_EFFECTIVE = """        if registry_match and appearance >= 0.70:
             effective = appearance
         else:
             effective = 0.68 * appearance + 0.24 * spatial + 0.08 * float(quality["quality_score"])
@@ -107,24 +100,101 @@ new_effective = """        if registry_match and appearance >= 0.70:
         effective = max(0.0, min(1.0, float(effective)))
         context[track_id] = {"""
 
-rcli_text2, n2 = re.subn(
-    r"""        if registry_match and appearance >= 0\.70:
+
+def find_latest_backups() -> dict[str, Path | None]:
+    result = {}
+    for target_name in ("identity_manager.py", "run_case_runtime_cli.py"):
+        pattern = str(rt / f"{target_name}.bak_*")
+        candidates = sorted(glob.glob(pattern), reverse=True)
+        result[target_name] = Path(candidates[0]) if candidates else None
+    return result
+
+
+def rollback():
+    backups = find_latest_backups()
+    restored = []
+    for target_name, bak_path in backups.items():
+        if bak_path is None:
+            print(f"No backup found for {target_name}")
+            continue
+        target = rt / target_name
+        shutil.copy2(bak_path, target)
+        restored.append((target, bak_path))
+    if not restored:
+        print("Nothing to rollback.")
+        return
+    for target, bak in restored:
+        print(f"rollback: {target} <- {bak}")
+
+
+def apply_patch(dry_run: bool = False):
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    idm_text = idm.read_text(encoding="utf-8")
+    rcli_text = rcli.read_text(encoding="utf-8")
+
+    idm_text2, n1 = re.subn(
+        r"    def _is_competitive_challenger\([\s\S]*?\n    def force_switch",
+        NEW_COMPETITIVE,
+        idm_text,
+        count=1,
+    )
+    if n1 != 1:
+        raise RuntimeError("Failed to match identity_manager.py pattern")
+
+    rcli_text2, n2 = re.subn(
+        r"""        if registry_match and appearance >= 0\.70:
             effective = appearance
         else:
             effective = 0\.68 \* appearance \+ 0\.24 \* spatial \+ 0\.08 \* float\(quality\["quality_score"\]\)
         context\[track_id\] = \{""",
-    new_effective,
-    rcli_text,
-    count=1,
-)
+        NEW_EFFECTIVE,
+        rcli_text,
+        count=1,
+    )
+    if n2 != 1:
+        raise RuntimeError("Failed to match run_case_runtime_cli.py pattern")
 
-if n2 != 1:
-    raise RuntimeError("Failed to patch run_case_runtime_cli.py")
+    if dry_run:
+        print("[DRY RUN] Would patch:")
+        print(f"  - {idm} ({n1} match)")
+        print(f"  - {rcli} ({n2} match)")
+        return
 
-idm.write_text(idm_text2, encoding="utf-8")
-rcli.write_text(rcli_text2, encoding="utf-8")
+    # Backup before patching
+    idm_bak = rt / f"identity_manager.py.bak_{stamp}"
+    rcli_bak = rt / f"run_case_runtime_cli.py.bak_{stamp}"
+    shutil.copy2(idm, idm_bak)
+    shutil.copy2(rcli, rcli_bak)
+    print(f"backup: {idm_bak}")
+    print(f"backup: {rcli_bak}")
 
-print("patched:", idm)
-print("backup :", idm_bak)
-print("patched:", rcli)
-print("backup :", rcli_bak)
+    # Patch first file
+    idm.write_text(idm_text2, encoding="utf-8")
+    print(f"patched: {idm}")
+
+    # Patch second file; on failure, rollback first
+    try:
+        rcli.write_text(rcli_text2, encoding="utf-8")
+        print(f"patched: {rcli}")
+    except Exception:
+        print("Second patch failed, rolling back first file...")
+        shutil.copy2(idm_bak, idm)
+        raise
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true", help="Show what would be changed without modifying files.")
+    parser.add_argument("--rollback", action="store_true", help="Restore the most recent backup of each target file.")
+    args = parser.parse_args()
+
+    if args.rollback:
+        rollback()
+        return
+
+    apply_patch(dry_run=args.dry_run)
+
+
+if __name__ == "__main__":
+    main()

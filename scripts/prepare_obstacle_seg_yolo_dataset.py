@@ -6,8 +6,11 @@ import csv
 import hashlib
 import io
 import json
+import logging
 import shutil
 import zlib
+
+logger = logging.getLogger(__name__)
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime
@@ -206,7 +209,8 @@ def fsoco_items(public_root: Path, min_area_px: float, max_points: int) -> list[
         for ann_path in sorted(ann_dir.glob("*.json")):
             try:
                 data = json.loads(ann_path.read_text(encoding="utf-8"))
-            except Exception:
+            except Exception as e:
+                logger.debug("Skipping FSOCO annotation %s: %s", ann_path, e)
                 continue
             image_name = ann_path.stem
             image_path = img_dir / image_name
@@ -243,7 +247,8 @@ def fsoco_items(public_root: Path, min_area_px: float, max_points: int) -> list[
                             max_points=max_points,
                         )
                     )
-                except Exception:
+                except Exception as e:
+                    logger.debug("Skipping FSOCO polygon %s: %s", ann_path, e)
                     continue
             if not lines:
                 continue
@@ -421,7 +426,8 @@ def rugd_items(
                 min_area_px=min_area_px,
                 max_points=max_points,
             )
-        except Exception:
+        except Exception as e:
+            logger.debug("Skipping RUGD mask %s: %s", mask_path, e)
             continue
 
         sequence = _rugd_sequence_name(mask_path)
@@ -467,7 +473,8 @@ def local_negative_items(results_root: Path, max_items: int) -> list[DatasetItem
             continue
         try:
             rows = read_json(manifest)
-        except Exception:
+        except Exception as e:
+            logger.debug("Skipping manifest %s: %s", manifest, e)
             continue
         for row in rows:
             image_path = Path(str(row.get("image_path") or ""))
@@ -588,7 +595,8 @@ def build_review_queue(results_root: Path, output_root: Path, max_items: int) ->
             continue
         try:
             rows = read_json(manifest)
-        except Exception:
+        except Exception as e:
+            logger.debug("Skipping manifest %s: %s", manifest, e)
             continue
         for row in rows:
             reason = str(row.get("reason") or "")

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -18,6 +19,26 @@ import requests
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = PROJECT_ROOT / "reid" / "external_data" / "msmt17"
 EXPECTED_MAIN_DIRS = ["MSMT17_V1", "MSMT17_V2"]
+
+
+def _safe_member_dest(member, dest_dir: Path) -> Path:
+    target = (dest_dir / member.name).resolve()
+    dest_resolved = dest_dir.resolve()
+    if not str(target).startswith(str(dest_resolved) + os.sep) and target != dest_resolved:
+        raise ValueError(f"Path traversal detected: {member.name}")
+    if hasattr(member, "issym") and member.issym():
+        raise ValueError(f"Symlink in archive: {member.name}")
+    if hasattr(member, "islnk") and member.islnk():
+        raise ValueError(f"Hard link in archive: {member.name}")
+    return target
+
+
+def _safe_zip_member_dest(member_name: str, dest_dir: Path) -> Path:
+    target = (dest_dir / member_name).resolve()
+    dest_resolved = dest_dir.resolve()
+    if not str(target).startswith(str(dest_resolved) + os.sep) and target != dest_resolved:
+        raise ValueError(f"Path traversal detected: {member_name}")
+    return target
 
 
 def now_text() -> str:
@@ -185,6 +206,7 @@ def extract_archive(archive_path: Path, dataset_root: Path, status_path: Path) -
             members = tf.getmembers()
             total = len(members)
             for idx, member in enumerate(members, start=1):
+                _safe_member_dest(member, dataset_root)
                 tf.extract(member, dataset_root)
                 if idx == 1 or idx % 200 == 0 or idx == total:
                     pct = idx / max(1, total) * 100.0
@@ -212,6 +234,7 @@ def extract_archive(archive_path: Path, dataset_root: Path, status_path: Path) -
         names = zf.namelist()
         total = len(names)
         for idx, member in enumerate(names, start=1):
+            _safe_zip_member_dest(member, dataset_root)
             zf.extract(member, dataset_root)
             if idx == 1 or idx % 200 == 0 or idx == total:
                 pct = idx / max(1, total) * 100.0

@@ -28,6 +28,7 @@ class SafetyCmdGateNode(Node):
         super().__init__("safety_cmd_gate_node")
         self.args = args
         self.latest_scan: LaserScan | None = None
+        self.latest_scan_time: float = 0.0
         self.latest_cmd: Twist | None = None
         self.latest_cmd_time = 0.0
         self.scan_sub = self.create_subscription(LaserScan, args.scan_topic, self._on_scan, 10)
@@ -41,6 +42,7 @@ class SafetyCmdGateNode(Node):
 
     def _on_scan(self, msg: LaserScan) -> None:
         self.latest_scan = msg
+        self.latest_scan_time = time.time()
 
     def _on_cmd(self, msg: Twist) -> None:
         self.latest_cmd = msg
@@ -66,6 +68,8 @@ class SafetyCmdGateNode(Node):
     def _unsafe_front(self) -> bool:
         scan = self.latest_scan
         if scan is None:
+            return True
+        if (time.time() - self.latest_scan_time) * 1000.0 > 500.0:
             return True
         values = list(self._front_ranges(scan))
         if not values:
@@ -113,7 +117,7 @@ class SafetyCmdGateNode(Node):
         stale = (time.time() - self.latest_cmd_time) * 1000.0 > float(self.args.cmd_stale_ms)
         cmd = None if stale else self.latest_cmd
         out = self._safe_twist(cmd)
-        if self.args.enable_output or self.args.output_topic not in {"/cmd_vel", "/car_cmd_vel", "/track_cmd_vel"}:
+        if self.args.enable_output:
             self.pub.publish(out)
 
 

@@ -10,7 +10,8 @@ FALSY_VALUES = {"0", "false", "no", "n", "unverified"}
 def safe_int(value: object, default: int = -1) -> int:
     try:
         return int(float(str(value)))
-    except Exception:
+    except Exception as e:
+        logger.debug("safe_int parse error for %r: %s", value, e)
         return default
 
 

@@ -18,7 +18,7 @@ DEFAULT_CALIBRATION_CONFIG = RUNTIME_DIR / "reid_runtime_calibration.json"
 CASE_MATRIX = {
     "mp4_detector_test_case": {
         "case_dir": RUNTIME_DIR / "cases" / "mp4_detector_test_case",
-        "video_path": Path(r"C:\Users\ASUS\Desktop\test_video.mp4"),
+        "video_path": None,  # must be provided via --video-path argument
         "detection_json_path": PROJECT_ROOT / "docs" / "delivery" / "mp4_detector_test.json",
         "not_ground_truth": False,
     },
@@ -93,7 +93,7 @@ def prepare_probe_case(case_root: Path, case_id: str, video_path: Path, detectio
 
 
 def run_command(cmd: list[str], cwd: Path) -> dict[str, Any]:
-    proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=300)
     return {
         "cmd": cmd,
         "returncode": int(proc.returncode),

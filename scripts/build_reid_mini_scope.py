@@ -1,6 +1,7 @@
 from pathlib import Path
 import csv
 import json
+import os
 import re
 import urllib.request
 import zipfile
@@ -63,7 +64,12 @@ def ensure_market1501():
     if not DATA_DIR.exists():
         print("Extracting zip...")
         with zipfile.ZipFile(ZIP_PATH, "r") as zf:
-            zf.extractall(DATA_ROOT)
+            for member in zf.namelist():
+                target = (DATA_ROOT / member).resolve()
+                dest_resolved = DATA_ROOT.resolve()
+                if not str(target).startswith(str(dest_resolved) + os.sep) and target != dest_resolved:
+                    raise ValueError(f"Path traversal detected: {member}")
+                zf.extract(member, DATA_ROOT)
 
     missing = [str(p) for p in [TRAIN_DIR, QUERY_DIR, GALLERY_DIR] if not p.exists()]
     if missing:

@@ -14,7 +14,7 @@ EXPORT = RUNTIME / "export_case_latest_target_state_cli.py"
 def run_cmd(name, cmd):
     print(f"== {name} ==")
     print("cmd =", cmd)
-    proc = subprocess.run(cmd, cwd=str(RUNTIME))
+    proc = subprocess.run(cmd, cwd=str(RUNTIME), timeout=300)
     print(f"{name}_exit_code =", proc.returncode)
     return int(proc.returncode)
 

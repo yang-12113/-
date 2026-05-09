@@ -3,6 +3,9 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -18,8 +21,9 @@ def parse_int(value: Any, default: int = 0) -> int:
         if not text:
             return default
         return int(float(text))
-    except Exception:
-        return default
+    except Exception as e:
+        logger.debug("Parse error: %s", e)
+    return default
 
 
 def parse_float(value: Any, default: float = 0.0) -> float:
@@ -28,8 +32,9 @@ def parse_float(value: Any, default: float = 0.0) -> float:
         if not text:
             return default
         return float(text)
-    except Exception:
-        return default
+    except Exception as e:
+        logger.debug("Parse error: %s", e)
+    return default
 
 
 def parse_bool(value: Any) -> bool:
@@ -44,7 +49,8 @@ def parse_window_counts(value: Any) -> dict[str, int]:
         data = json.loads(text)
         if isinstance(data, dict):
             return {str(k): parse_int(v) for k, v in data.items()}
-    except Exception:
+    except Exception as e:
+        logger.debug("Parse error: %s", e)
         pass
     return {}
 

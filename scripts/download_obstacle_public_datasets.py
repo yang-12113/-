@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import logging
+
+logger = logging.getLogger(__name__)
 import json
 import time
 import zipfile
@@ -42,7 +45,7 @@ DATASETS = {
         key="fsoco_segmentation",
         name="FSOCO Panoptic Segmentation",
         kind="direct_file",
-        source_url="http://fsoco.cs.uni-freiburg.de/src/download_segmentation_train.php",
+        source_url="https://fsoco.cs.uni-freiburg.de/src/download_segmentation_train.php",
         license_note="FSOCO public dataset; cite FSOCO paper and inspect downloaded package license/terms before redistribution.",
         why="Best public match for traffic cone instance segmentation; 1,517 segmentation images with cone masks.",
         size_note="~4GB; download separately with resume support.",
@@ -69,17 +72,17 @@ DATASETS = {
 
 RUGD_DOWNLOADS = {
     "sample": {
-        "url": "http://rugd.vision/data/RUGD_sample-data.zip",
+        "url": "https://rugd.vision/data/RUGD_sample-data.zip",
         "filename": "RUGD_sample-data.zip",
         "expected_size_note": "19.0MB",
     },
     "frames": {
-        "url": "http://rugd.vision/data/RUGD_frames-with-annotations.zip",
+        "url": "https://rugd.vision/data/RUGD_frames-with-annotations.zip",
         "filename": "RUGD_frames-with-annotations.zip",
         "expected_size_note": "5.3GB",
     },
     "annotations": {
-        "url": "http://rugd.vision/data/RUGD_annotations.zip",
+        "url": "https://rugd.vision/data/RUGD_annotations.zip",
         "filename": "RUGD_annotations.zip",
         "expected_size_note": "58.7MB",
     },
@@ -102,7 +105,8 @@ def _remote_size(url: str, *, timeout: int = 60) -> int | None:
         r = requests.head(url, allow_redirects=True, timeout=timeout)
         if r.ok and r.headers.get("content-length"):
             return int(r.headers["content-length"])
-    except Exception:
+    except Exception as e:
+        logger.debug("Remote size check failed for %s: %s", url, e)
         return None
     return None
 
