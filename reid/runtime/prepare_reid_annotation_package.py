@@ -202,16 +202,8 @@ D:\\orchard_farmer_group1\\.venv_reid\\Scripts\\python.exe D:\\orchard_farmer_gr
     (out_dir / "README_标注说明.md").write_text(text, encoding="utf-8")
 
 
-def build_package(result_dirs, out_dir, samples_per_identity, max_identities_per_result, overwrite):
-    out_dir = Path(out_dir)
-    if out_dir.exists() and any(out_dir.iterdir()) and not overwrite:
-        raise SystemExit(f"output dir already exists and is not empty: {out_dir} (use --overwrite)")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    crops_dir = out_dir / "crops"
-    sheets_dir = out_dir / "contact_sheets"
-    crops_dir.mkdir(parents=True, exist_ok=True)
-    sheets_dir.mkdir(parents=True, exist_ok=True)
-
+def _process_result_dirs(result_dirs, crops_dir, out_dir, samples_per_identity, max_identities_per_result):
+    """Process each result dir: load data, sample identities, extract crops, build label rows."""
     rows = []
     package_summary = {
         "out_dir": str(out_dir),
@@ -300,6 +292,11 @@ def build_package(result_dirs, out_dir, samples_per_identity, max_identities_per
             }
         )
 
+    return rows, grouped_for_sheets, row_id, package_summary
+
+
+def _write_labels_csv(out_dir, rows):
+    """Write labels_template.csv with all row data."""
     fieldnames = [
         "row_id",
         "review_status",
@@ -327,7 +324,11 @@ def build_package(result_dirs, out_dir, samples_per_identity, max_identities_per
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
+    return labels_csv
 
+
+def _write_readmes_and_summary(out_dir, sheets_dir, result_dirs, rows, grouped_for_sheets, package_summary, labels_csv):
+    """Generate contact sheets, write package_summary.json, and write both README files."""
     for (source_slug, runtime_identity_id), items in grouped_for_sheets.items():
         out_sheet = sheets_dir / source_slug / f"runtime_identity_{runtime_identity_id:03d}.jpg"
         _make_contact_sheet(items, out_sheet)
@@ -393,6 +394,26 @@ D:\\orchard_farmer_group1\\.venv_reid\\Scripts\\python.exe D:\\orchard_farmer_gr
 ```
 """
     (out_dir / "README_labeling_instructions.md").write_text(english_readme, encoding="utf-8")
+
+
+def build_package(result_dirs, out_dir, samples_per_identity, max_identities_per_result, overwrite):
+    out_dir = Path(out_dir)
+    if out_dir.exists() and any(out_dir.iterdir()) and not overwrite:
+        raise SystemExit(f"output dir already exists and is not empty: {out_dir} (use --overwrite)")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    crops_dir = out_dir / "crops"
+    sheets_dir = out_dir / "contact_sheets"
+    crops_dir.mkdir(parents=True, exist_ok=True)
+    sheets_dir.mkdir(parents=True, exist_ok=True)
+
+    rows, grouped_for_sheets, _row_id, package_summary = _process_result_dirs(
+        result_dirs, crops_dir, out_dir, samples_per_identity, max_identities_per_result,
+    )
+
+    labels_csv = _write_labels_csv(out_dir, rows)
+
+    _write_readmes_and_summary(out_dir, sheets_dir, result_dirs, rows, grouped_for_sheets, package_summary, labels_csv)
+
     return package_summary
 
 

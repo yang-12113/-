@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 root = Path(r"D:\orchard_farmer_group1\downloads\penn_fudan\extract\PennFudanPed")
 

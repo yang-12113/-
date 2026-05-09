@@ -1,4 +1,7 @@
 from __future__ import annotations
+import logging
+
+logger = logging.getLogger(__name__)
 
 import argparse
 import shutil
@@ -42,7 +45,7 @@ def download_range(url: str, part_path: Path, start: int, end: int, *, attempts:
         except Exception as exc:  # noqa: BLE001
             if attempt >= attempts:
                 raise
-            print(f"range retry {attempt}/{attempts} {start}-{end}: {type(exc).__name__}: {exc}", flush=True)
+            logger.info(f"range retry {attempt}/{attempts} {start}-{end}: {type(exc).__name__}: {exc}", flush=True)
             time.sleep(min(30, attempt * 2))
     raise RuntimeError(f"Failed range {start}-{end}")
 
@@ -65,7 +68,7 @@ def main() -> int:
     if prefix_size > expected:
         raise RuntimeError(f"Local file is larger than remote: {prefix_size}>{expected}")
     if prefix_size == expected:
-        print(f"already complete: {out_path} {expected} bytes")
+        logger.info(f"already complete: {out_path} {expected} bytes")
         return 0
 
     parts_dir = out_path.with_suffix(out_path.suffix + ".parts")
@@ -76,7 +79,7 @@ def main() -> int:
         end = min(expected - 1, start + chunk - 1)
         ranges.append((start, end))
         start = end + 1
-    print(f"remote_size={expected} prefix_size={prefix_size} missing={expected-prefix_size} ranges={len(ranges)}")
+    logger.info(f"remote_size={expected} prefix_size={prefix_size} missing={expected-prefix_size} ranges={len(ranges)}")
 
     results = []
     with ThreadPoolExecutor(max_workers=max(1, int(args.workers))) as executor:
@@ -88,7 +91,7 @@ def main() -> int:
             start, end = futures[future]
             res = future.result()
             results.append(res)
-            print(f"range ok {start}-{end} bytes={res['bytes']} attempts={res.get('attempts')}", flush=True)
+            logger.info(f"range ok {start}-{end} bytes={res['bytes']} attempts={res.get('attempts')}", flush=True)
 
     if out_path.stat().st_size != prefix_size:
         raise RuntimeError(f"Output changed while downloading parts: {out_path.stat().st_size} != {prefix_size}")
@@ -101,7 +104,7 @@ def main() -> int:
             with part_path.open("rb") as src:
                 shutil.copyfileobj(src, out, length=1024 * 1024)
     final = out_path.stat().st_size
-    print(f"assembled={out_path} bytes={final} expected={expected}")
+    logger.info(f"assembled={out_path} bytes={final} expected={expected}")
     if final != expected:
         raise RuntimeError(f"Final size mismatch: {final}!={expected}")
     return 0

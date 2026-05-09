@@ -1,4 +1,7 @@
-﻿from pathlib import Path
+import logging
+
+logger = logging.getLogger(__name__)
+from pathlib import Path
 from PIL import Image
 import random
 import shutil
@@ -74,7 +77,7 @@ for img_path in sorted(img_files):
     stem = img_path.stem
     mask_path = MASK_DIR / f"{stem}_mask.png"
     if not mask_path.exists():
-        print(f"[WARN] mask not found for {img_path.name}")
+        logger.info(f"[WARN] mask not found for {img_path.name}")
         continue
 
     yolo_lines = mask_to_yolo_lines(mask_path)

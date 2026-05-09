@@ -1482,8 +1482,8 @@ def draw_overlay(
     return out
 
 
-def main() -> int:
-    args = parse_args()
+def _setup_live_paths_and_source(args: argparse.Namespace) -> dict:
+    """Post-process args, resolve paths, validate files, and open the video source."""
     if args.record_debug:
         args.write_video = True
         args.write_raw_video = True
@@ -1529,8 +1529,23 @@ def main() -> int:
     if args.low_latency_stream and is_stream_source and cap is not None:
         cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
 
-    yolo = YOLO(str(model_path))
-    backend = OSNetCheckpointBackend(runtime_cfg_path=runtime_config)
+    return {
+        "out_dir": out_dir,
+        "model_path": model_path,
+        "runtime_config": runtime_config,
+        "video_source": video_source,
+        "is_stream_source": is_stream_source,
+        "video_path": video_path,
+        "cap": cap,
+        "stream_backend_used": stream_backend_used,
+        "stream_backend_fallback_reason": stream_backend_fallback_reason,
+    }
+
+
+def _init_live_pipeline_components(paths: dict, args: argparse.Namespace) -> dict:
+    """Create YOLO, tracker, identity management, and obstacle sidecar components."""
+    yolo = YOLO(str(paths["model_path"]))
+    backend = OSNetCheckpointBackend(runtime_cfg_path=paths["runtime_config"])
     tracker = RealtimeByteTrackAdapter(
         tracker_type="bytetrack",
         frame_rate=int(args.frame_rate),
@@ -1578,6 +1593,22 @@ def main() -> int:
         )
     )
 
+    return {
+        "yolo": yolo,
+        "backend": backend,
+        "tracker": tracker,
+        "registry": registry,
+        "idm": idm,
+        "motion_predictor": motion_predictor,
+        "target_gallery": target_gallery,
+        "reentry_gate": reentry_gate,
+        "obstacle_sidecar": obstacle_sidecar,
+    }
+
+
+def _setup_live_output_writers(paths: dict, args: argparse.Namespace) -> dict:
+    """Create JSONL writers, display, and stream frame readers."""
+    out_dir = paths["out_dir"]
     writers = {
         "target_state": JsonlWriter(out_dir / "target_state_live.jsonl"),
         "tracks": JsonlWriter(out_dir / "tracks_live.jsonl"),
@@ -1604,6 +1635,11 @@ def main() -> int:
     if args.display:
         display, display_backend = create_display(selector)
 
+    cap = paths["cap"]
+    stream_backend_used = paths["stream_backend_used"]
+    stream_backend_fallback_reason = paths["stream_backend_fallback_reason"]
+    is_stream_source = paths["is_stream_source"]
+    video_source = paths["video_source"]
     latest_reader = None
     prefetched_frame: CapturedFrame | None = None
     if is_stream_source and stream_backend_used == "ffmpeg-pipe":
@@ -1637,6 +1673,135 @@ def main() -> int:
             raise RuntimeError("OpenCV stream backend selected without an open VideoCapture")
         latest_reader = LatestFrameReader(cap, timeout_sec=float(args.stream_read_timeout_sec))
         latest_reader.start()
+
+    return {
+        "writers": writers,
+        "latest_path": latest_path,
+        "attention_tracks_latest_path": attention_tracks_latest_path,
+        "attention_tracks_jsonl_path": attention_tracks_jsonl_path,
+        "attention_tracks_jsonl_handle": attention_tracks_jsonl_handle,
+        "video_writer": video_writer,
+        "raw_video_writer": raw_video_writer,
+        "selector": selector,
+        "display": display,
+        "display_backend": display_backend,
+        "latest_reader": latest_reader,
+        "prefetched_frame": prefetched_frame,
+        "cap": cap,
+        "stream_backend_used": stream_backend_used,
+        "stream_backend_fallback_reason": stream_backend_fallback_reason,
+    }
+
+
+def _write_live_summary(
+    *,
+    out_dir: Path,
+    model_path: Path,
+    runtime_config: Path,
+    latest_path: Path,
+    attention_tracks_latest_path: Path | None,
+    attention_tracks_jsonl_path: Path | None,
+    obstacle_sidecar: ObstacleSidecar,
+    args: argparse.Namespace,
+    frame_index: int,
+    elapsed: float,
+    selected: bool,
+    display_backend: str | None,
+    stream_backend_used: str,
+    stream_backend_fallback_reason: str | None,
+) -> None:
+    """Build and write live_summary.json."""
+    summary = {
+        "created_at_local": datetime.now().isoformat(sep=" ", timespec="seconds"),
+        "script": str(Path(__file__).resolve()),
+        "camera_index": int(args.camera_index),
+        "model": str(model_path),
+        "runtime_config": str(runtime_config),
+        "out_dir": str(out_dir),
+        "frames": int(frame_index),
+        "elapsed_sec": float(elapsed),
+        "average_fps": float(frame_index / elapsed) if elapsed > 0 else None,
+        "target_was_selected": bool(selected),
+        "display_backend": display_backend,
+        "low_latency_stream": bool(args.low_latency_stream),
+        "stream_backend": stream_backend_used,
+        "stream_backend_fallback_reason": stream_backend_fallback_reason,
+        "stream_width": int(args.stream_width),
+        "stream_height": int(args.stream_height),
+        "display_stride": int(args.display_stride),
+        "ffmpeg_capture_options": str(args.ffmpeg_capture_options) if args.low_latency_stream else None,
+        "record_debug": bool(args.record_debug),
+        "obstacle_sidecar": str(args.obstacle_sidecar),
+        "obstacle_model": str(obstacle_sidecar.model_path),
+        "obstacle_imgsz": int(args.obstacle_imgsz),
+        "obstacle_every_n_frames": int(args.obstacle_every_n_frames),
+        "obstacle_draw_bboxes": bool(args.obstacle_show_bboxes),
+        "obstacle_roi_y_start_ratio": float(args.obstacle_roi_y_start_ratio),
+        "obstacle_mask_alpha": float(args.obstacle_mask_alpha),
+        "obstacle_mask_contour_thickness": int(args.obstacle_mask_contour_thickness),
+        "obstacle_min_box_height_ratio": float(args.obstacle_min_box_height_ratio),
+        "obstacle_max_flat_box_aspect_ratio": float(args.obstacle_max_flat_box_aspect_ratio),
+        "obstacle_min_mask_area_ratio": float(args.obstacle_min_mask_area_ratio),
+        "obstacle_max_mask_area_ratio": float(args.obstacle_max_mask_area_ratio),
+        "obstacle_min_mask_confidence": float(args.obstacle_min_mask_confidence),
+        "obstacle_keep_last_positive_frames": int(args.obstacle_keep_last_positive_frames),
+        "obstacle_auto_disabled_reason": obstacle_sidecar.auto_disabled_reason,
+        "control_action": "NO_CONTROL_SHADOW_ONLY",
+        "outputs": {
+            "target_state_live": str(out_dir / "target_state_live.jsonl"),
+            "latest_target_state": str(latest_path),
+            "tracks_live": str(out_dir / "tracks_live.jsonl"),
+            "identity_tracks_live": str(out_dir / "identity_tracks_live.jsonl"),
+            "reid_events_live": str(out_dir / "reid_events_live.jsonl"),
+            "latency_live": str(out_dir / "latency_live.jsonl"),
+            "target_gallery_live": str(out_dir / "target_gallery_live.jsonl"),
+            "target_candidate_live": str(out_dir / "target_candidate_live.jsonl"),
+            "crop_quality_live": str(out_dir / "crop_quality_live.jsonl"),
+            "obstacle_state_live": str(out_dir / "obstacle_state_live.jsonl"),
+            "attention_tracks_latest": str(attention_tracks_latest_path) if attention_tracks_latest_path is not None else None,
+            "attention_tracks_jsonl": str(attention_tracks_jsonl_path) if attention_tracks_jsonl_path is not None else None,
+            "live_overlay": str(out_dir / "live_overlay.mp4") if args.write_video else None,
+            "live_raw": str(out_dir / "live_raw.mp4") if args.write_raw_video else None,
+        },
+    }
+    (out_dir / "live_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+
+
+def main() -> int:
+    args = parse_args()
+    paths = _setup_live_paths_and_source(args)
+    components = _init_live_pipeline_components(paths, args)
+    writers_ctx = _setup_live_output_writers(paths, args)
+
+    out_dir = paths["out_dir"]
+    model_path = paths["model_path"]
+    runtime_config = paths["runtime_config"]
+    cap = writers_ctx["cap"]
+    stream_backend_used = writers_ctx["stream_backend_used"]
+    stream_backend_fallback_reason = writers_ctx["stream_backend_fallback_reason"]
+    latest_reader = writers_ctx["latest_reader"]
+    prefetched_frame = writers_ctx["prefetched_frame"]
+    video_writer = writers_ctx["video_writer"]
+    raw_video_writer = writers_ctx["raw_video_writer"]
+    selector = writers_ctx["selector"]
+    display = writers_ctx["display"]
+    display_backend = writers_ctx["display_backend"]
+    writers = writers_ctx["writers"]
+    latest_path = writers_ctx["latest_path"]
+    attention_tracks_latest_path = writers_ctx["attention_tracks_latest_path"]
+    attention_tracks_jsonl_path = writers_ctx["attention_tracks_jsonl_path"]
+    attention_tracks_jsonl_handle = writers_ctx["attention_tracks_jsonl_handle"]
+
+    yolo = components["yolo"]
+    backend = components["backend"]
+    tracker = components["tracker"]
+    registry = components["registry"]
+    idm = components["idm"]
+    motion_predictor = components["motion_predictor"]
+    target_gallery = components["target_gallery"]
+    reentry_gate = components["reentry_gate"]
+    obstacle_sidecar = components["obstacle_sidecar"]
 
     selected = False
     target_identity_id = 1
@@ -2273,61 +2438,22 @@ def main() -> int:
             attention_tracks_jsonl_handle.close()
 
     elapsed = time.perf_counter() - started
-    summary = {
-        "created_at_local": datetime.now().isoformat(sep=" ", timespec="seconds"),
-        "script": str(Path(__file__).resolve()),
-        "camera_index": int(args.camera_index),
-        "model": str(model_path),
-        "runtime_config": str(runtime_config),
-        "out_dir": str(out_dir),
-        "frames": int(frame_index),
-        "elapsed_sec": float(elapsed),
-        "average_fps": float(frame_index / elapsed) if elapsed > 0 else None,
-        "target_was_selected": bool(selected),
-        "display_backend": display_backend,
-        "low_latency_stream": bool(args.low_latency_stream),
-        "stream_backend": stream_backend_used,
-        "stream_backend_fallback_reason": stream_backend_fallback_reason,
-        "stream_width": int(args.stream_width),
-        "stream_height": int(args.stream_height),
-        "display_stride": int(args.display_stride),
-        "ffmpeg_capture_options": str(args.ffmpeg_capture_options) if args.low_latency_stream else None,
-        "record_debug": bool(args.record_debug),
-        "obstacle_sidecar": str(args.obstacle_sidecar),
-        "obstacle_model": str(obstacle_sidecar.model_path),
-        "obstacle_imgsz": int(args.obstacle_imgsz),
-        "obstacle_every_n_frames": int(args.obstacle_every_n_frames),
-        "obstacle_draw_bboxes": bool(args.obstacle_show_bboxes),
-        "obstacle_roi_y_start_ratio": float(args.obstacle_roi_y_start_ratio),
-        "obstacle_mask_alpha": float(args.obstacle_mask_alpha),
-        "obstacle_mask_contour_thickness": int(args.obstacle_mask_contour_thickness),
-        "obstacle_min_box_height_ratio": float(args.obstacle_min_box_height_ratio),
-        "obstacle_max_flat_box_aspect_ratio": float(args.obstacle_max_flat_box_aspect_ratio),
-        "obstacle_min_mask_area_ratio": float(args.obstacle_min_mask_area_ratio),
-        "obstacle_max_mask_area_ratio": float(args.obstacle_max_mask_area_ratio),
-        "obstacle_min_mask_confidence": float(args.obstacle_min_mask_confidence),
-        "obstacle_keep_last_positive_frames": int(args.obstacle_keep_last_positive_frames),
-        "obstacle_auto_disabled_reason": obstacle_sidecar.auto_disabled_reason,
-        "control_action": "NO_CONTROL_SHADOW_ONLY",
-        "outputs": {
-            "target_state_live": str(out_dir / "target_state_live.jsonl"),
-            "latest_target_state": str(latest_path),
-            "tracks_live": str(out_dir / "tracks_live.jsonl"),
-            "identity_tracks_live": str(out_dir / "identity_tracks_live.jsonl"),
-            "reid_events_live": str(out_dir / "reid_events_live.jsonl"),
-            "latency_live": str(out_dir / "latency_live.jsonl"),
-            "target_gallery_live": str(out_dir / "target_gallery_live.jsonl"),
-            "target_candidate_live": str(out_dir / "target_candidate_live.jsonl"),
-            "crop_quality_live": str(out_dir / "crop_quality_live.jsonl"),
-            "obstacle_state_live": str(out_dir / "obstacle_state_live.jsonl"),
-            "attention_tracks_latest": str(attention_tracks_latest_path) if attention_tracks_latest_path is not None else None,
-            "attention_tracks_jsonl": str(attention_tracks_jsonl_path) if attention_tracks_jsonl_path is not None else None,
-            "live_overlay": str(out_dir / "live_overlay.mp4") if args.write_video else None,
-            "live_raw": str(out_dir / "live_raw.mp4") if args.write_raw_video else None,
-        },
-    }
-    (out_dir / "live_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    _write_live_summary(
+        out_dir=out_dir,
+        model_path=model_path,
+        runtime_config=runtime_config,
+        latest_path=latest_path,
+        attention_tracks_latest_path=attention_tracks_latest_path,
+        attention_tracks_jsonl_path=attention_tracks_jsonl_path,
+        obstacle_sidecar=obstacle_sidecar,
+        args=args,
+        frame_index=frame_index,
+        elapsed=elapsed,
+        selected=selected,
+        display_backend=display_backend,
+        stream_backend_used=stream_backend_used,
+        stream_backend_fallback_reason=stream_backend_fallback_reason,
+    )
     return 0
 
 

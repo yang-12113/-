@@ -1,4 +1,7 @@
-﻿from pathlib import Path
+import logging
+
+logger = logging.getLogger(__name__)
+from pathlib import Path
 import cv2
 import numpy as np
 
@@ -66,7 +69,7 @@ def decode_ros_image(msg):
 def extract_from_avi(video_path):
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
-        print(f"skip avi open fail: {video_path}")
+        logger.info(f"skip avi open fail: {video_path}")
         return 0
 
     fps = cap.get(cv2.CAP_PROP_FPS)
@@ -95,7 +98,7 @@ def extract_from_avi(video_path):
         frame_id += 1
 
     cap.release()
-    print(f"AVI {video_path.name}: saved={saved}")
+    logger.info(f"AVI {video_path.name}: saved={saved}")
     return saved
 
 def extract_from_rosbag():
@@ -103,7 +106,7 @@ def extract_from_rosbag():
         from rosbags.rosbag2 import Reader
         from rosbags.typesys import Stores, get_typestore
     except Exception as e:
-        print("rosbags import fail:", e)
+        logger.info("rosbags import fail:", e)
         return 0
 
     typestore = get_typestore(Stores.LATEST)
@@ -118,7 +121,7 @@ def extract_from_rosbag():
             with Reader(bag_dir) as reader:
                 conns = [c for c in reader.connections if c.topic == "/camera1/image_raw"]
                 if not conns:
-                    print(f"BAG {bag_dir.name}: no /camera1/image_raw")
+                    logger.info(f"BAG {bag_dir.name}: no /camera1/image_raw")
                     continue
 
                 last_hash = None
@@ -140,11 +143,11 @@ def extract_from_rosbag():
                         saved += 1
                         last_ts = ts
 
-                print(f"BAG {bag_dir.name}: saved={saved}")
+                logger.info(f"BAG {bag_dir.name}: saved={saved}")
                 saved_total += saved
 
         except Exception as e:
-            print(f"bag read fail: {bag_dir} -> {e}")
+            logger.info(f"bag read fail: {bag_dir} -> {e}")
 
     return saved_total
 
@@ -156,5 +159,5 @@ if __name__ == "__main__":
 
     total += extract_from_rosbag()
 
-    print(f"TOTAL SAVED = {total}")
-    print(f"OUT_DIR = {OUT_DIR}")
+    logger.info(f"TOTAL SAVED = {total}")
+    logger.info(f"OUT_DIR = {OUT_DIR}")

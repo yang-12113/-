@@ -177,45 +177,8 @@ def require_file(path: Path, label: str) -> None:
         raise FileNotFoundError(f"{label} is not a file: {path}")
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--case-dir", required=True)
-    parser.add_argument("--result-dir", required=True)
-    parser.add_argument("--out-video", required=True)
-    parser.add_argument("--video-path", default=None, help="Optional source video override. Does not modify case_meta.json.")
-    parser.add_argument("--out-summary-json", default=None, help="Optional render provenance summary JSON.")
-    parser.add_argument("--draw-all-tracks", action="store_true")
-    parser.add_argument("--draw-prediction-box", action="store_true", help="Draw render-only predicted target bbox when target bbox is null.")
-    parser.add_argument("--prediction-max-age", type=int, default=180, help="Max target lost_age/frame age to draw prediction boxes.")
-    parser.add_argument(
-        "--prediction-mode",
-        choices=("hold", "linear", "linear_capped", "center_decay"),
-        default="center_decay",
-        help="Render-only prediction from the last visible target bbox.",
-    )
-    parser.add_argument(
-        "--prediction-max-center-offset-ratio",
-        type=float,
-        default=0.75,
-        help="Cap linear_capped prediction center drift to this multiple of last target bbox diagonal.",
-    )
-    parser.add_argument(
-        "--prediction-velocity-decay",
-        type=float,
-        default=0.96,
-        help="Per-frame center velocity decay used by center_decay prediction mode.",
-    )
-    parser.add_argument("--max-frames", type=int, default=None)
-    args = parser.parse_args()
-
-    case_dir = Path(args.case_dir).resolve()
-    result_dir = Path(args.result_dir).resolve()
-    out_video = Path(args.out_video).resolve()
-
-    case_meta = read_json(case_dir / "case_meta.json")
-    video_path = Path(args.video_path).resolve() if args.video_path else Path(case_meta["video_path"]).resolve()
-    require_file(video_path, "source video")
-
+def _load_render_data(result_dir: Path):
+    """Load JSONL data files and build frame-indexed lookup dicts."""
     tracks_path = result_dir / "tracks.jsonl"
     identity_tracks_path = result_dir / "identity_tracks.jsonl"
     states_path = result_dir / "target_state.jsonl"
@@ -250,26 +213,41 @@ def main():
     for s in scores:
         score_map[(int(s.get("frame_index", -1)), s.get("track_id"))] = s.get("score")
 
-    cap = cv2.VideoCapture(str(video_path))
-    if not cap.isOpened():
-        raise RuntimeError(f"Failed to open source video: {video_path}")
+    return {
+        "tracks_by_frame": tracks_by_frame,
+        "state_by_frame": state_by_frame,
+        "identity_by_frame": identity_by_frame,
+        "score_map": score_map,
+        "run_summary_path": run_summary_path,
+    }
 
-    fps = cap.get(cv2.CAP_PROP_FPS)
-    if fps is None or fps <= 0:
-        fps = 30.0
-    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
-    out_video.parent.mkdir(parents=True, exist_ok=True)
-    writer = cv2.VideoWriter(
-        str(out_video),
-        cv2.VideoWriter_fourcc(*"mp4v"),
-        fps,
-        (width, height),
-    )
-    if not writer.isOpened():
-        raise RuntimeError(f"Failed to create output video: {out_video}")
+def _render_all_frames(
+    cap,
+    writer,
+    data,
+    case_meta,
+    video_path,
+    case_dir,
+    result_dir,
+    fps,
+    width,
+    height,
+    total_frames,
+    out_video,
+    draw_all_tracks,
+    draw_prediction_box,
+    prediction_max_age,
+    prediction_mode,
+    prediction_max_center_offset_ratio,
+    prediction_velocity_decay,
+    max_frames,
+):
+    """Main rendering loop: read frames, draw annotations, write output."""
+    tracks_by_frame = data["tracks_by_frame"]
+    state_by_frame = data["state_by_frame"]
+    identity_by_frame = data["identity_by_frame"]
+    score_map = data["score_map"]
 
     frame_index = 0
     written = 0
@@ -286,7 +264,7 @@ def main():
         ok, frame = cap.read()
         if not ok:
             break
-        if args.max_frames is not None and written >= args.max_frames:
+        if max_frames is not None and written >= max_frames:
             break
 
         cur_tracks = tracks_by_frame.get(frame_index, [])
@@ -305,7 +283,7 @@ def main():
         identity_score = cur_state.get("identity_score")
         lost_age = cur_state.get("lost_age")
 
-        if args.draw_all_tracks:
+        if draw_all_tracks:
             draw_rows = cur_identity_rows if cur_identity_rows else cur_tracks
             for t in draw_rows:
                 bbox = t.get("bbox_xyxy")
@@ -360,15 +338,15 @@ def main():
             prediction_age = None
             prediction_source = None
             prediction_confidence = None
-            if args.draw_prediction_box and isinstance(state_prediction_bbox, list) and len(state_prediction_bbox) == 4:
+            if draw_prediction_box and isinstance(state_prediction_bbox, list) and len(state_prediction_bbox) == 4:
                 draw_prediction_bbox = [float(v) for v in state_prediction_bbox]
                 prediction_age = int(state_prediction_age or 0)
                 prediction_source = state_prediction_source or "target_state"
                 prediction_confidence = state_prediction_confidence
-            elif args.draw_prediction_box and last_target_bbox is not None and last_target_frame is not None:
+            elif draw_prediction_box and last_target_bbox is not None and last_target_frame is not None:
                 prediction_age = int(lost_age) if lost_age is not None else int(frame_index) - int(last_target_frame)
-                if prediction_age <= int(args.prediction_max_age):
-                    if args.prediction_mode == "center_decay":
+                if prediction_age <= int(prediction_max_age):
+                    if prediction_mode == "center_decay":
                         if prediction_started_frame is None:
                             prediction_started_frame = int(frame_index)
                         age_from_start = max(1, int(frame_index) - int(prediction_started_frame) + 1)
@@ -377,7 +355,7 @@ def main():
                             last_target_bbox,
                             last_target_center_velocity,
                             frame.shape,
-                            args.prediction_velocity_decay,
+                            prediction_velocity_decay,
                             age_from_start,
                         )
                         draw_prediction_bbox = prediction_bbox
@@ -387,10 +365,10 @@ def main():
                             last_target_bbox,
                             last_target_velocity,
                             delta_frames,
-                            args.prediction_mode,
-                            args.prediction_max_center_offset_ratio,
+                            prediction_mode,
+                            prediction_max_center_offset_ratio,
                         )
-                    prediction_source = f"render_{args.prediction_mode}"
+                    prediction_source = f"render_{prediction_mode}"
             if draw_prediction_bbox is not None:
                 pred_label = f"PRED ID={target_identity_id} age={prediction_age} state={vis_state}"
                 if prediction_source:
@@ -413,9 +391,32 @@ def main():
         frame_index += 1
         written += 1
 
-    cap.release()
-    writer.release()
+    return written
 
+
+def _write_render_summary(
+    result_dir,
+    case_dir,
+    case_meta,
+    video_path,
+    out_video,
+    fps,
+    width,
+    height,
+    total_frames,
+    written,
+    draw_all_tracks,
+    draw_prediction_box,
+    prediction_max_age,
+    prediction_mode,
+    prediction_max_center_offset_ratio,
+    prediction_velocity_decay,
+    max_frames,
+    out_summary_json_path,
+    run_summary_path,
+    video_path_override_used,
+):
+    """Release resources, write render summary JSON, and print summary."""
     render_summary = {
         "created_at_local": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "case_dir": str(case_dir),
@@ -423,7 +424,7 @@ def main():
         "run_summary_path": str(run_summary_path),
         "source_video": str(video_path),
         "case_meta_video_path": str(Path(case_meta["video_path"]).resolve()),
-        "video_path_override_used": bool(args.video_path),
+        "video_path_override_used": bool(video_path_override_used),
         "out_video": str(out_video),
         "out_video_exists": out_video.exists(),
         "out_video_size_bytes": out_video.stat().st_size if out_video.exists() else None,
@@ -432,18 +433,18 @@ def main():
         "source_width": int(width),
         "source_height": int(height),
         "source_total_frames": int(total_frames),
-        "draw_all_tracks": bool(args.draw_all_tracks),
-        "draw_prediction_box": bool(args.draw_prediction_box),
-        "prediction_max_age": int(args.prediction_max_age),
-        "prediction_mode": args.prediction_mode,
-        "prediction_max_center_offset_ratio": float(args.prediction_max_center_offset_ratio),
-        "prediction_velocity_decay": float(args.prediction_velocity_decay),
-        "max_frames": args.max_frames,
+        "draw_all_tracks": bool(draw_all_tracks),
+        "draw_prediction_box": bool(draw_prediction_box),
+        "prediction_max_age": int(prediction_max_age),
+        "prediction_mode": prediction_mode,
+        "prediction_max_center_offset_ratio": float(prediction_max_center_offset_ratio),
+        "prediction_velocity_decay": float(prediction_velocity_decay),
+        "max_frames": max_frames,
         "script_path": str(Path(__file__).resolve()),
         "script_mtime_local": datetime.fromtimestamp(Path(__file__).stat().st_mtime).strftime("%Y-%m-%d %H:%M:%S"),
     }
-    if args.out_summary_json:
-        out_summary_json = Path(args.out_summary_json).resolve()
+    if out_summary_json_path:
+        out_summary_json = Path(out_summary_json_path).resolve()
         out_summary_json.parent.mkdir(parents=True, exist_ok=True)
         out_summary_json.write_text(json.dumps(render_summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -452,10 +453,96 @@ def main():
     print("source_video =", video_path)
     print("out_video =", out_video)
     print("written_frames =", written)
-    print("draw_all_tracks =", bool(args.draw_all_tracks))
-    print("draw_prediction_box =", bool(args.draw_prediction_box))
-    if args.out_summary_json:
-        print("render_summary =", Path(args.out_summary_json).resolve())
+    print("draw_all_tracks =", bool(draw_all_tracks))
+    print("draw_prediction_box =", bool(draw_prediction_box))
+    if out_summary_json_path:
+        print("render_summary =", Path(out_summary_json_path).resolve())
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--case-dir", required=True)
+    parser.add_argument("--result-dir", required=True)
+    parser.add_argument("--out-video", required=True)
+    parser.add_argument("--video-path", default=None, help="Optional source video override. Does not modify case_meta.json.")
+    parser.add_argument("--out-summary-json", default=None, help="Optional render provenance summary JSON.")
+    parser.add_argument("--draw-all-tracks", action="store_true")
+    parser.add_argument("--draw-prediction-box", action="store_true", help="Draw render-only predicted target bbox when target bbox is null.")
+    parser.add_argument("--prediction-max-age", type=int, default=180, help="Max target lost_age/frame age to draw prediction boxes.")
+    parser.add_argument(
+        "--prediction-mode",
+        choices=("hold", "linear", "linear_capped", "center_decay"),
+        default="center_decay",
+        help="Render-only prediction from the last visible target bbox.",
+    )
+    parser.add_argument(
+        "--prediction-max-center-offset-ratio",
+        type=float,
+        default=0.75,
+        help="Cap linear_capped prediction center drift to this multiple of last target bbox diagonal.",
+    )
+    parser.add_argument(
+        "--prediction-velocity-decay",
+        type=float,
+        default=0.96,
+        help="Per-frame center velocity decay used by center_decay prediction mode.",
+    )
+    parser.add_argument("--max-frames", type=int, default=None)
+    args = parser.parse_args()
+
+    case_dir = Path(args.case_dir).resolve()
+    result_dir = Path(args.result_dir).resolve()
+    out_video = Path(args.out_video).resolve()
+
+    case_meta = read_json(case_dir / "case_meta.json")
+    video_path = Path(args.video_path).resolve() if args.video_path else Path(case_meta["video_path"]).resolve()
+    require_file(video_path, "source video")
+
+    data = _load_render_data(result_dir)
+    run_summary_path = data["run_summary_path"]
+
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise RuntimeError(f"Failed to open source video: {video_path}")
+
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    if fps is None or fps <= 0:
+        fps = 30.0
+    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+
+    out_video.parent.mkdir(parents=True, exist_ok=True)
+    writer = cv2.VideoWriter(
+        str(out_video),
+        cv2.VideoWriter_fourcc(*"mp4v"),
+        fps,
+        (width, height),
+    )
+    if not writer.isOpened():
+        raise RuntimeError(f"Failed to create output video: {out_video}")
+
+    written = _render_all_frames(
+        cap, writer, data, case_meta, video_path, case_dir, result_dir,
+        fps, width, height, total_frames, out_video,
+        args.draw_all_tracks, args.draw_prediction_box,
+        args.prediction_max_age, args.prediction_mode,
+        args.prediction_max_center_offset_ratio,
+        args.prediction_velocity_decay, args.max_frames,
+    )
+
+    cap.release()
+    writer.release()
+
+    _write_render_summary(
+        result_dir, case_dir, case_meta, video_path, out_video,
+        fps, width, height, total_frames, written,
+        args.draw_all_tracks, args.draw_prediction_box,
+        args.prediction_max_age, args.prediction_mode,
+        args.prediction_max_center_offset_ratio,
+        args.prediction_velocity_decay, args.max_frames,
+        args.out_summary_json, run_summary_path, args.video_path,
+    )
 
 
 if __name__ == "__main__":

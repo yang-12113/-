@@ -49,6 +49,87 @@ def person_detections(frame: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+def _compute_size_metrics(dets, frame_index, frame_width, frame_height, edge_margin_px, min_box_area_ratio, min_box_height_ratio, frame_area):
+    """Compute per-detection size metrics, edge clipping, and small-box risk."""
+    frame_widths, frame_heights = [], []
+    edge_clipped = 0
+    small_box = 0
+    widths_local, heights_local, areas_local = [], [], []
+    risk_examples = []
+    for det_index, det in enumerate(dets):
+        bbox = det["bbox_xyxy"]
+        w, h = box_size(bbox)
+        area = w * h
+        widths_local.append(w)
+        heights_local.append(h)
+        areas_local.append(area)
+        frame_widths.append(w)
+        frame_heights.append(h)
+        is_edge = False
+        if frame_width is not None and frame_height is not None:
+            x1, y1, x2, y2 = [float(v) for v in bbox]
+            is_edge = x1 <= edge_margin_px or y1 <= edge_margin_px or x2 >= float(frame_width) - edge_margin_px or y2 >= float(frame_height) - edge_margin_px
+            if is_edge:
+                edge_clipped += 1
+        is_small = False
+        if frame_area:
+            is_small = (area / frame_area) < min_box_area_ratio or (h / float(frame_height)) < min_box_height_ratio
+            if is_small:
+                small_box += 1
+        if is_edge or is_small:
+            risk_examples.append({"frame_index": frame_index, "det_index": det_index, "bbox_xyxy": bbox, "score": float(det.get("score", 0.0)), "edge_clipped": bool(is_edge), "small_box": bool(is_small), "width": w, "height": h, "area": area})
+    return frame_widths, frame_heights, widths_local, heights_local, areas_local, edge_clipped, small_box, risk_examples
+
+
+def _detect_size_spikes(dets, frame_widths, frame_heights, frame_index, size_spike_ratio):
+    """Detect per-detection size spikes vs frame median."""
+    spike_count_w, spike_count_h = 0, 0
+    risk_examples = []
+    if len(frame_widths) < 2:
+        return spike_count_w, spike_count_h, risk_examples
+    med_w, med_h = median(frame_widths), median(frame_heights)
+    for det_index, det in enumerate(dets):
+        w, h = box_size(det["bbox_xyxy"])
+        ws = med_w > 0 and w / med_w >= size_spike_ratio
+        hs = med_h > 0 and h / med_h >= size_spike_ratio
+        if ws:
+            spike_count_w += 1
+        if hs:
+            spike_count_h += 1
+        if ws or hs:
+            risk_examples.append({"frame_index": frame_index, "det_index": det_index, "bbox_xyxy": det["bbox_xyxy"], "score": float(det.get("score", 0.0)), "width_spike": bool(ws), "height_spike": bool(hs), "width": w, "height": h, "median_frame_width": med_w, "median_frame_height": med_h})
+    return spike_count_w, spike_count_h, risk_examples
+
+
+def _compute_overlap_metrics(dets, frame, frame_index, iou_threshold, overlap_small_threshold, containment_overlap_threshold, score_gap_threshold, acc):
+    """Compute pairwise overlap metrics and update accumulators."""
+    frame_max_iou, frame_max_overlap_small = 0.0, 0.0
+    for a, b in combinations(dets, 2):
+        pair_iou = iou(a["bbox_xyxy"], b["bbox_xyxy"])
+        pair_overlap_small = overlap_over_smaller(a["bbox_xyxy"], b["bbox_xyxy"])
+        score_gap = abs(float(a.get("score", 0.0)) - float(b.get("score", 0.0)))
+        frame_max_iou = max(frame_max_iou, pair_iou)
+        frame_max_overlap_small = max(frame_max_overlap_small, pair_overlap_small)
+        if pair_iou >= iou_threshold or pair_overlap_small >= overlap_small_threshold:
+            acc["risky_pair_count"] += 1
+        if pair_overlap_small >= containment_overlap_threshold:
+            acc["containment_like_pair_count"] += 1
+        if pair_overlap_small >= containment_overlap_threshold and score_gap >= score_gap_threshold:
+            acc["score_gap_suppression_candidate_count"] += 1
+            pair_indexes = [idx for idx, det in enumerate(frame.get("detections", [])) if det is a or det is b]
+            if len(pair_indexes) == 2:
+                suppressed_index = pair_indexes[0] if float(a.get("score", 0.0)) < float(b.get("score", 0.0)) else pair_indexes[1]
+                acc["simulated_suppressed_indexes_by_frame"].setdefault(frame_index, set()).add(suppressed_index)
+    acc["max_iou"] = max(acc["max_iou"], frame_max_iou)
+    acc["max_overlap_small"] = max(acc["max_overlap_small"], frame_max_overlap_small)
+    if frame_max_iou >= iou_threshold:
+        acc["overlap_frames_iou"] += 1
+    if frame_max_overlap_small >= overlap_small_threshold:
+        acc["overlap_frames_small"] += 1
+    if frame_max_iou >= iou_threshold or frame_max_overlap_small >= overlap_small_threshold:
+        acc["risky_frames"].append({"frame_index": frame_index, "person_count": len(dets), "max_pair_iou": frame_max_iou, "max_overlap_over_smaller": frame_max_overlap_small})
+
+
 def audit_one(
     path: Path,
     iou_threshold: float,
@@ -67,26 +148,17 @@ def audit_one(
         raise RuntimeError(f"Detection JSON must be a list of frames: {path}")
 
     total_detections = 0
-    person_counts = []
-    confidences = []
-    overlap_frames_iou = 0
-    overlap_frames_small = 0
-    risky_frames = []
-    max_iou = 0.0
-    max_overlap_small = 0.0
-    risky_pair_count = 0
-    containment_like_pair_count = 0
-    score_gap_suppression_candidate_count = 0
-    simulated_suppressed_indexes_by_frame: dict[int, set[int]] = {}
-    widths: list[float] = []
-    heights: list[float] = []
-    areas: list[float] = []
-    edge_clipped_count = 0
-    small_box_count = 0
-    width_spike_count = 0
-    height_spike_count = 0
+    person_counts, confidences = [], []
+    widths, heights, areas = [], [], []
     size_risk_examples = []
     frame_area = float(frame_width * frame_height) if frame_width and frame_height else None
+    acc = {
+        "overlap_frames_iou": 0, "overlap_frames_small": 0, "risky_frames": [],
+        "max_iou": 0.0, "max_overlap_small": 0.0, "risky_pair_count": 0,
+        "containment_like_pair_count": 0, "score_gap_suppression_candidate_count": 0,
+        "simulated_suppressed_indexes_by_frame": {},
+    }
+    edge_clipped_total = small_box_total = spike_w_total = spike_h_total = 0
 
     for frame in frames:
         frame_index = int(frame.get("frame_index", len(person_counts)))
@@ -95,148 +167,44 @@ def audit_one(
         person_counts.append(len(dets))
         confidences.extend(float(det.get("score", 0.0)) for det in dets)
 
-        frame_widths = []
-        frame_heights = []
-        for det_index, det in enumerate(dets):
-            bbox = det["bbox_xyxy"]
-            width, height = box_size(bbox)
-            area = width * height
-            widths.append(width)
-            heights.append(height)
-            areas.append(area)
-            frame_widths.append(width)
-            frame_heights.append(height)
-            is_edge = False
-            if frame_width is not None and frame_height is not None:
-                x1, y1, x2, y2 = [float(v) for v in bbox]
-                is_edge = (
-                    x1 <= edge_margin_px
-                    or y1 <= edge_margin_px
-                    or x2 >= float(frame_width) - edge_margin_px
-                    or y2 >= float(frame_height) - edge_margin_px
-                )
-                if is_edge:
-                    edge_clipped_count += 1
-            is_small = False
-            if frame_area:
-                is_small = (area / frame_area) < min_box_area_ratio or (height / float(frame_height)) < min_box_height_ratio
-                if is_small:
-                    small_box_count += 1
-            if is_edge or is_small:
-                size_risk_examples.append(
-                    {
-                        "frame_index": frame_index,
-                        "det_index": det_index,
-                        "bbox_xyxy": bbox,
-                        "score": float(det.get("score", 0.0)),
-                        "edge_clipped": bool(is_edge),
-                        "small_box": bool(is_small),
-                        "width": width,
-                        "height": height,
-                        "area": area,
-                    }
-                )
+        fw, fh, wl, hl, al, ec, sb, se = _compute_size_metrics(dets, frame_index, frame_width, frame_height, edge_margin_px, min_box_area_ratio, min_box_height_ratio, frame_area)
+        widths.extend(wl)
+        heights.extend(hl)
+        areas.extend(al)
+        edge_clipped_total += ec
+        small_box_total += sb
+        size_risk_examples.extend(se)
 
-        if len(frame_widths) >= 2:
-            med_w = median(frame_widths)
-            med_h = median(frame_heights)
-            for det_index, det in enumerate(dets):
-                width, height = box_size(det["bbox_xyxy"])
-                width_spike = med_w > 0 and width / med_w >= size_spike_ratio
-                height_spike = med_h > 0 and height / med_h >= size_spike_ratio
-                if width_spike:
-                    width_spike_count += 1
-                if height_spike:
-                    height_spike_count += 1
-                if width_spike or height_spike:
-                    size_risk_examples.append(
-                        {
-                            "frame_index": frame_index,
-                            "det_index": det_index,
-                            "bbox_xyxy": det["bbox_xyxy"],
-                            "score": float(det.get("score", 0.0)),
-                            "width_spike": bool(width_spike),
-                            "height_spike": bool(height_spike),
-                            "width": width,
-                            "height": height,
-                            "median_frame_width": med_w,
-                            "median_frame_height": med_h,
-                        }
-                    )
+        sw, sh, sse = _detect_size_spikes(dets, fw, fh, frame_index, size_spike_ratio)
+        spike_w_total += sw
+        spike_h_total += sh
+        size_risk_examples.extend(sse)
 
-        frame_max_iou = 0.0
-        frame_max_overlap_small = 0.0
-        for a, b in combinations(dets, 2):
-            pair_iou = iou(a["bbox_xyxy"], b["bbox_xyxy"])
-            pair_overlap_small = overlap_over_smaller(a["bbox_xyxy"], b["bbox_xyxy"])
-            score_gap = abs(float(a.get("score", 0.0)) - float(b.get("score", 0.0)))
-            frame_max_iou = max(frame_max_iou, pair_iou)
-            frame_max_overlap_small = max(frame_max_overlap_small, pair_overlap_small)
-            if pair_iou >= iou_threshold or pair_overlap_small >= overlap_small_threshold:
-                risky_pair_count += 1
-            if pair_overlap_small >= containment_overlap_threshold:
-                containment_like_pair_count += 1
-            if pair_overlap_small >= containment_overlap_threshold and score_gap >= score_gap_threshold:
-                score_gap_suppression_candidate_count += 1
-                pair_indexes = [
-                    idx for idx, det in enumerate(frame.get("detections", [])) if det is a or det is b
-                ]
-                if len(pair_indexes) == 2:
-                    suppressed_index = pair_indexes[0] if float(a.get("score", 0.0)) < float(b.get("score", 0.0)) else pair_indexes[1]
-                    simulated_suppressed_indexes_by_frame.setdefault(frame_index, set()).add(suppressed_index)
-
-        max_iou = max(max_iou, frame_max_iou)
-        max_overlap_small = max(max_overlap_small, frame_max_overlap_small)
-        if frame_max_iou >= iou_threshold:
-            overlap_frames_iou += 1
-        if frame_max_overlap_small >= overlap_small_threshold:
-            overlap_frames_small += 1
-        if frame_max_iou >= iou_threshold or frame_max_overlap_small >= overlap_small_threshold:
-            risky_frames.append(
-                {
-                    "frame_index": frame_index,
-                    "person_count": len(dets),
-                    "max_pair_iou": frame_max_iou,
-                    "max_overlap_over_smaller": frame_max_overlap_small,
-                }
-            )
+        _compute_overlap_metrics(dets, frame, frame_index, iou_threshold, overlap_small_threshold, containment_overlap_threshold, score_gap_threshold, acc)
 
     frame_count = len(frames)
     multi_person_frames = sum(1 for count in person_counts if count >= 2)
+    suppressed_total = sum(len(items) for items in acc["simulated_suppressed_indexes_by_frame"].values())
     return {
-        "path": str(path.resolve()),
-        "frame_count": frame_count,
-        "person_detection_count": total_detections,
-        "multi_person_frames": multi_person_frames,
+        "path": str(path.resolve()), "frame_count": frame_count,
+        "person_detection_count": total_detections, "multi_person_frames": multi_person_frames,
         "multi_person_frame_ratio": multi_person_frames / frame_count if frame_count else None,
         "mean_persons_per_frame": mean(person_counts) if person_counts else 0.0,
         "mean_confidence": mean(confidences) if confidences else None,
-        "overlap_frames_iou_threshold": iou_threshold,
-        "overlap_frames_gt_iou_threshold": overlap_frames_iou,
-        "overlap_frames_overlap_smaller_threshold": overlap_small_threshold,
-        "overlap_frames_gt_overlap_smaller_threshold": overlap_frames_small,
-        "max_pair_iou": max_iou,
-        "max_overlap_over_smaller": max_overlap_small,
-        "risky_pair_count": risky_pair_count,
-        "containment_like_pair_count": containment_like_pair_count,
-        "score_gap_suppression_candidate_count": score_gap_suppression_candidate_count,
-        "edge_clipped_count": edge_clipped_count,
-        "small_box_count": small_box_count,
-        "width_spike_count": width_spike_count,
-        "height_spike_count": height_spike_count,
-        "mean_box_width": mean(widths) if widths else None,
-        "mean_box_height": mean(heights) if heights else None,
-        "median_box_width": median(widths) if widths else None,
-        "median_box_height": median(heights) if heights else None,
-        "min_box_area": min(areas) if areas else None,
-        "max_box_area": max(areas) if areas else None,
-        "simulated_suppressed_detection_count": sum(len(items) for items in simulated_suppressed_indexes_by_frame.values()),
-        "simulated_sanitized_person_detection_count": total_detections
-        - sum(len(items) for items in simulated_suppressed_indexes_by_frame.values()),
-        "containment_overlap_threshold": containment_overlap_threshold,
-        "score_gap_threshold": score_gap_threshold,
-        "risky_frame_examples": risky_frames[:40],
-        "size_risk_examples": size_risk_examples[:40],
+        "overlap_frames_iou_threshold": iou_threshold, "overlap_frames_gt_iou_threshold": acc["overlap_frames_iou"],
+        "overlap_frames_overlap_smaller_threshold": overlap_small_threshold, "overlap_frames_gt_overlap_smaller_threshold": acc["overlap_frames_small"],
+        "max_pair_iou": acc["max_iou"], "max_overlap_over_smaller": acc["max_overlap_small"],
+        "risky_pair_count": acc["risky_pair_count"], "containment_like_pair_count": acc["containment_like_pair_count"],
+        "score_gap_suppression_candidate_count": acc["score_gap_suppression_candidate_count"],
+        "edge_clipped_count": edge_clipped_total, "small_box_count": small_box_total,
+        "width_spike_count": spike_w_total, "height_spike_count": spike_h_total,
+        "mean_box_width": mean(widths) if widths else None, "mean_box_height": mean(heights) if heights else None,
+        "median_box_width": median(widths) if widths else None, "median_box_height": median(heights) if heights else None,
+        "min_box_area": min(areas) if areas else None, "max_box_area": max(areas) if areas else None,
+        "simulated_suppressed_detection_count": suppressed_total,
+        "simulated_sanitized_person_detection_count": total_detections - suppressed_total,
+        "containment_overlap_threshold": containment_overlap_threshold, "score_gap_threshold": score_gap_threshold,
+        "risky_frame_examples": acc["risky_frames"][:40], "size_risk_examples": size_risk_examples[:40],
         "risk_note": "Overlap risk is a detector/crop upstream signal; this script does not judge identity correctness.",
     }
 

@@ -1059,19 +1059,19 @@ def load_track_records_jsonl(path: Path) -> list[TrackRecord]:
     return tracks
 
 
-def run_case(
+def _load_case_config(
     case_dir: Path,
     result_dir: Path,
-    runtime_cfg_path: Path | None = None,
-    video_path_override: Path | None = None,
-    detection_json_path_override: Path | None = None,
-    calibration_config_path_override: Path | None = None,
-    allow_cross_case_calibration: bool = False,
-    disable_detection_sanitizer: bool = False,
-    sanitizer_containment_overlap_thresh: float = 0.90,
-    sanitizer_score_gap_thresh: float = 0.18,
-    tracker_mode: str = TRACKING_MODE,
-    tracks_jsonl_path_override: Path | None = None,
+    runtime_cfg_path: Path | None,
+    video_path_override: Path | None,
+    detection_json_path_override: Path | None,
+    calibration_config_path_override: Path | None,
+    allow_cross_case_calibration: bool,
+    disable_detection_sanitizer: bool,
+    sanitizer_containment_overlap_thresh: float,
+    sanitizer_score_gap_thresh: float,
+    tracker_mode: str,
+    tracks_jsonl_path_override: Path | None,
 ):
     started_at_local = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     case_dir = case_dir.resolve()
@@ -1118,7 +1118,6 @@ def run_case(
         payload=calibration_payload,
         allow_cross_case=allow_cross_case_calibration,
     )
-
     raw_frames = load_detection_json(str(detection_json_path))
     frames, detection_sanitizer_events, detection_sanitizer_summary = sanitize_detection_frames(
         raw_frames,
@@ -1136,6 +1135,42 @@ def run_case(
     tracks_by_frame = {}
     for track in tracks:
         tracks_by_frame.setdefault(track.frame_index, []).append(track)
+
+    return {
+        "started_at_local": started_at_local,
+        "case_dir": case_dir,
+        "result_dir": result_dir,
+        "runtime_cfg_path": runtime_cfg_path,
+        "case_id": case_id,
+        "case_meta": case_meta,
+        "binding": binding,
+        "video_path": video_path,
+        "detection_json_path": detection_json_path,
+        "tracks_jsonl_path": tracks_jsonl_path,
+        "runtime_cfg": runtime_cfg,
+        "calibration_path": calibration_path,
+        "calibration_payload": calibration_payload,
+        "calibration_values": calibration_values,
+        "calibration_metadata": calibration_metadata,
+        "raw_frames": raw_frames,
+        "frames": frames,
+        "detection_sanitizer_events": detection_sanitizer_events,
+        "detection_sanitizer_summary": detection_sanitizer_summary,
+        "tracks": tracks,
+        "effective_tracker_mode": effective_tracker_mode,
+        "tracks_by_frame": tracks_by_frame,
+        "init_frame_index": int(binding["init_frame_index"]),
+        "selected_bbox_xyxy": list(binding["selected_bbox_xyxy"]),
+        "allow_cross_case_calibration": allow_cross_case_calibration,
+        "tracker_mode": tracker_mode,
+    }
+
+def _init_pipeline_components(config):
+    # Unpack config
+    runtime_cfg_path = config["runtime_cfg_path"]
+    calibration_values = config["calibration_values"]
+    binding = config["binding"]
+    video_path = config["video_path"]
 
     backend = OSNetCheckpointBackend(runtime_cfg_path=str(runtime_cfg_path))
     registry = IdentityRegistry()
@@ -1170,6 +1205,248 @@ def run_case(
     target_reentry_probation_min_frames = 3
     frame_errors = []
     _frame_count = 0
+
+    return {
+        "backend": backend,
+        "registry": registry,
+        "trigger": trigger,
+        "idm": idm,
+        "motion_predictor": motion_predictor,
+        "anchor_feat": anchor_feat,
+        "anchor_hist": anchor_hist,
+        "anchor_frame": anchor_frame,
+        "target_identity_id": target_identity_id,
+        "target_logic_state": target_logic_state,
+        "track_out": track_out,
+        "identity_track_out": identity_track_out,
+        "event_out": event_out,
+        "state_out": state_out,
+        "score_out": score_out,
+        "target_candidate_out": target_candidate_out,
+        "track_quality_out": track_quality_out,
+        "target_bbox_history": target_bbox_history,
+        "last_target_track_id": last_target_track_id,
+        "target_track_streak": target_track_streak,
+        "target_reentry_probation_track_id": target_reentry_probation_track_id,
+        "target_reentry_probation_remaining": target_reentry_probation_remaining,
+        "target_reentry_probation_min_frames": target_reentry_probation_min_frames,
+        "frame_errors": frame_errors,
+    }
+
+def _write_results(result_dir, outputs, config, components):
+    # Unpack outputs
+    track_out = outputs["track_out"]
+    identity_track_out = outputs["identity_track_out"]
+    event_out = outputs["event_out"]
+    state_out = outputs["state_out"]
+    score_out = outputs["score_out"]
+    target_candidate_out = outputs["target_candidate_out"]
+    track_quality_out = outputs["track_quality_out"]
+    frame_errors = outputs["frame_errors"]
+
+    # Unpack config
+    case_id = config["case_id"]
+    case_dir = config["case_dir"]
+    runtime_cfg_path = config["runtime_cfg_path"]
+    video_path = config["video_path"]
+    detection_json_path = config["detection_json_path"]
+    calibration_metadata = config["calibration_metadata"]
+    allow_cross_case_calibration = config["allow_cross_case_calibration"]
+    detection_sanitizer_events = config["detection_sanitizer_events"]
+    detection_sanitizer_summary = config["detection_sanitizer_summary"]
+    effective_tracker_mode = config["effective_tracker_mode"]
+    tracker_mode = config["tracker_mode"]
+    tracks_jsonl_path = config["tracks_jsonl_path"]
+    started_at_local = config["started_at_local"]
+    raw_frames = config["raw_frames"]
+    frames = config["frames"]
+
+    # Unpack components
+    target_identity_id = components["target_identity_id"]
+
+    if frame_errors:
+        (result_dir / "error.json").write_text(
+            json.dumps({"num_errors": len(frame_errors), "errors": frame_errors[:50]}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+    (result_dir / "tracks.jsonl").write_text(
+        "\n".join(json.dumps(row, ensure_ascii=False) for row in track_out),
+        encoding="utf-8",
+    )
+    (result_dir / "identity_tracks.jsonl").write_text(
+        "\n".join(json.dumps(row, ensure_ascii=False) for row in identity_track_out),
+        encoding="utf-8",
+    )
+    (result_dir / "reid_events.jsonl").write_text(
+        "\n".join(json.dumps(row, ensure_ascii=False) for row in event_out),
+        encoding="utf-8",
+    )
+    (result_dir / "target_state.jsonl").write_text(
+        "\n".join(json.dumps(row, ensure_ascii=False) for row in state_out),
+        encoding="utf-8",
+    )
+    (result_dir / "score_log.jsonl").write_text(
+        "\n".join(json.dumps(row, ensure_ascii=False) for row in score_out),
+        encoding="utf-8",
+    )
+    (result_dir / "target_candidate_log.jsonl").write_text(
+        "\n".join(json.dumps(row, ensure_ascii=False) for row in target_candidate_out),
+        encoding="utf-8",
+    )
+    (result_dir / "track_quality_log.jsonl").write_text(
+        "\n".join(json.dumps(row, ensure_ascii=False) for row in track_quality_out),
+        encoding="utf-8",
+    )
+    detection_sanitizer_out = detection_sanitizer_events or [
+        {
+            "frame_index": None,
+            "event_type": "DETECTION_SANITIZER_NO_EVENTS",
+            "reason": "no overlap-risk or suppression events were emitted for this run",
+        }
+    ]
+    (result_dir / "detection_sanitizer_events.jsonl").write_text(
+        "\n".join(json.dumps(row, ensure_ascii=False) for row in detection_sanitizer_out),
+        encoding="utf-8",
+    )
+
+    visible_cnt = sum(1 for row in state_out if row["visibility_state"] == "BOUND_VISIBLE")
+    uncertain_cnt = sum(1 for row in state_out if row["visibility_state"] == "BOUND_UNCERTAIN")
+    lost_cnt = sum(1 for row in state_out if row["visibility_state"] == "BOUND_LOST")
+    max_score = max([row["identity_score"] for row in state_out if row["identity_score"] is not None], default=None)
+
+    event_top1_scores = []
+    if score_out:
+        by_frame = {}
+        for row in score_out:
+            by_frame.setdefault(row["frame_index"], []).append(row["score"])
+        for vals in by_frame.values():
+            event_top1_scores.append(max(vals))
+
+    generic_quality_suspicious = sum(1 for row in track_quality_out if bool(row.get("merged_suspicious", False)))
+    target_candidate_suspicious = sum(1 for row in target_candidate_out if bool(row.get("merged_suspicious", False)))
+    prediction_cnt = sum(1 for row in state_out if row.get("predicted_bbox_xyxy") is not None)
+
+    summary = {
+        "case_id": case_id,
+        "case_dir": str(case_dir),
+        "result_dir": str(result_dir),
+        "runtime_config_path": str(runtime_cfg_path),
+        "detector_json_path": str(detection_json_path),
+        "video_path": str(video_path),
+        "calibration_config_path": calibration_metadata.get("calibration_config_path"),
+        "calibration_config_exists": calibration_metadata.get("calibration_config_exists"),
+        "calibration_profile_name": calibration_metadata.get("calibration_profile_name"),
+        "calibration_scope": calibration_metadata.get("calibration_scope"),
+        "calibration_source_case": calibration_metadata.get("calibration_source_case"),
+        "calibration_allowed_case_ids": calibration_metadata.get("calibration_allowed_case_ids"),
+        "manual_override": calibration_metadata.get("manual_override"),
+        "not_global_default": calibration_metadata.get("not_global_default"),
+        "calibration_warning": calibration_metadata.get("calibration_warning"),
+        "allow_cross_case_calibration": bool(allow_cross_case_calibration),
+        "detection_sanitizer": detection_sanitizer_summary,
+        "tracker_mode": effective_tracker_mode,
+        "requested_tracker_mode": tracker_mode,
+        "tracks_jsonl_path": str(tracks_jsonl_path) if tracks_jsonl_path is not None else None,
+        "tracker_modes": available_tracking_modes(),
+        "started_at_local": started_at_local,
+        "script_versions": script_versions(),
+        "num_raw_frames": len(raw_frames),
+        "num_frames": len(frames),
+        "num_tracks_records": len(track_out),
+        "num_identity_records": len(identity_track_out),
+        "num_unique_identity_ids": len({row["identity_id"] for row in identity_track_out}),
+        "num_events": len(event_out),
+        "num_detection_sanitizer_events": len(detection_sanitizer_events),
+        "num_track_quality_records": len(track_quality_out),
+        "num_generic_quality_suspicious": int(generic_quality_suspicious),
+        "num_target_candidate_suspicious": int(target_candidate_suspicious),
+        "num_prediction_frames": int(prediction_cnt),
+        "num_visible_frames": visible_cnt,
+        "num_uncertain_frames": uncertain_cnt,
+        "num_lost_frames": lost_cnt,
+        "max_identity_score_seen": max_score,
+        "mean_event_top1_score": mean(event_top1_scores) if event_top1_scores else None,
+        "target_identity_id": target_identity_id,
+        "final_state": state_out[-1] if state_out else None,
+    }
+    (result_dir / "run_summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    print("case_dir =", case_dir)
+    print("result_dir =", result_dir)
+    print("runtime_cfg_path =", runtime_cfg_path)
+    print("video_path =", video_path)
+    print("detection_json_path =", detection_json_path)
+    print("done =", result_dir)
+    print("summary =", result_dir / "run_summary.json")
+
+
+def run_case(
+    case_dir: Path,
+    result_dir: Path,
+    runtime_cfg_path: Path | None = None,
+    video_path_override: Path | None = None,
+    detection_json_path_override: Path | None = None,
+    calibration_config_path_override: Path | None = None,
+    allow_cross_case_calibration: bool = False,
+    disable_detection_sanitizer: bool = False,
+    sanitizer_containment_overlap_thresh: float = 0.90,
+    sanitizer_score_gap_thresh: float = 0.18,
+    tracker_mode: str = TRACKING_MODE,
+    tracks_jsonl_path_override: Path | None = None,
+):
+    config = _load_case_config(
+        case_dir=case_dir,
+        result_dir=result_dir,
+        runtime_cfg_path=runtime_cfg_path,
+        video_path_override=video_path_override,
+        detection_json_path_override=detection_json_path_override,
+        calibration_config_path_override=calibration_config_path_override,
+        allow_cross_case_calibration=allow_cross_case_calibration,
+        disable_detection_sanitizer=disable_detection_sanitizer,
+        sanitizer_containment_overlap_thresh=sanitizer_containment_overlap_thresh,
+        sanitizer_score_gap_thresh=sanitizer_score_gap_thresh,
+        tracker_mode=tracker_mode,
+        tracks_jsonl_path_override=tracks_jsonl_path_override,
+    )
+
+    components = _init_pipeline_components(config)
+
+    # Unpack components for main loop
+    backend = components["backend"]
+    registry = components["registry"]
+    trigger = components["trigger"]
+    idm = components["idm"]
+    motion_predictor = components["motion_predictor"]
+    anchor_feat = components["anchor_feat"]
+    anchor_hist = components["anchor_hist"]
+    anchor_frame = components["anchor_frame"]
+    target_identity_id = components["target_identity_id"]
+    target_logic_state = components["target_logic_state"]
+    track_out = components["track_out"]
+    identity_track_out = components["identity_track_out"]
+    event_out = components["event_out"]
+    state_out = components["state_out"]
+    score_out = components["score_out"]
+    target_candidate_out = components["target_candidate_out"]
+    track_quality_out = components["track_quality_out"]
+    target_bbox_history = components["target_bbox_history"]
+    last_target_track_id = components["last_target_track_id"]
+    target_track_streak = components["target_track_streak"]
+    target_reentry_probation_track_id = components["target_reentry_probation_track_id"]
+    target_reentry_probation_remaining = components["target_reentry_probation_remaining"]
+    target_reentry_probation_min_frames = components["target_reentry_probation_min_frames"]
+    frame_errors = components["frame_errors"]
+
+    # Unpack config for main loop usage
+    video_path = config["video_path"]
+    frames = config["frames"]
+    tracks_by_frame = config["tracks_by_frame"]
+    selected_bbox_xyxy = config["selected_bbox_xyxy"]
+    result_dir = config["result_dir"]
 
     for fr in frames:
         try:
@@ -1622,124 +1899,16 @@ def run_case(
             frame_errors.append({"frame_index": frame_index if "frame_index" in dir() else None, "error": str(_frame_err)})
             continue
 
-    if frame_errors:
-        (result_dir / "error.json").write_text(
-            json.dumps({"num_errors": len(frame_errors), "errors": frame_errors[:50]}, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-
-    (result_dir / "tracks.jsonl").write_text(
-        "\n".join(json.dumps(row, ensure_ascii=False) for row in track_out),
-        encoding="utf-8",
-    )
-    (result_dir / "identity_tracks.jsonl").write_text(
-        "\n".join(json.dumps(row, ensure_ascii=False) for row in identity_track_out),
-        encoding="utf-8",
-    )
-    (result_dir / "reid_events.jsonl").write_text(
-        "\n".join(json.dumps(row, ensure_ascii=False) for row in event_out),
-        encoding="utf-8",
-    )
-    (result_dir / "target_state.jsonl").write_text(
-        "\n".join(json.dumps(row, ensure_ascii=False) for row in state_out),
-        encoding="utf-8",
-    )
-    (result_dir / "score_log.jsonl").write_text(
-        "\n".join(json.dumps(row, ensure_ascii=False) for row in score_out),
-        encoding="utf-8",
-    )
-    (result_dir / "target_candidate_log.jsonl").write_text(
-        "\n".join(json.dumps(row, ensure_ascii=False) for row in target_candidate_out),
-        encoding="utf-8",
-    )
-    (result_dir / "track_quality_log.jsonl").write_text(
-        "\n".join(json.dumps(row, ensure_ascii=False) for row in track_quality_out),
-        encoding="utf-8",
-    )
-    detection_sanitizer_out = detection_sanitizer_events or [
-        {
-            "frame_index": None,
-            "event_type": "DETECTION_SANITIZER_NO_EVENTS",
-            "reason": "no overlap-risk or suppression events were emitted for this run",
-        }
-    ]
-    (result_dir / "detection_sanitizer_events.jsonl").write_text(
-        "\n".join(json.dumps(row, ensure_ascii=False) for row in detection_sanitizer_out),
-        encoding="utf-8",
-    )
-
-    visible_cnt = sum(1 for row in state_out if row["visibility_state"] == "BOUND_VISIBLE")
-    uncertain_cnt = sum(1 for row in state_out if row["visibility_state"] == "BOUND_UNCERTAIN")
-    lost_cnt = sum(1 for row in state_out if row["visibility_state"] == "BOUND_LOST")
-    max_score = max([row["identity_score"] for row in state_out if row["identity_score"] is not None], default=None)
-
-    event_top1_scores = []
-    if score_out:
-        by_frame = {}
-        for row in score_out:
-            by_frame.setdefault(row["frame_index"], []).append(row["score"])
-        for vals in by_frame.values():
-            event_top1_scores.append(max(vals))
-
-    generic_quality_suspicious = sum(1 for row in track_quality_out if bool(row.get("merged_suspicious", False)))
-    target_candidate_suspicious = sum(1 for row in target_candidate_out if bool(row.get("merged_suspicious", False)))
-    prediction_cnt = sum(1 for row in state_out if row.get("predicted_bbox_xyxy") is not None)
-
-    summary = {
-        "case_id": case_id,
-        "case_dir": str(case_dir),
-        "result_dir": str(result_dir),
-        "runtime_config_path": str(runtime_cfg_path),
-        "detector_json_path": str(detection_json_path),
-        "video_path": str(video_path),
-        "calibration_config_path": calibration_metadata.get("calibration_config_path"),
-        "calibration_config_exists": calibration_metadata.get("calibration_config_exists"),
-        "calibration_profile_name": calibration_metadata.get("calibration_profile_name"),
-        "calibration_scope": calibration_metadata.get("calibration_scope"),
-        "calibration_source_case": calibration_metadata.get("calibration_source_case"),
-        "calibration_allowed_case_ids": calibration_metadata.get("calibration_allowed_case_ids"),
-        "manual_override": calibration_metadata.get("manual_override"),
-        "not_global_default": calibration_metadata.get("not_global_default"),
-        "calibration_warning": calibration_metadata.get("calibration_warning"),
-        "allow_cross_case_calibration": bool(allow_cross_case_calibration),
-        "detection_sanitizer": detection_sanitizer_summary,
-        "tracker_mode": effective_tracker_mode,
-        "requested_tracker_mode": tracker_mode,
-        "tracks_jsonl_path": str(tracks_jsonl_path) if tracks_jsonl_path is not None else None,
-        "tracker_modes": available_tracking_modes(),
-        "started_at_local": started_at_local,
-        "script_versions": script_versions(),
-        "num_raw_frames": len(raw_frames),
-        "num_frames": len(frames),
-        "num_tracks_records": len(track_out),
-        "num_identity_records": len(identity_track_out),
-        "num_unique_identity_ids": len({row["identity_id"] for row in identity_track_out}),
-        "num_events": len(event_out),
-        "num_detection_sanitizer_events": len(detection_sanitizer_events),
-        "num_track_quality_records": len(track_quality_out),
-        "num_generic_quality_suspicious": int(generic_quality_suspicious),
-        "num_target_candidate_suspicious": int(target_candidate_suspicious),
-        "num_prediction_frames": int(prediction_cnt),
-        "num_visible_frames": visible_cnt,
-        "num_uncertain_frames": uncertain_cnt,
-        "num_lost_frames": lost_cnt,
-        "max_identity_score_seen": max_score,
-        "mean_event_top1_score": mean(event_top1_scores) if event_top1_scores else None,
-        "target_identity_id": target_identity_id,
-        "final_state": state_out[-1] if state_out else None,
-    }
-    (result_dir / "run_summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-
-    print("case_dir =", case_dir)
-    print("result_dir =", result_dir)
-    print("runtime_cfg_path =", runtime_cfg_path)
-    print("video_path =", video_path)
-    print("detection_json_path =", detection_json_path)
-    print("done =", result_dir)
-    print("summary =", result_dir / "run_summary.json")
+    _write_results(result_dir, {
+        "track_out": track_out,
+        "identity_track_out": identity_track_out,
+        "event_out": event_out,
+        "state_out": state_out,
+        "score_out": score_out,
+        "target_candidate_out": target_candidate_out,
+        "track_quality_out": track_quality_out,
+        "frame_errors": frame_errors,
+    }, config, components)
 
 
 def main():

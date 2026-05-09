@@ -1,3 +1,6 @@
+import logging
+
+logger = logging.getLogger(__name__)
 from pathlib import Path
 
 ROOT = Path(r"D:\orchard_farmer_group1\datasets\orchard_person_v4_hard")
@@ -16,11 +19,11 @@ def check_split(split: str):
     only_img = sorted(img_stems - lbl_stems)
     only_lbl = sorted(lbl_stems - img_stems)
 
-    print(f"\n=== {split} ===")
-    print(f"images: {len(imgs)}")
-    print(f"labels: {len(lbls)}")
-    print(f"images without labels: {len(only_img)}")
-    print(f"labels without images: {len(only_lbl)}")
+    logger.info(f"\n=== {split} ===")
+    logger.info(f"images: {len(imgs)}")
+    logger.info(f"labels: {len(lbls)}")
+    logger.info(f"images without labels: {len(only_img)}")
+    logger.info(f"labels without images: {len(only_lbl)}")
 
     bad_lines = []
     bad_class = []
@@ -47,9 +50,9 @@ def check_split(split: str):
             if not (0 <= x <= 1 and 0 <= y <= 1 and 0 < w <= 1 and 0 < h <= 1):
                 bad_range.append((lb.name, i, (x, y, w, h)))
 
-    print(f"bad format lines: {len(bad_lines)}")
-    print(f"bad class lines : {len(bad_class)}")
-    print(f"bad range lines : {len(bad_range)}")
+    logger.info(f"bad format lines: {len(bad_lines)}")
+    logger.info(f"bad class lines : {len(bad_class)}")
+    logger.info(f"bad range lines : {len(bad_range)}")
 
 if __name__ == "__main__":
     check_split("train")

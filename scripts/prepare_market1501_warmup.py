@@ -1,3 +1,6 @@
+import logging
+
+logger = logging.getLogger(__name__)
 from pathlib import Path
 import csv
 import json
@@ -37,10 +40,10 @@ from torchreid.data.datasets.image.market1501 import Market1501
 try:
     _ = Market1501(root=str(EXTERNAL))
 except Exception as e:
-    print("AUTO_PREP_FAILED")
-    print(str(e))
-    print("EXPECTED_STRUCTURE:")
-    print(str(EXTERNAL / "market1501" / "Market-1501-v15.09.15"))
+    logger.info("AUTO_PREP_FAILED")
+    logger.info(str(e))
+    logger.info("EXPECTED_STRUCTURE:")
+    logger.info(str(EXTERNAL / "market1501" / "Market-1501-v15.09.15"))
     raise
 
 # 2) 定位实际目录

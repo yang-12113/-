@@ -1,3 +1,6 @@
+import logging
+
+logger = logging.getLogger(__name__)
 from pathlib import Path
 import shutil
 import yaml
@@ -113,15 +116,15 @@ def main():
         DST / "labels" / "val",
         prefix="box_"
     )
-    print(f"copied box train={copied_train}, val={copied_val}")
+    logger.info(f"copied box train={copied_train}, val={copied_val}")
 
     # 2) trunk_v3 只加到 train，不动 val
     yaml_path = find_data_yaml(TRUNK_SRC)
     person_idx = load_person_index(yaml_path)
-    print("trunk person_idx =", person_idx)
+    logger.info("trunk person_idx =", person_idx)
 
     positives, negatives = collect_trunk_train(person_idx)
-    print(f"trunk positives={len(positives)}, negatives={len(negatives)}")
+    logger.info(f"trunk positives={len(positives)}, negatives={len(negatives)}")
 
     # 3) 保留全部 person-positive，再采样等量 negatives 抑制背景误检
     neg_keep = min(len(negatives), len(positives))
@@ -140,9 +143,9 @@ def main():
         prefix="trunk_neg_"
     )
 
-    print(f"written trunk positives={len(positives)}")
-    print(f"written trunk negatives={len(sampled_negatives)}")
-    print("done.")
+    logger.info(f"written trunk positives={len(positives)}")
+    logger.info(f"written trunk negatives={len(sampled_negatives)}")
+    logger.info("done.")
 
 if __name__ == "__main__":
     main()

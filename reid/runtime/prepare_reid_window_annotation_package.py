@@ -111,7 +111,7 @@ def frame_set(start: int, end: int, step: int, event_frames: set[int]) -> set[in
     return frames
 
 
-def build_indexes(result_dir: Path) -> dict[str, object]:
+def _build_indexes(result_dir: Path) -> dict[str, object]:
     target_rows = read_jsonl(result_dir / "target_state.jsonl")
     tracks_rows = read_jsonl(result_dir / "tracks.jsonl")
     candidate_rows = read_jsonl(result_dir / "target_candidate_log.jsonl")
@@ -134,55 +134,17 @@ def build_indexes(result_dir: Path) -> dict[str, object]:
     }
 
 
-def build_package(
-    result_dir: Path,
-    video_path: Path | None,
+def _extract_crops_and_labels(
+    indexes: dict,
+    cap: cv2.VideoCapture,
+    crops_dir: Path,
+    previews_dir: Path,
     out_dir: Path,
-    frames: str,
-    frame_step: int,
+    video_path: Path,
+    result_dir: Path,
+    selected_frames: set[int],
     crop_pad: float,
-    overwrite: bool,
-) -> dict:
-    if out_dir.exists() and any(out_dir.iterdir()) and not overwrite:
-        raise SystemExit(f"output dir already exists and is not empty: {out_dir} (use --overwrite)")
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    summary = read_json(result_dir / "run_summary.json")
-    if video_path is None:
-        video_path = Path(str(summary.get("video_path", "")))
-    if not video_path.exists():
-        raise FileNotFoundError(f"video not found: {video_path}")
-
-    start, end = parse_frame_range(frames)
-    indexes = build_indexes(result_dir)
-    event_frames = {
-        f
-        for f, rows in indexes["events_by_frame"].items()
-        if any(
-            r.get("event_type")
-            in {
-                "TARGET_REENTERED_REID",
-                "TARGET_TRACK_SWITCHED_COMPETITIVE",
-                "TARGET_CURRENT_TRACK_REJECTED_MERGED",
-                "TARGET_BBOX_REFINED",
-                "TARGET_FEATURE_UPDATE_SUPPRESSED_SUSPICIOUS",
-                "TARGET_GALLERY_REFRESH_SUPPRESSED_SUSPICIOUS",
-            }
-            for r in rows
-        )
-    }
-    selected_frames = frame_set(start, end, frame_step, event_frames)
-
-    crops_dir = out_dir / "crops"
-    previews_dir = out_dir / "frame_previews"
-    sheets_dir = out_dir / "contact_sheets"
-    for path in (crops_dir, previews_dir, sheets_dir):
-        path.mkdir(parents=True, exist_ok=True)
-
-    cap = cv2.VideoCapture(str(video_path))
-    if not cap.isOpened():
-        raise RuntimeError(f"failed to open video: {video_path}")
-
+) -> tuple[list[dict], dict[str, list[dict]], int]:
     labels: list[dict] = []
     sheet_groups: dict[str, list[dict]] = defaultdict(list)
     row_id = 1
@@ -274,8 +236,15 @@ def build_package(
         preview_path = previews_dir / f"frame_{frame_index:06d}.jpg"
         cv2.imwrite(str(preview_path), preview)
 
-    cap.release()
+    return labels, sheet_groups, row_id
 
+
+def _write_labels_and_sheets(
+    out_dir: Path,
+    labels: list[dict],
+    sheet_groups: dict[str, list[dict]],
+    sheets_dir: Path,
+) -> Path:
     fieldnames = [
         "row_id",
         "review_status",
@@ -319,6 +288,21 @@ def build_package(
     for group, items in sorted(sheet_groups.items()):
         write_contact_sheet(items, sheets_dir / f"{safe_slug(group)}.jpg")
 
+    return labels_csv
+
+
+def _write_window_package_summary(
+    out_dir: Path,
+    result_dir: Path,
+    video_path: Path,
+    start: int,
+    end: int,
+    frame_step: int,
+    selected_frames: set[int],
+    labels: list[dict],
+    sheet_groups: dict[str, list[dict]],
+    labels_csv: Path,
+) -> dict:
     readme = f"""# Focused ReID Labeling Package
 
 This package targets a known error window where a candidate ReID model treated uncertain frames as visible.
@@ -377,6 +361,67 @@ D:\\orchard_farmer_group1\\.venv_reid\\Scripts\\python.exe D:\\orchard_farmer_gr
     }
     (out_dir / "package_summary.json").write_text(json.dumps(summary_payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return summary_payload
+
+
+def build_package(
+    result_dir: Path,
+    video_path: Path | None,
+    out_dir: Path,
+    frames: str,
+    frame_step: int,
+    crop_pad: float,
+    overwrite: bool,
+) -> dict:
+    if out_dir.exists() and any(out_dir.iterdir()) and not overwrite:
+        raise SystemExit(f"output dir already exists and is not empty: {out_dir} (use --overwrite)")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    summary = read_json(result_dir / "run_summary.json")
+    if video_path is None:
+        video_path = Path(str(summary.get("video_path", "")))
+    if not video_path.exists():
+        raise FileNotFoundError(f"video not found: {video_path}")
+
+    start, end = parse_frame_range(frames)
+    indexes = _build_indexes(result_dir)
+    event_frames = {
+        f
+        for f, rows in indexes["events_by_frame"].items()
+        if any(
+            r.get("event_type")
+            in {
+                "TARGET_REENTERED_REID",
+                "TARGET_TRACK_SWITCHED_COMPETITIVE",
+                "TARGET_CURRENT_TRACK_REJECTED_MERGED",
+                "TARGET_BBOX_REFINED",
+                "TARGET_FEATURE_UPDATE_SUPPRESSED_SUSPICIOUS",
+                "TARGET_GALLERY_REFRESH_SUPPRESSED_SUSPICIOUS",
+            }
+            for r in rows
+        )
+    }
+    selected_frames = frame_set(start, end, frame_step, event_frames)
+
+    crops_dir = out_dir / "crops"
+    previews_dir = out_dir / "frame_previews"
+    sheets_dir = out_dir / "contact_sheets"
+    for path in (crops_dir, previews_dir, sheets_dir):
+        path.mkdir(parents=True, exist_ok=True)
+
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise RuntimeError(f"failed to open video: {video_path}")
+
+    labels, sheet_groups, _row_id = _extract_crops_and_labels(
+        indexes, cap, crops_dir, previews_dir, out_dir, video_path, result_dir, selected_frames, crop_pad,
+    )
+    cap.release()
+
+    labels_csv = _write_labels_and_sheets(out_dir, labels, sheet_groups, sheets_dir)
+
+    return _write_window_package_summary(
+        out_dir, result_dir, video_path, start, end, frame_step, selected_frames, labels, sheet_groups, labels_csv,
+    )
 
 
 def main() -> int:

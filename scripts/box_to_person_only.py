@@ -1,4 +1,7 @@
-﻿from pathlib import Path
+import logging
+
+logger = logging.getLogger(__name__)
+from pathlib import Path
 import shutil
 import yaml
 
@@ -47,7 +50,7 @@ def dst_split_name(src_split: str):
 def convert_split(src_split: str, img_dir: Path, lbl_dir: Path, person_idx: int):
     out_split = dst_split_name(src_split)
     if out_split is None:
-        print(f"skip split: {src_split}")
+        logger.info(f"skip split: {src_split}")
         return
 
     out_img = DST / "images" / out_split
@@ -86,14 +89,14 @@ def convert_split(src_split: str, img_dir: Path, lbl_dir: Path, person_idx: int)
         if person_lines:
             with_person += 1
 
-    print(f"{src_split} -> {out_split}: copied={copied}, with_person={with_person}")
+    logger.info(f"{src_split} -> {out_split}: copied={copied}, with_person={with_person}")
 
 if __name__ == "__main__":
     yaml_path = find_data_yaml(SRC)
-    print("data.yaml =", yaml_path)
+    logger.info("data.yaml =", yaml_path)
 
     person_idx = load_person_index(yaml_path)
-    print("person_idx =", person_idx)
+    logger.info("person_idx =", person_idx)
 
     splits = resolve_split_dirs(SRC)
     if not splits:

@@ -83,29 +83,21 @@ class IdentityRegistry:
             out[int(track_id)] = self._appearance_score(entry, feat)
         return out
 
-    def update(
+    def _hold_existing_bindings(
         self,
         frame_index: int,
-        tracks: list[TrackRecord],
+        track_lookup: dict[int, TrackRecord],
         feature_map: dict[int, np.ndarray],
-        track_quality_map: Optional[dict[int, dict[str, object]]] = None,
-        feature_update_suppression_map: Optional[dict[tuple[int, int], dict[str, object]]] = None,
-    ) -> dict[str, object]:
-        track_quality_map = track_quality_map or {}
-        feature_update_suppression_map = feature_update_suppression_map or {}
-        track_lookup = {int(track.track_id): track for track in tracks}
-        for track in tracks:
-            track.identity_id = None
-
-        assignment_map: dict[int, dict[str, object]] = {}
-        identity_assignments: dict[int, dict[str, object]] = {}
-        identity_rows: list[dict[str, object]] = []
-        score_rows: list[dict[str, object]] = []
-        events: list[dict[str, object]] = []
-
-        assigned_track_ids: set[int] = set()
-        assigned_identity_ids: set[int] = set()
-
+        track_quality_map: dict[int, dict[str, object]],
+        feature_update_suppression_map: dict[tuple[int, int], dict[str, object]],
+        assigned_track_ids: set[int],
+        assigned_identity_ids: set[int],
+        assignment_map: dict[int, dict[str, object]],
+        identity_assignments: dict[int, dict[str, object]],
+        identity_rows: list[dict[str, object]],
+        score_rows: list[dict[str, object]],
+        events: list[dict[str, object]],
+    ) -> None:
         for identity_id in sorted(self.identities):
             entry = self.identities[identity_id]
             prev_track_id = entry.current_track_id
@@ -154,7 +146,22 @@ class IdentityRegistry:
                 }
             )
 
-        candidate_tracks = [track for track in tracks if int(track.track_id) not in assigned_track_ids and int(track.track_id) in feature_map]
+    def _reactivate_lost_identities(
+        self,
+        frame_index: int,
+        track_lookup: dict[int, TrackRecord],
+        feature_map: dict[int, np.ndarray],
+        track_quality_map: dict[int, dict[str, object]],
+        feature_update_suppression_map: dict[tuple[int, int], dict[str, object]],
+        assigned_track_ids: set[int],
+        assigned_identity_ids: set[int],
+        assignment_map: dict[int, dict[str, object]],
+        identity_assignments: dict[int, dict[str, object]],
+        identity_rows: list[dict[str, object]],
+        score_rows: list[dict[str, object]],
+        events: list[dict[str, object]],
+    ) -> None:
+        candidate_tracks = [track for track_id, track in track_lookup.items() if track_id not in assigned_track_ids and track_id in feature_map]
         candidate_entries = [
             entry
             for identity_id, entry in sorted(self.identities.items())
@@ -255,7 +262,20 @@ class IdentityRegistry:
                         }
                     )
 
-        for track in tracks:
+    def _create_new_identities(
+        self,
+        frame_index: int,
+        track_lookup: dict[int, TrackRecord],
+        feature_map: dict[int, np.ndarray],
+        assigned_track_ids: set[int],
+        assigned_identity_ids: set[int],
+        assignment_map: dict[int, dict[str, object]],
+        identity_assignments: dict[int, dict[str, object]],
+        identity_rows: list[dict[str, object]],
+        score_rows: list[dict[str, object]],
+        events: list[dict[str, object]],
+    ) -> None:
+        for track in track_lookup.values():
             track_id = int(track.track_id)
             if track_id in assigned_track_ids:
                 continue
@@ -283,12 +303,66 @@ class IdentityRegistry:
                 }
             )
 
+    def _retire_stale(
+        self,
+        frame_index: int,
+        assigned_identity_ids: set[int],
+    ) -> None:
         for identity_id, entry in self.identities.items():
             if identity_id in assigned_identity_ids:
                 continue
             entry.current_track_id = None
             age = max(0, int(frame_index - entry.last_seen_frame))
             entry.visibility_state = "RETIRED" if age > self.identity_max_age else "LOST"
+
+    def update(
+        self,
+        frame_index: int,
+        tracks: list[TrackRecord],
+        feature_map: dict[int, np.ndarray],
+        track_quality_map: Optional[dict[int, dict[str, object]]] = None,
+        feature_update_suppression_map: Optional[dict[tuple[int, int], dict[str, object]]] = None,
+    ) -> dict[str, object]:
+        track_quality_map = track_quality_map or {}
+        feature_update_suppression_map = feature_update_suppression_map or {}
+        track_lookup = {int(track.track_id): track for track in tracks}
+        for track in tracks:
+            track.identity_id = None
+
+        assignment_map: dict[int, dict[str, object]] = {}
+        identity_assignments: dict[int, dict[str, object]] = {}
+        identity_rows: list[dict[str, object]] = []
+        score_rows: list[dict[str, object]] = []
+        events: list[dict[str, object]] = []
+
+        assigned_track_ids: set[int] = set()
+        assigned_identity_ids: set[int] = set()
+
+        # Phase 1: Keep-track binding
+        self._hold_existing_bindings(
+            frame_index, track_lookup, feature_map,
+            track_quality_map, feature_update_suppression_map,
+            assigned_track_ids, assigned_identity_ids,
+            assignment_map, identity_assignments, identity_rows, score_rows, events,
+        )
+
+        # Phase 2: Reactivation via Hungarian matching
+        self._reactivate_lost_identities(
+            frame_index, track_lookup, feature_map,
+            track_quality_map, feature_update_suppression_map,
+            assigned_track_ids, assigned_identity_ids,
+            assignment_map, identity_assignments, identity_rows, score_rows, events,
+        )
+
+        # Phase 3: New identity creation for unmatched tracks
+        self._create_new_identities(
+            frame_index, track_lookup, feature_map,
+            assigned_track_ids, assigned_identity_ids,
+            assignment_map, identity_assignments, identity_rows, score_rows, events,
+        )
+
+        # Phase 4: Mark unassigned identities LOST/RETIRED
+        self._retire_stale(frame_index, assigned_identity_ids)
 
         return {
             "track_assignments": assignment_map,

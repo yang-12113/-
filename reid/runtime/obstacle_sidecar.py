@@ -202,6 +202,127 @@ class ObstacleSidecar:
         if self.violation_count >= max(1, int(self.config.disable_after_violations)):
             self.auto_disabled_reason = "sidecar_latency_p95_over_budget"
 
+    def _filter_box_detections(self, result, roi_y_start: int, height: int) -> tuple[list, list, list, dict, list]:
+        """Filter YOLO box detections by geometry and confidence. Returns (boxes_out, boxes_xyxy, confidences, candidate_boxes, filtered)."""
+        boxes_out: list[dict[str, Any]] = []
+        boxes_xyxy: list[list[float]] = []
+        confidences: list[float] = []
+        candidate_boxes: dict[int, dict[str, Any]] = {}
+        filtered_detections: list[dict[str, Any]] = []
+        boxes = getattr(result, "boxes", None)
+        if boxes is None or len(boxes) == 0:
+            return boxes_out, boxes_xyxy, confidences, candidate_boxes, filtered_detections
+        xyxy = boxes.xyxy.detach().cpu().numpy()
+        conf = boxes.conf.detach().cpu().numpy()
+        cls = boxes.cls.detach().cpu().numpy()
+        names = getattr(result, "names", {}) or {}
+        for det_index, (box, score, class_id) in enumerate(zip(xyxy, conf, cls)):
+            class_id_int = int(class_id)
+            if self.config.exclude_person and class_id_int == COCO_PERSON_CLASS_ID:
+                continue
+            x1, y1, x2, y2 = [float(v) for v in box.tolist()]
+            full_box = [x1, y1 + roi_y_start, x2, y2 + roi_y_start]
+            box_width = max(0.0, full_box[2] - full_box[0])
+            box_height = max(0.0, full_box[3] - full_box[1])
+            box_height_ratio = max(0.0, full_box[3] - full_box[1]) / max(1.0, float(height))
+            box_aspect = box_width / max(1.0, box_height)
+            reject_reasons: list[str] = []
+            if box_height_ratio < float(self.config.min_box_height_ratio):
+                reject_reasons.append("short_box_likely_ground_reflection")
+            if box_aspect > float(self.config.max_flat_box_aspect_ratio):
+                reject_reasons.append("flat_wide_box_likely_reflection")
+            if self.mode == "seg-lowfreq" and float(score) < float(self.config.min_mask_confidence):
+                reject_reasons.append("low_mask_confidence")
+            item = {
+                "det_index": int(det_index), "bbox_xyxy": [float(v) for v in full_box],
+                "confidence": float(score), "class_id": class_id_int,
+                "class_name": str(names.get(class_id_int, class_id_int)),
+                "box_height_ratio": float(box_height_ratio), "box_aspect_ratio": float(box_aspect),
+            }
+            if reject_reasons:
+                filtered_detections.append({**item, "reject_reasons": reject_reasons})
+                continue
+            candidate_boxes[int(det_index)] = item
+            if self.mode != "seg-lowfreq":
+                boxes_xyxy.append(full_box)
+                confidences.append(float(score))
+                boxes_out.append(item)
+        return boxes_out, boxes_xyxy, confidences, candidate_boxes, filtered_detections
+
+    def _process_segmentation_masks(self, result, candidate_boxes: dict, boxes_out: list, boxes_xyxy: list, confidences: list, filtered_detections: list, roi_y_start: int) -> tuple[dict, list]:
+        """Process segmentation masks in seg-lowfreq mode. Returns (mask_summary, mask_polygons)."""
+        mask_summary = {"available": False, "mask_count": 0, "coverage_ratio": 0.0}
+        mask_polygons: list[dict[str, Any]] = []
+        masks = getattr(result, "masks", None)
+        if masks is None or getattr(masks, "data", None) is None:
+            return mask_summary, mask_polygons
+        mask_data = masks.data.detach().cpu().numpy()
+        if mask_data.size == 0:
+            return mask_summary, mask_polygons
+        xy_polygons = getattr(masks, "xy", []) or []
+        accepted_mask_binaries: list[np.ndarray] = []
+        for det_index, box_item in list(candidate_boxes.items())[:12]:
+            if not (0 <= det_index < int(mask_data.shape[0])):
+                continue
+            mask_binary_one = mask_data[det_index] > 0.5
+            mask_area_ratio = float(mask_binary_one.sum() / max(1, mask_binary_one.size))
+            reject_reasons = []
+            if mask_area_ratio < float(self.config.min_mask_area_ratio):
+                reject_reasons.append("tiny_mask")
+            if mask_area_ratio > float(self.config.max_mask_area_ratio):
+                reject_reasons.append("oversized_mask")
+            if det_index >= len(xy_polygons):
+                reject_reasons.append("missing_polygon")
+            if reject_reasons:
+                filtered_detections.append({**box_item, "mask_area_ratio": mask_area_ratio, "reject_reasons": reject_reasons})
+                continue
+            polygon = xy_polygons[det_index]
+            if polygon is None or len(polygon) < 3:
+                filtered_detections.append({**box_item, "mask_area_ratio": mask_area_ratio, "reject_reasons": ["invalid_polygon"]})
+                continue
+            points: list[list[float]] = []
+            for x, y in np.asarray(polygon, dtype=np.float32)[:: max(1, len(polygon) // 80)]:
+                points.append([float(x), float(y + roi_y_start)])
+            if len(points) < 3:
+                filtered_detections.append({**box_item, "mask_area_ratio": mask_area_ratio, "reject_reasons": ["too_few_polygon_points"]})
+                continue
+            mask_polygons.append({
+                "det_index": int(det_index), "class_id": box_item.get("class_id"),
+                "class_name": box_item.get("class_name"), "confidence": box_item.get("confidence"),
+                "mask_area_ratio": float(mask_area_ratio), "points": points,
+            })
+            boxes_out.append(box_item)
+            boxes_xyxy.append([float(v) for v in box_item.get("bbox_xyxy", [])])
+            confidences.append(float(box_item.get("confidence", 0.0) or 0.0))
+            accepted_mask_binaries.append(mask_binary_one)
+        if accepted_mask_binaries:
+            mask_binary = np.any(np.stack(accepted_mask_binaries, axis=0), axis=0)
+            mask_summary = {
+                "available": True, "mask_count": int(len(accepted_mask_binaries)),
+                "coverage_ratio": float(mask_binary.sum() / max(1, mask_binary.size)),
+            }
+        else:
+            mask_summary = {"available": True, "mask_count": 0, "coverage_ratio": 0.0}
+        return mask_summary, mask_polygons
+
+    def _try_temporal_hold(self, row: dict, boxes_out: list, mask_polygons: list, frame_index: int, latency_ms: float, filtered_detections: list) -> dict | None:
+        """Try to hold last positive result. Returns held row or None."""
+        positive = bool(boxes_out or mask_polygons or (row.get("risk_zone") or {}).get("front"))
+        if not positive and self.last_positive_row is not None:
+            positive_age = int(frame_index) - int(self.last_positive_row.get("frame_index", frame_index))
+            if 0 < positive_age <= max(0, int(self.config.keep_last_positive_frames)):
+                held_row = dict(self.last_positive_row)
+                held_row["frame_index"] = int(frame_index)
+                held_row["stale_age_frames"] = int(positive_age)
+                held_row["latency_ms"] = latency_ms
+                held_row["temporal_hold"] = True
+                held_row["filtered_detections"] = filtered_detections
+                self.last_row = held_row
+                return held_row
+        if positive:
+            self.last_positive_row = dict(row)
+        return None
+
     def process(self, frame_bgr: np.ndarray, frame_index: int) -> dict[str, Any]:
         if not self.enabled:
             row = self._disabled_row(frame_index, frame_bgr.shape)
@@ -227,155 +348,28 @@ class ObstacleSidecar:
 
         assert self.model is not None
         result = self.model.predict(
-            roi,
-            imgsz=int(self.config.imgsz),
-            conf=float(self.config.conf),
-            iou=float(self.config.iou),
-            device=str(self.config.device),
-            verbose=False,
+            roi, imgsz=int(self.config.imgsz), conf=float(self.config.conf),
+            iou=float(self.config.iou), device=str(self.config.device), verbose=False,
         )[0]
-        boxes_out: list[dict[str, Any]] = []
-        boxes_xyxy: list[list[float]] = []
-        confidences: list[float] = []
-        candidate_boxes: dict[int, dict[str, Any]] = {}
-        filtered_detections: list[dict[str, Any]] = []
-        boxes = getattr(result, "boxes", None)
-        if boxes is not None and len(boxes) > 0:
-            xyxy = boxes.xyxy.detach().cpu().numpy()
-            conf = boxes.conf.detach().cpu().numpy()
-            cls = boxes.cls.detach().cpu().numpy()
-            names = getattr(result, "names", {}) or {}
-            for det_index, (box, score, class_id) in enumerate(zip(xyxy, conf, cls)):
-                class_id_int = int(class_id)
-                if self.config.exclude_person and class_id_int == COCO_PERSON_CLASS_ID:
-                    continue
-                x1, y1, x2, y2 = [float(v) for v in box.tolist()]
-                full_box = [x1, y1 + roi_y_start, x2, y2 + roi_y_start]
-                box_width = max(0.0, full_box[2] - full_box[0])
-                box_height = max(0.0, full_box[3] - full_box[1])
-                box_height_ratio = max(0.0, full_box[3] - full_box[1]) / max(1.0, float(height))
-                box_aspect = box_width / max(1.0, box_height)
-                reject_reasons: list[str] = []
-                if box_height_ratio < float(self.config.min_box_height_ratio):
-                    reject_reasons.append("short_box_likely_ground_reflection")
-                if box_aspect > float(self.config.max_flat_box_aspect_ratio):
-                    reject_reasons.append("flat_wide_box_likely_reflection")
-                if self.mode == "seg-lowfreq" and float(score) < float(self.config.min_mask_confidence):
-                    reject_reasons.append("low_mask_confidence")
-                item = {
-                    "det_index": int(det_index),
-                    "bbox_xyxy": [float(v) for v in full_box],
-                    "confidence": float(score),
-                    "class_id": class_id_int,
-                    "class_name": str(names.get(class_id_int, class_id_int)),
-                    "box_height_ratio": float(box_height_ratio),
-                    "box_aspect_ratio": float(box_aspect),
-                }
-                if reject_reasons:
-                    filtered_detections.append({**item, "reject_reasons": reject_reasons})
-                    continue
-                candidate_boxes[int(det_index)] = item
-                if self.mode != "seg-lowfreq":
-                    boxes_xyxy.append(full_box)
-                    confidences.append(float(score))
-                    boxes_out.append(item)
 
-        mask_summary = {"available": False, "mask_count": 0, "coverage_ratio": 0.0}
-        mask_polygons: list[dict[str, Any]] = []
-        masks = getattr(result, "masks", None)
-        if masks is not None and getattr(masks, "data", None) is not None:
-            mask_data = masks.data.detach().cpu().numpy()
-            if mask_data.size > 0:
-                xy_polygons = getattr(masks, "xy", []) or []
-                accepted_mask_binaries: list[np.ndarray] = []
-                for det_index, box_item in list(candidate_boxes.items())[:12]:
-                    if not (0 <= det_index < int(mask_data.shape[0])):
-                        continue
-                    mask_binary_one = mask_data[det_index] > 0.5
-                    mask_area_ratio = float(mask_binary_one.sum() / max(1, mask_binary_one.size))
-                    reject_reasons = []
-                    if mask_area_ratio < float(self.config.min_mask_area_ratio):
-                        reject_reasons.append("tiny_mask")
-                    if mask_area_ratio > float(self.config.max_mask_area_ratio):
-                        reject_reasons.append("oversized_mask")
-                    if det_index >= len(xy_polygons):
-                        reject_reasons.append("missing_polygon")
-                    if reject_reasons:
-                        filtered_detections.append({**box_item, "mask_area_ratio": mask_area_ratio, "reject_reasons": reject_reasons})
-                        continue
-                    polygon = xy_polygons[det_index]
-                    if polygon is None or len(polygon) < 3:
-                        filtered_detections.append({**box_item, "mask_area_ratio": mask_area_ratio, "reject_reasons": ["invalid_polygon"]})
-                        continue
-                    points: list[list[float]] = []
-                    for x, y in np.asarray(polygon, dtype=np.float32)[:: max(1, len(polygon) // 80)]:
-                        points.append([float(x), float(y + roi_y_start)])
-                    if len(points) < 3:
-                        filtered_detections.append({**box_item, "mask_area_ratio": mask_area_ratio, "reject_reasons": ["too_few_polygon_points"]})
-                        continue
-                    mask_polygons.append(
-                        {
-                            "det_index": int(det_index),
-                            "class_id": box_item.get("class_id"),
-                            "class_name": box_item.get("class_name"),
-                            "confidence": box_item.get("confidence"),
-                            "mask_area_ratio": float(mask_area_ratio),
-                            "points": points,
-                        }
-                    )
-                    boxes_out.append(box_item)
-                    boxes_xyxy.append([float(v) for v in box_item.get("bbox_xyxy", [])])
-                    confidences.append(float(box_item.get("confidence", 0.0) or 0.0))
-                    accepted_mask_binaries.append(mask_binary_one)
-                if accepted_mask_binaries:
-                    mask_binary = np.any(np.stack(accepted_mask_binaries, axis=0), axis=0)
-                    mask_summary = {
-                        "available": True,
-                        "mask_count": int(len(accepted_mask_binaries)),
-                        "coverage_ratio": float(mask_binary.sum() / max(1, mask_binary.size)),
-                    }
-                else:
-                    mask_summary = {"available": True, "mask_count": 0, "coverage_ratio": 0.0}
+        boxes_out, boxes_xyxy, confidences, candidate_boxes, filtered_detections = self._filter_box_detections(result, roi_y_start, height)
+        mask_summary, mask_polygons = self._process_segmentation_masks(result, candidate_boxes, boxes_out, boxes_xyxy, confidences, filtered_detections, roi_y_start)
 
         latency_ms = float((time.perf_counter() - start) * 1000.0)
         self._check_latency_budget(latency_ms)
         row = {
-            "frame_index": int(frame_index),
-            "mode": self.mode,
+            "frame_index": int(frame_index), "mode": self.mode,
             "active_mode": "none" if self.auto_disabled_reason else self.mode,
-            "auto_disabled_reason": self.auto_disabled_reason,
-            "stale_age_frames": 0,
-            "frame_width": int(width),
-            "frame_height": int(height),
-            "roi_y_start": int(roi_y_start),
-            "obstacle_bboxes": boxes_out,
-            "mask_polygons": mask_polygons,
-            "mask_summary": mask_summary,
-            "risk_zone": risk_zone_from_boxes(
-                boxes_xyxy,
-                frame_width=int(width),
-                frame_height=int(height),
-                roi_y_start=int(roi_y_start),
-            ),
+            "auto_disabled_reason": self.auto_disabled_reason, "stale_age_frames": 0,
+            "frame_width": int(width), "frame_height": int(height), "roi_y_start": int(roi_y_start),
+            "obstacle_bboxes": boxes_out, "mask_polygons": mask_polygons, "mask_summary": mask_summary,
+            "risk_zone": risk_zone_from_boxes(boxes_xyxy, frame_width=int(width), frame_height=int(height), roi_y_start=int(roi_y_start)),
             "confidence": float(max(confidences) if confidences else 0.0),
-            "latency_ms": latency_ms,
-            "filtered_detections": filtered_detections,
-            "temporal_hold": False,
+            "latency_ms": latency_ms, "filtered_detections": filtered_detections, "temporal_hold": False,
         }
-        positive = bool(boxes_out or mask_polygons or (row["risk_zone"] or {}).get("front"))
-        if not positive and self.last_positive_row is not None:
-            positive_age = int(frame_index) - int(self.last_positive_row.get("frame_index", frame_index))
-            if 0 < positive_age <= max(0, int(self.config.keep_last_positive_frames)):
-                held_row = dict(self.last_positive_row)
-                held_row["frame_index"] = int(frame_index)
-                held_row["stale_age_frames"] = int(positive_age)
-                held_row["latency_ms"] = latency_ms
-                held_row["temporal_hold"] = True
-                held_row["filtered_detections"] = filtered_detections
-                self.last_row = held_row
-                return held_row
-        if positive:
-            self.last_positive_row = dict(row)
+        held = self._try_temporal_hold(row, boxes_out, mask_polygons, frame_index, latency_ms, filtered_detections)
+        if held is not None:
+            return held
         self.last_row = row
         return row
 

@@ -1,4 +1,7 @@
-﻿from pathlib import Path
+import logging
+
+logger = logging.getLogger(__name__)
+from pathlib import Path
 
 root = Path(r"D:\orchard_farmer_group1\datasets\orchard_person_v1")
 
@@ -15,11 +18,11 @@ def check_split(split: str):
     missing_labels = sorted(img_stems - lbl_stems)
     missing_images = sorted(lbl_stems - img_stems)
 
-    print(f"\n=== {split.upper()} ===")
-    print(f"images: {len(img_files)}")
-    print(f"labels: {len(lbl_files)}")
-    print(f"missing label count: {len(missing_labels)}")
-    print(f"missing image count: {len(missing_images)}")
+    logger.info(f"\n=== {split.upper()} ===")
+    logger.info(f"images: {len(img_files)}")
+    logger.info(f"labels: {len(lbl_files)}")
+    logger.info(f"missing label count: {len(missing_labels)}")
+    logger.info(f"missing image count: {len(missing_images)}")
 
     bad_lines = []
     empty_files = []
@@ -44,8 +47,8 @@ def check_split(split: str):
             except Exception:
                 bad_lines.append((txt.name, i, line))
 
-    print(f"empty label files: {len(empty_files)}")
-    print(f"bad label lines: {len(bad_lines)}")
+    logger.info(f"empty label files: {len(empty_files)}")
+    logger.info(f"bad label lines: {len(bad_lines)}")
 
 for s in ["train", "val"]:
     check_split(s)
