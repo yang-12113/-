@@ -46,7 +46,7 @@ def _find_classifier_out_dim(state_dict):
     return None
 
 
-class OSNetCheckpointBackend:
+class ReIDCheckpointBackend:
     def __init__(
         self,
         runtime_cfg_path=DEFAULT_RUNTIME_CONFIG,
@@ -163,6 +163,12 @@ class OSNetCheckpointBackend:
         print("missing_keys =", len(getattr(incompatible, "missing_keys", [])))
         print("unexpected_keys =", len(getattr(incompatible, "unexpected_keys", [])))
 
+        if self.device == "cuda":
+            allocated_mb = torch.cuda.memory_allocated() / (1024 * 1024)
+            reserved_mb = torch.cuda.memory_reserved() / (1024 * 1024)
+            print(f"backend_vram_allocated_mb = {allocated_mb:.1f}")
+            print(f"backend_vram_reserved_mb = {reserved_mb:.1f}")
+
         return model
 
     def _preprocess_one(self, crop_bgr):
@@ -198,3 +204,7 @@ def cosine_scores(anchor_feat, feats, track_ids):
     anchor = l2_normalize(np.asarray(anchor_feat, dtype=np.float32).reshape(1, -1))[0]
     scores = feats @ anchor
     return [(track_id, float(score)) for track_id, score in zip(track_ids, scores)]
+
+
+# Backward compatibility
+OSNetCheckpointBackend = ReIDCheckpointBackend

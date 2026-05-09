@@ -643,7 +643,7 @@ def choose_clicked_track(point: tuple[int, int], tracks: list[TrackRecord]) -> T
     )
 
 
-REGION_ORDER = ("full", "upper", "torso")
+REGION_ORDER = ("full", "head", "upper", "torso", "lower")
 
 
 def normalize_feature(feature: np.ndarray | None) -> np.ndarray | None:
@@ -667,10 +667,14 @@ def feature_score(anchor: np.ndarray | None, feat: np.ndarray | None) -> float |
 def region_bbox_xyxy(bbox_xyxy: list[float], region: str) -> tuple[list[float], float]:
     x1, y1, x2, y2 = [float(v) for v in bbox_xyxy]
     h = max(1.0, y2 - y1)
+    if region == "head":
+        return [x1, y1, x2, y1 + h * 0.15], 0.04
     if region == "upper":
         return [x1, y1, x2, y1 + h * 0.62], 0.06
     if region == "torso":
         return [x1, y1 + h * 0.18, x2, y1 + h * 0.78], 0.04
+    if region == "lower":
+        return [x1, y1 + h * 0.65, x2, y1 + h * 0.85], 0.04
     return [x1, y1, x2, y2], 0.10
 
 
@@ -913,9 +917,14 @@ class TargetAppearanceGallery:
         else:
             appearance = recent_score * 0.70 if recent_scores else 0.0
         full_score = float(per_region.get("full", {}).get("stable") or 0.0)
+        head_score = float(per_region.get("head", {}).get("stable") or 0.0)
         upper_score = float(per_region.get("upper", {}).get("stable") or 0.0)
         torso_score = float(per_region.get("torso", {}).get("stable") or 0.0)
-        partial_supported = bool(best_region in {"upper", "torso"} and max(upper_score, torso_score) >= full_score + 0.04)
+        lower_score = float(per_region.get("lower", {}).get("stable") or 0.0)
+        partial_supported = bool(
+            best_region in {"head", "upper", "torso", "lower"}
+            and max(head_score, upper_score, torso_score, lower_score) >= full_score + 0.04
+        )
         return {
             "available": bool(features_by_region) and bool(self.seed_features),
             "appearance_score": float(appearance),
@@ -923,8 +932,10 @@ class TargetAppearanceGallery:
             "recent_score": float(recent_score),
             "best_region": best_region,
             "full_score": full_score,
+            "head_score": head_score,
             "upper_score": upper_score,
             "torso_score": torso_score,
+            "lower_score": lower_score,
             "partial_supported": partial_supported,
             "per_region": per_region,
             "gallery_clean_updates": int(self.clean_update_count),

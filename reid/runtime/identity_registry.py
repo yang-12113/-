@@ -24,6 +24,7 @@ class IdentityEntry:
     ema_feature: np.ndarray
     seed_feature: np.ndarray
     recent_feature_bank: list[np.ndarray] = field(default_factory=list)
+    keyframe_bank: list[np.ndarray] = field(default_factory=list)
     visibility_state: str = "VISIBLE"
 
 
@@ -40,7 +41,9 @@ class IdentityRegistry:
         identity_max_age: int = 300,
         ema_keep: float = 0.90,
         feature_update_thresh: float = 0.70,
-        feature_bank_size: int = 8,
+        feature_bank_size: int = 32,
+        keyframe_bank_max: int = 16,
+        keyframe_distance_thresh: float = 0.15,
     ) -> None:
         self.keep_track_thresh = float(keep_track_thresh)
         self.recent_reactivate_window = int(recent_reactivate_window)
@@ -52,6 +55,8 @@ class IdentityRegistry:
         self.ema_keep = float(ema_keep)
         self.feature_update_thresh = float(feature_update_thresh)
         self.feature_bank_size = int(feature_bank_size)
+        self.keyframe_bank_max = int(keyframe_bank_max)
+        self.keyframe_distance_thresh = float(keyframe_distance_thresh)
 
         self.identities: dict[int, IdentityEntry] = {}
         self.next_identity_id = 1
@@ -418,6 +423,7 @@ class IdentityRegistry:
             ema_feature=normed.copy(),
             seed_feature=normed.copy(),
             recent_feature_bank=[normed.copy()],
+            keyframe_bank=[normed.copy()],
             visibility_state="VISIBLE",
         )
         track.identity_id = identity_id
@@ -448,6 +454,13 @@ class IdentityRegistry:
         entry.recent_feature_bank.append(normed.copy())
         if len(entry.recent_feature_bank) > self.feature_bank_size:
             entry.recent_feature_bank = entry.recent_feature_bank[-self.feature_bank_size :]
+        # Keyframe bank: store diverse snapshots far from current EMA
+        cosine_dist = 1.0 - float(np.dot(normed, entry.ema_feature))
+        if cosine_dist > self.keyframe_distance_thresh:
+            entry.keyframe_bank.append(normed.copy())
+        while len(entry.keyframe_bank) > self.keyframe_bank_max:
+            sims = [float(np.dot(kf, entry.ema_feature)) for kf in entry.keyframe_bank]
+            entry.keyframe_bank.pop(int(np.argmax(sims)))
 
     def _appearance_score(self, entry: IdentityEntry, feature: np.ndarray) -> float:
         return float(self._appearance_score_components(entry, feature)["max_score"])
@@ -460,11 +473,14 @@ class IdentityRegistry:
         for bank_feature in entry.recent_feature_bank:
             recent_scores.append(float(np.dot(normed, bank_feature)))
         recent_bank_score = max(recent_scores) if recent_scores else float("-inf")
+        keyframe_scores = [float(np.dot(normed, kf)) for kf in entry.keyframe_bank]
+        keyframe_bank_score = max(keyframe_scores) if keyframe_scores else float("-inf")
         return {
             "seed_score": float(seed_score),
             "ema_score": float(ema_score),
             "recent_bank_score": float(recent_bank_score if recent_scores else 0.0),
-            "max_score": float(max([seed_score, ema_score] + recent_scores)),
+            "keyframe_bank_score": float(keyframe_bank_score if keyframe_scores else 0.0),
+            "max_score": float(max([seed_score, ema_score] + recent_scores + keyframe_scores)),
         }
 
     def _allow_feature_update(

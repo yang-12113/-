@@ -27,13 +27,13 @@ class IdentityManager:
         recent_rebind_margin_thresh=None,
         recent_rebind_single_candidate_thresh=None,
         rebind_streak=None,
-        refresh_thresh=0.90,
-        ema_keep=0.90,
+        refresh_thresh=0.92,
+        ema_keep=0.92,
         max_lost_age=None,
     ):
         cfg = calibration_values or {}
         init_confirm_fallback = cfg.get("confirm_thresh", 0.72)
-        init_margin_fallback = cfg.get("margin_thresh", 0.08)
+        init_margin_fallback = cfg.get("margin_thresh", 0.10)
         self.confirm_thresh = float(pick_calibration_value(confirm_thresh, cfg, "init_confirm_thresh", init_confirm_fallback))
         self.reject_thresh = float(pick_calibration_value(reject_thresh, cfg, "reject_thresh", 0.44))
         self.hold_thresh = float(pick_calibration_value(hold_thresh, cfg, "hold_thresh", 0.52))
@@ -54,7 +54,7 @@ class IdentityManager:
         self.recent_rebind_single_candidate_thresh = float(
             pick_calibration_value(recent_rebind_single_candidate_thresh, cfg, "recent_rebind_single_candidate_thresh", 0.78)
         )
-        self.rebind_streak = max(1, int(pick_calibration_value(rebind_streak, cfg, "rebind_streak", 2)))
+        self.rebind_streak = max(1, int(pick_calibration_value(rebind_streak, cfg, "rebind_streak", 5)))
         self.spatial_reentry_confirm_thresh = float(
             pick_calibration_value(None, cfg, "spatial_reentry_confirm_thresh", 0.70)
         )
@@ -97,7 +97,7 @@ class IdentityManager:
         )
         self.refresh_thresh = refresh_thresh
         self.ema_keep = ema_keep
-        self.max_lost_age = int(pick_calibration_value(max_lost_age, cfg, "max_lost_age", 24))
+        self.max_lost_age = int(pick_calibration_value(max_lost_age, cfg, "max_lost_age", 60))
 
         self.current_track_id = None
         self.current_score = None
@@ -107,6 +107,9 @@ class IdentityManager:
         self.pending_score = None
         self.pending_streak = 0
         self.ever_locked = False
+        self.reentry_probation_frames = 5
+        self.reentry_probation_counter = 0
+        self._ema_frozen = False
 
     def _clear_pending(self) -> None:
         self.pending_track_id = None
@@ -136,11 +139,15 @@ class IdentityManager:
 
     def _track_state(self, frame_index: int, track_id: int, score: float, track_lookup):
         tr = track_lookup[track_id]
+        was_lost = self.current_track_id is not None and self.lost_age > 0
         self.current_track_id = track_id
         self.current_score = float(score)
         self.lost_age = 0
         self.ever_locked = True
         self._clear_pending()
+        if was_lost:
+            self.reentry_probation_counter = self.reentry_probation_frames
+        self._ema_frozen = False
         return self._make_state(
             frame_index=frame_index,
             target_locked=True,
@@ -151,6 +158,8 @@ class IdentityManager:
         )
 
     def _increment_lost(self, *, clear_pending_on_expire: bool = True) -> None:
+        if self.lost_age == 0:
+            self._ema_frozen = True
         self.lost_age += 1
         if self.lost_age > self.max_lost_age:
             self.current_track_id = None
@@ -313,6 +322,9 @@ class IdentityManager:
     def maybe_refresh_anchor(self, feat, score):
         if self.anchor_feature is None:
             self.set_anchor(feat)
+            return
+        if self.reentry_probation_counter > 0:
+            self.reentry_probation_counter -= 1
             return
         if score >= self.refresh_thresh:
             feat = np.asarray(feat, dtype=np.float32)

@@ -20,7 +20,7 @@ HOLD_THRESH = 0.52
 REJECT_THRESH = 0.44
 
 # Minimum margin between best and second-best candidate for initial confirm
-INIT_MARGIN_THRESH = 0.08
+INIT_MARGIN_THRESH = 0.10
 
 # Rebind thresholds: used when re-locking after a loss
 REBIND_CONFIRM_THRESH = 0.78
@@ -35,14 +35,14 @@ RECENT_REBIND_MARGIN_THRESH = 0.05
 RECENT_REBIND_SINGLE_CANDIDATE_THRESH = 0.78
 
 # Pending streak: consecutive frames a candidate must appear before rebind
-REBIND_STREAK = 2
+REBIND_STREAK = 5
 
 # Feature EMA refresh: only update anchor if score >= this
-REFRESH_THRESH = 0.90
-EMA_KEEP = 0.90
+REFRESH_THRESH = 0.92
+EMA_KEEP = 0.92
 
 # Maximum frames a target can be lost before being cleared
-MAX_LOST_AGE = 24
+MAX_LOST_AGE = 60
 
 # Spatial reentry thresholds
 SPATIAL_REENTRY_CONFIRM_THRESH = 0.70
@@ -83,7 +83,14 @@ IDENTITY_MAX_AGE = 300  # frames
 FEATURE_UPDATE_THRESH = 0.70
 
 # Feature bank: maximum number of recent features to keep
-FEATURE_BANK_SIZE = 8
+FEATURE_BANK_SIZE = 32
+
+# Keyframe bank: stores diverse appearance snapshots
+KEYFRAME_BANK_MAX = 16
+KEYFRAME_DISTANCE_THRESH = 0.15
+
+# Reentry probation: frames to freeze anchor after re-entry
+REENTRY_PROBATION_FRAMES = 5
 
 # Quality score below which feature updates are suppressed
 QUALITY_SUPPRESS_THRESH = 0.65
