@@ -15,7 +15,7 @@ except ImportError:  # pragma: no cover - package import fallback
 RUNTIME_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = RUNTIME_DIR.parents[1]
 DEFAULT_DETECTION_JSON = PROJECT_ROOT / "docs" / "delivery" / "mp4_detector_test.json"
-DEFAULT_VIDEO = Path(r"C:\Users\ASUS\Desktop\test_video.mp4")
+DEFAULT_VIDEO = None  # must be provided via --video-path argument
 
 
 def read_json(path: Path):

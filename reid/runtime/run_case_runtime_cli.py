@@ -1168,445 +1168,465 @@ def run_case(
     target_reentry_probation_track_id = None
     target_reentry_probation_remaining = 0
     target_reentry_probation_min_frames = 3
+    frame_errors = []
+    _frame_count = 0
 
     for fr in frames:
-        frame_index = int(fr["frame_index"])
-        cur_tracks = tracks_by_frame.get(frame_index, [])
-        track_lookup = {int(track.track_id): track for track in cur_tracks}
+        try:
+            frame_index = int(fr["frame_index"])
+            cur_tracks = tracks_by_frame.get(frame_index, [])
+            track_lookup = {int(track.track_id): track for track in cur_tracks}
 
-        frame_bgr = None
-        feature_map = {}
-        if cur_tracks:
-            frame_bgr = read_frame(str(video_path), frame_index)
-            crops = []
-            valid_track_ids = []
-            for track in cur_tracks:
-                crop = crop_xyxy(frame_bgr, track.bbox_xyxy, pad=0.10)
-                if crop is None:
-                    continue
-                crops.append(crop)
-                valid_track_ids.append(int(track.track_id))
-            if crops:
-                feats = backend.infer(crops)
-                feature_map = {track_id: feat for track_id, feat in zip(valid_track_ids, feats)}
+            frame_bgr = None
+            feature_map = {}
+            if cur_tracks:
+                frame_bgr = read_frame(str(video_path), frame_index)
+                crops = []
+                valid_track_ids = []
+                for track in cur_tracks:
+                    crop = crop_xyxy(frame_bgr, track.bbox_xyxy, pad=0.10)
+                    if crop is None:
+                        continue
+                    crops.append(crop)
+                    valid_track_ids.append(int(track.track_id))
+                if crops:
+                    feats = backend.infer(crops)
+                    feature_map = {track_id: feat for track_id, feat in zip(valid_track_ids, feats)}
 
-        generic_track_quality_map, generic_track_quality_rows = build_generic_track_quality_map(
-            cur_tracks,
-            frame_bgr,
-            containment_overlap_thresh=float(sanitizer_containment_overlap_thresh),
-            score_gap_thresh=float(sanitizer_score_gap_thresh),
-        )
-        track_quality_out.extend({"frame_index": int(frame_index), **row} for row in generic_track_quality_rows)
+            generic_track_quality_map, generic_track_quality_rows = build_generic_track_quality_map(
+                cur_tracks,
+                frame_bgr,
+                containment_overlap_thresh=float(sanitizer_containment_overlap_thresh),
+                score_gap_thresh=float(sanitizer_score_gap_thresh),
+            )
+            track_quality_out.extend({"frame_index": int(frame_index), **row} for row in generic_track_quality_rows)
 
-        if frame_bgr is not None:
-            frame_height, frame_width = int(frame_bgr.shape[0]), int(frame_bgr.shape[1])
-        else:
-            frame_height, frame_width = int(anchor_frame.shape[0]), int(anchor_frame.shape[1])
+            if frame_bgr is not None:
+                frame_height, frame_width = int(frame_bgr.shape[0]), int(frame_bgr.shape[1])
+            else:
+                frame_height, frame_width = int(anchor_frame.shape[0]), int(anchor_frame.shape[1])
 
-        fallback_reference_bbox = target_bbox_history[-1] if target_bbox_history else selected_bbox_xyxy
-        if target_logic_state.visibility_state != "BOUND_VISIBLE":
-            reference_bbox = motion_predictor.association_reference_bbox(fallback_reference_bbox)
-        else:
-            reference_bbox = fallback_reference_bbox
-        target_candidate_context = build_target_candidate_context(
-            cur_tracks,
-            feature_map,
-            anchor_feat,
-            target_bbox_history,
-            reference_bbox,
-            frame_width=frame_width,
-        )
-        target_candidate_out.extend(
-            {
-                "frame_index": int(frame_index),
-                **item,
-            }
-            for item in target_candidate_context.values()
-        )
-
-        target_feature_update_suppression_map = build_target_feature_update_suppression_map(
-            target_identity_id=target_identity_id,
-            target_candidate_context=target_candidate_context,
-            generic_track_quality_map=generic_track_quality_map,
-        )
-
-        for item in generic_track_quality_map.values():
-            if item["merged_suspicious"]:
-                event_out.append(
-                    {
-                        "frame_index": int(frame_index),
-                        "event_type": "TRACK_CROP_QUALITY_SUSPICIOUS",
-                        "quality_scope": "generic_track",
-                        "track_id": int(item["track_id"]),
-                        "bbox_xyxy": list(item["bbox_xyxy"]),
-                        "quality_score": float(item["quality_score"]),
-                        "det_score": float(item["det_score"]),
-                        "reason": ",".join(item["quality_reasons"]),
-                    }
-                )
-        for item in target_candidate_context.values():
-            if item["merged_suspicious"]:
-                event_out.append(
-                    {
-                        "frame_index": int(frame_index),
-                        "event_type": "TARGET_CANDIDATE_QUALITY_SUSPICIOUS",
-                        "quality_scope": "target_candidate",
-                        "track_id": int(item["track_id"]),
-                        "bbox_xyxy": list(item["bbox_xyxy"]),
-                        "quality_score": float(item["quality_score"]),
-                        "appearance_score": float(item["appearance_score"]),
-                        "spatial_score": float(item["spatial_score"]),
-                        "reason": ",".join(item["quality_reasons"]),
-                    }
-                )
-
-        target_events = trigger.make_events(frame_index, cur_tracks, target_logic_state)
-        gallery_refresh_requested = any(event.event_type == "GALLERY_REFRESH" for event in target_events)
-        for event in target_events:
-            event_out.append(
+            fallback_reference_bbox = target_bbox_history[-1] if target_bbox_history else selected_bbox_xyxy
+            if target_logic_state.visibility_state != "BOUND_VISIBLE":
+                reference_bbox = motion_predictor.association_reference_bbox(fallback_reference_bbox)
+            else:
+                reference_bbox = fallback_reference_bbox
+            target_candidate_context = build_target_candidate_context(
+                cur_tracks,
+                feature_map,
+                anchor_feat,
+                target_bbox_history,
+                reference_bbox,
+                frame_width=frame_width,
+            )
+            target_candidate_out.extend(
                 {
-                    "frame_index": int(event.frame_index),
-                    "event_type": event.event_type,
-                    "candidate_track_ids": list(event.candidate_track_ids),
-                    "reason": event.reason,
-                    "source": "target_anchor",
+                    "frame_index": int(frame_index),
+                    **item,
                 }
+                for item in target_candidate_context.values()
             )
 
-        candidate_track_ids = [track_id for track_id in sorted(feature_map) if track_id in track_lookup]
-        if candidate_track_ids:
-            use_reentry_scores = target_logic_state.visibility_state != "BOUND_VISIBLE" or int(target_logic_state.lost_age) > 0
-            scores = [
-                (
-                    track_id,
-                    float(
-                        target_candidate_context.get(track_id, {}).get(
-                            "reentry_score" if use_reentry_scores else "effective_score",
-                            0.0,
-                        )
-                    ),
-                )
-                for track_id in candidate_track_ids
-            ]
-            previous_target_track_id = target_logic_state.target_track_id
-            previous_target_locked = bool(target_logic_state.target_locked)
-            previous_visibility_state = target_logic_state.visibility_state
-            previous_lost_age = int(target_logic_state.lost_age)
-            target_logic_state = idm.update_from_scores(
-                frame_index,
-                scores,
-                track_lookup,
-                candidate_context=target_candidate_context,
+            target_feature_update_suppression_map = build_target_feature_update_suppression_map(
+                target_identity_id=target_identity_id,
+                target_candidate_context=target_candidate_context,
+                generic_track_quality_map=generic_track_quality_map,
             )
-            if use_reentry_scores and not target_logic_state.target_locked:
-                ranked_context = sorted(
-                    target_candidate_context.values(),
-                    key=lambda item: float(item.get("reentry_score", 0.0) or 0.0),
-                    reverse=True,
+
+            for item in generic_track_quality_map.values():
+                if item["merged_suspicious"]:
+                    event_out.append(
+                        {
+                            "frame_index": int(frame_index),
+                            "event_type": "TRACK_CROP_QUALITY_SUSPICIOUS",
+                            "quality_scope": "generic_track",
+                            "track_id": int(item["track_id"]),
+                            "bbox_xyxy": list(item["bbox_xyxy"]),
+                            "quality_score": float(item["quality_score"]),
+                            "det_score": float(item["det_score"]),
+                            "reason": ",".join(item["quality_reasons"]),
+                        }
+                    )
+            for item in target_candidate_context.values():
+                if item["merged_suspicious"]:
+                    event_out.append(
+                        {
+                            "frame_index": int(frame_index),
+                            "event_type": "TARGET_CANDIDATE_QUALITY_SUSPICIOUS",
+                            "quality_scope": "target_candidate",
+                            "track_id": int(item["track_id"]),
+                            "bbox_xyxy": list(item["bbox_xyxy"]),
+                            "quality_score": float(item["quality_score"]),
+                            "appearance_score": float(item["appearance_score"]),
+                            "spatial_score": float(item["spatial_score"]),
+                            "reason": ",".join(item["quality_reasons"]),
+                        }
+                    )
+
+            target_events = trigger.make_events(frame_index, cur_tracks, target_logic_state)
+            gallery_refresh_requested = any(event.event_type == "GALLERY_REFRESH" for event in target_events)
+            for event in target_events:
+                event_out.append(
+                    {
+                        "frame_index": int(event.frame_index),
+                        "event_type": event.event_type,
+                        "candidate_track_ids": list(event.candidate_track_ids),
+                        "reason": event.reason,
+                        "source": "target_anchor",
+                    }
                 )
-                for reject_ctx in ranked_context[:3]:
-                    appearance = float(reject_ctx.get("appearance_score", 0.0) or 0.0)
-                    appearance_margin = reject_ctx.get("appearance_margin")
-                    quality = float(reject_ctx.get("quality_score", 0.0) or 0.0)
-                    effective = float(reject_ctx.get("effective_score", 0.0) or 0.0)
-                    reentry_score = float(reject_ctx.get("reentry_score", 0.0) or 0.0)
-                    reasons = []
-                    if appearance < idm.appearance_reentry_appearance_thresh:
-                        reasons.append("appearance_below_reentry_thresh")
-                    if appearance_margin is not None and float(appearance_margin) < idm.appearance_reentry_appearance_margin_thresh:
-                        reasons.append("appearance_margin_too_small")
-                    if quality < idm.appearance_reentry_quality_thresh:
-                        reasons.append("quality_below_reentry_thresh")
-                    if bool(reject_ctx.get("merged_suspicious", False)):
-                        reasons.append("merged_suspicious")
-                    if reasons and (effective >= 0.70 or reentry_score >= 0.60):
+
+            candidate_track_ids = [track_id for track_id in sorted(feature_map) if track_id in track_lookup]
+            if candidate_track_ids:
+                use_reentry_scores = target_logic_state.visibility_state != "BOUND_VISIBLE" or int(target_logic_state.lost_age) > 0
+                scores = [
+                    (
+                        track_id,
+                        float(
+                            target_candidate_context.get(track_id, {}).get(
+                                "reentry_score" if use_reentry_scores else "effective_score",
+                                0.0,
+                            )
+                        ),
+                    )
+                    for track_id in candidate_track_ids
+                ]
+                previous_target_track_id = target_logic_state.target_track_id
+                previous_target_locked = bool(target_logic_state.target_locked)
+                previous_visibility_state = target_logic_state.visibility_state
+                previous_lost_age = int(target_logic_state.lost_age)
+                target_logic_state = idm.update_from_scores(
+                    frame_index,
+                    scores,
+                    track_lookup,
+                    candidate_context=target_candidate_context,
+                )
+                if use_reentry_scores and not target_logic_state.target_locked:
+                    ranked_context = sorted(
+                        target_candidate_context.values(),
+                        key=lambda item: float(item.get("reentry_score", 0.0) or 0.0),
+                        reverse=True,
+                    )
+                    for reject_ctx in ranked_context[:3]:
+                        appearance = float(reject_ctx.get("appearance_score", 0.0) or 0.0)
+                        appearance_margin = reject_ctx.get("appearance_margin")
+                        quality = float(reject_ctx.get("quality_score", 0.0) or 0.0)
+                        effective = float(reject_ctx.get("effective_score", 0.0) or 0.0)
+                        reentry_score = float(reject_ctx.get("reentry_score", 0.0) or 0.0)
+                        reasons = []
+                        if appearance < idm.appearance_reentry_appearance_thresh:
+                            reasons.append("appearance_below_reentry_thresh")
+                        if appearance_margin is not None and float(appearance_margin) < idm.appearance_reentry_appearance_margin_thresh:
+                            reasons.append("appearance_margin_too_small")
+                        if quality < idm.appearance_reentry_quality_thresh:
+                            reasons.append("quality_below_reentry_thresh")
+                        if bool(reject_ctx.get("merged_suspicious", False)):
+                            reasons.append("merged_suspicious")
+                        if reasons and (effective >= 0.70 or reentry_score >= 0.60):
+                            event_out.append(
+                                {
+                                    "frame_index": int(frame_index),
+                                    "event_type": "TARGET_REENTRY_REJECTED_APPEARANCE_MARGIN",
+                                    "identity_id": int(target_identity_id),
+                                    "track_id": int(reject_ctx.get("track_id", -1)),
+                                    "appearance_score": float(appearance),
+                                    "appearance_margin": None if appearance_margin is None else float(appearance_margin),
+                                    "spatial_score": float(reject_ctx.get("spatial_score", 0.0) or 0.0),
+                                    "effective_score": float(effective),
+                                    "reentry_score": float(reentry_score),
+                                    "quality_score": float(quality),
+                                    "reason": ",".join(reasons),
+                                }
+                            )
+                if (
+                    previous_target_track_id is not None
+                    and target_logic_state.target_locked
+                    and target_logic_state.target_track_id is not None
+                    and int(previous_target_track_id) != int(target_logic_state.target_track_id)
+                ):
+                    best_ctx = target_candidate_context.get(int(target_logic_state.target_track_id), {})
+                    previous_ctx = target_candidate_context.get(int(previous_target_track_id), {})
+                    event_out.append(
+                        {
+                            "frame_index": int(frame_index),
+                            "event_type": "TARGET_TRACK_SWITCHED_COMPETITIVE",
+                            "old_track_id": int(previous_target_track_id),
+                            "new_track_id": int(target_logic_state.target_track_id),
+                            "new_score": float(target_logic_state.identity_score or 0.0),
+                            "old_candidate": previous_ctx,
+                            "new_candidate": best_ctx,
+                            "reason": "all visible candidates competed against target anchor, spatial continuity, and crop quality",
+                        }
+                    )
+                if (
+                    not previous_target_locked
+                    and target_logic_state.target_locked
+                    and target_logic_state.target_track_id is not None
+                ):
+                    relock_ctx = target_candidate_context.get(int(target_logic_state.target_track_id), {})
+                    target_reentry_probation_track_id = int(target_logic_state.target_track_id)
+                    target_reentry_probation_remaining = int(target_reentry_probation_min_frames)
+                    event_out.append(
+                        {
+                            "frame_index": int(frame_index),
+                            "event_type": "TARGET_REENTERED_REID",
+                            "track_id": int(target_logic_state.target_track_id),
+                            "identity_id": int(target_identity_id),
+                            "identity_score": float(target_logic_state.identity_score or 0.0),
+                            "previous_visibility_state": previous_visibility_state,
+                            "previous_lost_age": previous_lost_age,
+                            "candidate": relock_ctx,
+                            "reason": "target relocked after lost/uncertain using appearance, spatial continuity, and crop quality",
+                        }
+                    )
+                    event_out.append(
+                        {
+                            "frame_index": int(frame_index),
+                            "event_type": "TARGET_REENTRY_PROBATION_STARTED",
+                            "identity_id": int(target_identity_id),
+                            "track_id": int(target_logic_state.target_track_id),
+                            "probation_frames": int(target_reentry_probation_min_frames),
+                            "candidate": relock_ctx,
+                            "reason": "reentry must remain clean before target anchor or feature bank can refresh",
+                        }
+                    )
+                if (
+                    previous_target_track_id is not None
+                    and previous_target_track_id in target_candidate_context
+                    and target_candidate_context[int(previous_target_track_id)]["merged_suspicious"]
+                    and (
+                        target_logic_state.target_track_id is None
+                        or int(target_logic_state.target_track_id) != int(previous_target_track_id)
+                    )
+                ):
+                    event_out.append(
+                        {
+                            "frame_index": int(frame_index),
+                            "event_type": "TARGET_CURRENT_TRACK_REJECTED_MERGED",
+                            "track_id": int(previous_target_track_id),
+                            "candidate": target_candidate_context[int(previous_target_track_id)],
+                            "reason": "current short-term track looked merged/low-quality and was not allowed to blind-hold target",
+                        }
+                    )
+            else:
+                target_logic_state = idm.passive_update(frame_index, track_lookup)
+
+            probation_active_for_frame = False
+            if target_reentry_probation_track_id is not None:
+                if (
+                    target_logic_state.target_locked
+                    and target_logic_state.target_track_id is not None
+                    and int(target_logic_state.target_track_id) == int(target_reentry_probation_track_id)
+                ):
+                    probation_active_for_frame = int(target_reentry_probation_remaining) > 0
+                    probation_ctx = target_candidate_context.get(int(target_reentry_probation_track_id), {})
+                    probation_reasons = set(probation_ctx.get("quality_reasons", []) or [])
+                    probation_clean = (
+                        not bool(probation_ctx.get("merged_suspicious", False))
+                        and float(probation_ctx.get("quality_score", 1.0) or 0.0) >= 0.78
+                        and not ({"width_spike", "height_spike", "low_quality_score"} & probation_reasons)
+                    )
+                    if probation_clean and target_reentry_probation_remaining > 0:
+                        target_reentry_probation_remaining -= 1
+                        if target_reentry_probation_remaining <= 0:
+                            event_out.append(
+                                {
+                                    "frame_index": int(frame_index),
+                                    "event_type": "TARGET_REENTRY_PROBATION_CONFIRMED",
+                                    "identity_id": int(target_identity_id),
+                                    "track_id": int(target_reentry_probation_track_id),
+                                    "candidate": probation_ctx,
+                                    "reason": "reentry stayed clean for the probation window",
+                                }
+                            )
+                            target_reentry_probation_track_id = None
+                    elif not probation_clean:
                         event_out.append(
                             {
                                 "frame_index": int(frame_index),
-                                "event_type": "TARGET_REENTRY_REJECTED_APPEARANCE_MARGIN",
-                                "identity_id": int(target_identity_id),
-                                "track_id": int(reject_ctx.get("track_id", -1)),
-                                "appearance_score": float(appearance),
-                                "appearance_margin": None if appearance_margin is None else float(appearance_margin),
-                                "spatial_score": float(reject_ctx.get("spatial_score", 0.0) or 0.0),
-                                "effective_score": float(effective),
-                                "reentry_score": float(reentry_score),
-                                "quality_score": float(quality),
-                                "reason": ",".join(reasons),
-                            }
-                        )
-            if (
-                previous_target_track_id is not None
-                and target_logic_state.target_locked
-                and target_logic_state.target_track_id is not None
-                and int(previous_target_track_id) != int(target_logic_state.target_track_id)
-            ):
-                best_ctx = target_candidate_context.get(int(target_logic_state.target_track_id), {})
-                previous_ctx = target_candidate_context.get(int(previous_target_track_id), {})
-                event_out.append(
-                    {
-                        "frame_index": int(frame_index),
-                        "event_type": "TARGET_TRACK_SWITCHED_COMPETITIVE",
-                        "old_track_id": int(previous_target_track_id),
-                        "new_track_id": int(target_logic_state.target_track_id),
-                        "new_score": float(target_logic_state.identity_score or 0.0),
-                        "old_candidate": previous_ctx,
-                        "new_candidate": best_ctx,
-                        "reason": "all visible candidates competed against target anchor, spatial continuity, and crop quality",
-                    }
-                )
-            if (
-                not previous_target_locked
-                and target_logic_state.target_locked
-                and target_logic_state.target_track_id is not None
-            ):
-                relock_ctx = target_candidate_context.get(int(target_logic_state.target_track_id), {})
-                target_reentry_probation_track_id = int(target_logic_state.target_track_id)
-                target_reentry_probation_remaining = int(target_reentry_probation_min_frames)
-                event_out.append(
-                    {
-                        "frame_index": int(frame_index),
-                        "event_type": "TARGET_REENTERED_REID",
-                        "track_id": int(target_logic_state.target_track_id),
-                        "identity_id": int(target_identity_id),
-                        "identity_score": float(target_logic_state.identity_score or 0.0),
-                        "previous_visibility_state": previous_visibility_state,
-                        "previous_lost_age": previous_lost_age,
-                        "candidate": relock_ctx,
-                        "reason": "target relocked after lost/uncertain using appearance, spatial continuity, and crop quality",
-                    }
-                )
-                event_out.append(
-                    {
-                        "frame_index": int(frame_index),
-                        "event_type": "TARGET_REENTRY_PROBATION_STARTED",
-                        "identity_id": int(target_identity_id),
-                        "track_id": int(target_logic_state.target_track_id),
-                        "probation_frames": int(target_reentry_probation_min_frames),
-                        "candidate": relock_ctx,
-                        "reason": "reentry must remain clean before target anchor or feature bank can refresh",
-                    }
-                )
-            if (
-                previous_target_track_id is not None
-                and previous_target_track_id in target_candidate_context
-                and target_candidate_context[int(previous_target_track_id)]["merged_suspicious"]
-                and (
-                    target_logic_state.target_track_id is None
-                    or int(target_logic_state.target_track_id) != int(previous_target_track_id)
-                )
-            ):
-                event_out.append(
-                    {
-                        "frame_index": int(frame_index),
-                        "event_type": "TARGET_CURRENT_TRACK_REJECTED_MERGED",
-                        "track_id": int(previous_target_track_id),
-                        "candidate": target_candidate_context[int(previous_target_track_id)],
-                        "reason": "current short-term track looked merged/low-quality and was not allowed to blind-hold target",
-                    }
-                )
-        else:
-            target_logic_state = idm.passive_update(frame_index, track_lookup)
-
-        probation_active_for_frame = False
-        if target_reentry_probation_track_id is not None:
-            if (
-                target_logic_state.target_locked
-                and target_logic_state.target_track_id is not None
-                and int(target_logic_state.target_track_id) == int(target_reentry_probation_track_id)
-            ):
-                probation_active_for_frame = int(target_reentry_probation_remaining) > 0
-                probation_ctx = target_candidate_context.get(int(target_reentry_probation_track_id), {})
-                probation_reasons = set(probation_ctx.get("quality_reasons", []) or [])
-                probation_clean = (
-                    not bool(probation_ctx.get("merged_suspicious", False))
-                    and float(probation_ctx.get("quality_score", 1.0) or 0.0) >= 0.78
-                    and not ({"width_spike", "height_spike", "low_quality_score"} & probation_reasons)
-                )
-                if probation_clean and target_reentry_probation_remaining > 0:
-                    target_reentry_probation_remaining -= 1
-                    if target_reentry_probation_remaining <= 0:
-                        event_out.append(
-                            {
-                                "frame_index": int(frame_index),
-                                "event_type": "TARGET_REENTRY_PROBATION_CONFIRMED",
+                                "event_type": "TARGET_REENTRY_PROBATION_REJECTED",
                                 "identity_id": int(target_identity_id),
                                 "track_id": int(target_reentry_probation_track_id),
                                 "candidate": probation_ctx,
-                                "reason": "reentry stayed clean for the probation window",
+                                "reason": "reentry candidate became suspicious before probation confirmation",
                             }
                         )
                         target_reentry_probation_track_id = None
-                elif not probation_clean:
+                        target_reentry_probation_remaining = 0
+                else:
                     event_out.append(
                         {
                             "frame_index": int(frame_index),
                             "event_type": "TARGET_REENTRY_PROBATION_REJECTED",
                             "identity_id": int(target_identity_id),
                             "track_id": int(target_reentry_probation_track_id),
-                            "candidate": probation_ctx,
-                            "reason": "reentry candidate became suspicious before probation confirmation",
+                            "reason": "target track changed or became unavailable during probation",
                         }
                     )
                     target_reentry_probation_track_id = None
                     target_reentry_probation_remaining = 0
-            else:
-                event_out.append(
-                    {
-                        "frame_index": int(frame_index),
-                        "event_type": "TARGET_REENTRY_PROBATION_REJECTED",
+
+            selected_feature_update_suppression_map: dict[tuple[int, int], dict[str, object]] = {}
+            if target_logic_state.target_locked and target_logic_state.target_track_id is not None:
+                selected_target_track_id = int(target_logic_state.target_track_id)
+                selected_suppression = target_feature_update_suppression_map.get((int(target_identity_id), selected_target_track_id))
+                if selected_suppression is None and probation_active_for_frame:
+                    probation_ctx = target_candidate_context.get(selected_target_track_id, {})
+                    selected_suppression = {
+                        "quality_scope": "target_identity_feature_update",
                         "identity_id": int(target_identity_id),
-                        "track_id": int(target_reentry_probation_track_id),
-                        "reason": "target track changed or became unavailable during probation",
+                        "track_id": int(selected_target_track_id),
+                        "reason": "target_reentry_probation",
+                        "target_quality_score": float(probation_ctx.get("quality_score", 1.0) or 0.0),
+                        "target_quality_reasons": list(probation_ctx.get("quality_reasons", []) or []),
+                        "target_merged_suspicious": bool(probation_ctx.get("merged_suspicious", False)),
+                        "target_max_overlap_ratio": float(probation_ctx.get("max_overlap_ratio", 0.0) or 0.0),
+                        "generic_quality_score": float(generic_track_quality_map.get(selected_target_track_id, {}).get("quality_score", 1.0) or 0.0),
+                        "generic_quality_reasons": list(generic_track_quality_map.get(selected_target_track_id, {}).get("quality_reasons", []) or []),
+                        "generic_merged_suspicious": bool(generic_track_quality_map.get(selected_target_track_id, {}).get("merged_suspicious", False)),
+                        "generic_max_pair_iou": float(generic_track_quality_map.get(selected_target_track_id, {}).get("max_pair_iou", 0.0) or 0.0),
+                        "generic_max_overlap_over_smaller": float(generic_track_quality_map.get(selected_target_track_id, {}).get("max_overlap_over_smaller", 0.0) or 0.0),
+                        "generic_contained_lower_score_duplicate_like": bool(generic_track_quality_map.get(selected_target_track_id, {}).get("contained_lower_score_duplicate_like", False)),
                     }
-                )
-                target_reentry_probation_track_id = None
-                target_reentry_probation_remaining = 0
+                if selected_suppression is not None:
+                    # The registry has its own all-person identity ids. Use a track-level
+                    # suppression key so the selected target crop cannot update any bank.
+                    selected_feature_update_suppression_map[(0, selected_target_track_id)] = selected_suppression
+                    selected_feature_update_suppression_map[(int(target_identity_id), selected_target_track_id)] = selected_suppression
 
-        selected_feature_update_suppression_map: dict[tuple[int, int], dict[str, object]] = {}
-        if target_logic_state.target_locked and target_logic_state.target_track_id is not None:
-            selected_target_track_id = int(target_logic_state.target_track_id)
-            selected_suppression = target_feature_update_suppression_map.get((int(target_identity_id), selected_target_track_id))
-            if selected_suppression is None and probation_active_for_frame:
-                probation_ctx = target_candidate_context.get(selected_target_track_id, {})
-                selected_suppression = {
-                    "quality_scope": "target_identity_feature_update",
-                    "identity_id": int(target_identity_id),
-                    "track_id": int(selected_target_track_id),
-                    "reason": "target_reentry_probation",
-                    "target_quality_score": float(probation_ctx.get("quality_score", 1.0) or 0.0),
-                    "target_quality_reasons": list(probation_ctx.get("quality_reasons", []) or []),
-                    "target_merged_suspicious": bool(probation_ctx.get("merged_suspicious", False)),
-                    "target_max_overlap_ratio": float(probation_ctx.get("max_overlap_ratio", 0.0) or 0.0),
-                    "generic_quality_score": float(generic_track_quality_map.get(selected_target_track_id, {}).get("quality_score", 1.0) or 0.0),
-                    "generic_quality_reasons": list(generic_track_quality_map.get(selected_target_track_id, {}).get("quality_reasons", []) or []),
-                    "generic_merged_suspicious": bool(generic_track_quality_map.get(selected_target_track_id, {}).get("merged_suspicious", False)),
-                    "generic_max_pair_iou": float(generic_track_quality_map.get(selected_target_track_id, {}).get("max_pair_iou", 0.0) or 0.0),
-                    "generic_max_overlap_over_smaller": float(generic_track_quality_map.get(selected_target_track_id, {}).get("max_overlap_over_smaller", 0.0) or 0.0),
-                    "generic_contained_lower_score_duplicate_like": bool(generic_track_quality_map.get(selected_target_track_id, {}).get("contained_lower_score_duplicate_like", False)),
-                }
-            if selected_suppression is not None:
-                # The registry has its own all-person identity ids. Use a track-level
-                # suppression key so the selected target crop cannot update any bank.
-                selected_feature_update_suppression_map[(0, selected_target_track_id)] = selected_suppression
-                selected_feature_update_suppression_map[(int(target_identity_id), selected_target_track_id)] = selected_suppression
-
-        registry_result = registry.update(
-            frame_index,
-            cur_tracks,
-            feature_map,
-            track_quality_map=generic_track_quality_map,
-            feature_update_suppression_map=selected_feature_update_suppression_map,
-        )
-        event_out.extend(registry_result["events"])
-        for row in registry_result["score_rows"]:
-            track_id = int(row["track_id"])
-            suppression = selected_feature_update_suppression_map.get((0, track_id))
-            if not suppression:
-                continue
-            event_out.append(
-                {
-                    "frame_index": int(frame_index),
-                    "event_type": "TARGET_FEATURE_UPDATE_SUPPRESSED_PROBATION"
-                    if "target_reentry_probation" in str(suppression.get("reason", ""))
-                    else "TARGET_FEATURE_UPDATE_SUPPRESSED_SUSPICIOUS",
-                    "identity_id": int(target_identity_id),
-                    "registry_identity_id": int(row["identity_id"]),
-                    "track_id": track_id,
-                    "identity_score": float(row["score"]),
-                    **suppression,
-                }
+            registry_result = registry.update(
+                frame_index,
+                cur_tracks,
+                feature_map,
+                track_quality_map=generic_track_quality_map,
+                feature_update_suppression_map=selected_feature_update_suppression_map,
             )
-
-        if (
-            target_logic_state.target_locked
-            and target_logic_state.target_track_id in feature_map
-            and target_logic_state.identity_score is not None
-        ):
-            target_track_id = int(target_logic_state.target_track_id)
-            ctx = target_candidate_context.get(target_track_id, {})
-            suppression = selected_feature_update_suppression_map.get((0, target_track_id))
-            if suppression is None and not bool(ctx.get("merged_suspicious", False)) and float(ctx.get("quality_score", 1.0)) >= 0.65:
-                idm.maybe_refresh_anchor(feature_map[int(target_logic_state.target_track_id)], float(target_logic_state.identity_score))
-            if suppression is not None and (gallery_refresh_requested or float(target_logic_state.identity_score or 0.0) >= idm.refresh_thresh):
+            event_out.extend(registry_result["events"])
+            for row in registry_result["score_rows"]:
+                track_id = int(row["track_id"])
+                suppression = selected_feature_update_suppression_map.get((0, track_id))
+                if not suppression:
+                    continue
                 event_out.append(
                     {
                         "frame_index": int(frame_index),
-                        "event_type": "TARGET_GALLERY_REFRESH_SUPPRESSED_SUSPICIOUS",
+                        "event_type": "TARGET_FEATURE_UPDATE_SUPPRESSED_PROBATION"
+                        if "target_reentry_probation" in str(suppression.get("reason", ""))
+                        else "TARGET_FEATURE_UPDATE_SUPPRESSED_SUSPICIOUS",
                         "identity_id": int(target_identity_id),
-                        "track_id": target_track_id,
-                        "identity_score": float(target_logic_state.identity_score or 0.0),
-                        "candidate": ctx,
+                        "registry_identity_id": int(row["identity_id"]),
+                        "track_id": track_id,
+                        "identity_score": float(row["score"]),
                         **suppression,
                     }
                 )
 
-        state = build_target_runtime_state(target_logic_state, target_identity_id)
-        if state.visibility_state == "BOUND_VISIBLE" and state.target_track_id is not None:
-            if last_target_track_id == state.target_track_id:
-                target_track_streak += 1
+            if (
+                target_logic_state.target_locked
+                and target_logic_state.target_track_id in feature_map
+                and target_logic_state.identity_score is not None
+            ):
+                target_track_id = int(target_logic_state.target_track_id)
+                ctx = target_candidate_context.get(target_track_id, {})
+                suppression = selected_feature_update_suppression_map.get((0, target_track_id))
+                if suppression is None and not bool(ctx.get("merged_suspicious", False)) and float(ctx.get("quality_score", 1.0)) >= 0.65:
+                    idm.maybe_refresh_anchor(feature_map[int(target_logic_state.target_track_id)], float(target_logic_state.identity_score))
+                if suppression is not None and (gallery_refresh_requested or float(target_logic_state.identity_score or 0.0) >= idm.refresh_thresh):
+                    event_out.append(
+                        {
+                            "frame_index": int(frame_index),
+                            "event_type": "TARGET_GALLERY_REFRESH_SUPPRESSED_SUSPICIOUS",
+                            "identity_id": int(target_identity_id),
+                            "track_id": target_track_id,
+                            "identity_score": float(target_logic_state.identity_score or 0.0),
+                            "candidate": ctx,
+                            **suppression,
+                        }
+                    )
+
+            state = build_target_runtime_state(target_logic_state, target_identity_id)
+            if state.visibility_state == "BOUND_VISIBLE" and state.target_track_id is not None:
+                if last_target_track_id == state.target_track_id:
+                    target_track_streak += 1
+                else:
+                    target_track_streak = 1
+                last_target_track_id = state.target_track_id
             else:
-                target_track_streak = 1
-            last_target_track_id = state.target_track_id
-        else:
-            target_track_streak = 0
+                target_track_streak = 0
 
-        refined, refine_event = refine_target_merged_bbox(
-            state=state,
-            registry=registry,
-            target_history=target_bbox_history,
-            frame_index=frame_index,
-            target_track_streak=target_track_streak,
-            frame_bgr=frame_bgr,
-            backend=backend,
-            anchor_feature=anchor_feat,
-            anchor_histogram=anchor_hist,
-        )
-        if refined and refine_event is not None:
-            event_out.append(refine_event)
+            refined, refine_event = refine_target_merged_bbox(
+                state=state,
+                registry=registry,
+                target_history=target_bbox_history,
+                frame_index=frame_index,
+                target_track_streak=target_track_streak,
+                frame_bgr=frame_bgr,
+                backend=backend,
+                anchor_feature=anchor_feat,
+                anchor_histogram=anchor_hist,
+            )
+            if refined and refine_event is not None:
+                event_out.append(refine_event)
 
-        override_target_identity(
-            cur_tracks=cur_tracks,
-            identity_rows=registry_result["identity_rows"],
-            score_rows=registry_result["score_rows"],
-            state=state,
-            target_identity_id=target_identity_id,
-        )
-
-        state = motion_predictor.update(
-            frame_index=frame_index,
-            state=state,
-            candidate_context=target_candidate_context,
-            frame_width=frame_width,
-            frame_height=frame_height,
-        )
-        event_out.extend(motion_predictor.pop_events())
-        if state.predicted_bbox_xyxy is not None:
-            event_out.append(
-                {
-                    "frame_index": int(frame_index),
-                    "event_type": "TARGET_MOTION_PREDICTED",
-                    "identity_id": int(target_identity_id),
-                    "track_id": int(state.target_track_id) if state.target_track_id is not None else None,
-                    "prediction_age": int(state.prediction_age),
-                    "prediction_source": state.prediction_source,
-                    "prediction_confidence": float(state.prediction_confidence or 0.0),
-                    "predicted_bbox_xyxy": list(state.predicted_bbox_xyxy),
-                    "visibility_state": state.visibility_state,
-                    "reason": "target bbox unavailable; prediction uses target motion history and optional occlusion candidate hint",
-                }
+            override_target_identity(
+                cur_tracks=cur_tracks,
+                identity_rows=registry_result["identity_rows"],
+                score_rows=registry_result["score_rows"],
+                state=state,
+                target_identity_id=target_identity_id,
             )
 
-        identity_track_out.extend(registry_result["identity_rows"])
-        score_out.extend(registry_result["score_rows"])
+            state = motion_predictor.update(
+                frame_index=frame_index,
+                state=state,
+                candidate_context=target_candidate_context,
+                frame_width=frame_width,
+                frame_height=frame_height,
+            )
+            event_out.extend(motion_predictor.pop_events())
+            if state.predicted_bbox_xyxy is not None:
+                event_out.append(
+                    {
+                        "frame_index": int(frame_index),
+                        "event_type": "TARGET_MOTION_PREDICTED",
+                        "identity_id": int(target_identity_id),
+                        "track_id": int(state.target_track_id) if state.target_track_id is not None else None,
+                        "prediction_age": int(state.prediction_age),
+                        "prediction_source": state.prediction_source,
+                        "prediction_confidence": float(state.prediction_confidence or 0.0),
+                        "predicted_bbox_xyxy": list(state.predicted_bbox_xyxy),
+                        "visibility_state": state.visibility_state,
+                        "reason": "target bbox unavailable; prediction uses target motion history and optional occlusion candidate hint",
+                    }
+                )
 
-        for track in cur_tracks:
-            track_out.append(track.__dict__)
-        state_out.append(state.__dict__)
-        if state.visibility_state == "BOUND_VISIBLE" and state.target_bbox_xyxy is not None:
-            target_bbox_history.append(list(state.target_bbox_xyxy))
-            if len(target_bbox_history) > 30:
-                target_bbox_history = target_bbox_history[-30:]
+            identity_track_out.extend(registry_result["identity_rows"])
+            score_out.extend(registry_result["score_rows"])
+
+            for track in cur_tracks:
+                track_out.append(track.__dict__)
+            state_out.append(state.__dict__)
+            if state.visibility_state == "BOUND_VISIBLE" and state.target_bbox_xyxy is not None:
+                target_bbox_history.append(list(state.target_bbox_xyxy))
+                if len(target_bbox_history) > 30:
+                    target_bbox_history = target_bbox_history[-30:]
+
+            _frame_count += 1
+            if _frame_count % 100 == 0:
+                _partial = result_dir / "partial_results.jsonl"
+                _partial.write_text(
+                    chr(10).join(json.dumps(r, ensure_ascii=False) for r in state_out[-100:]),
+                    encoding="utf-8",
+                )
+        except Exception as _frame_err:
+            frame_errors.append({"frame_index": frame_index if "frame_index" in dir() else None, "error": str(_frame_err)})
+            continue
+
+    if frame_errors:
+        (result_dir / "error.json").write_text(
+            json.dumps({"num_errors": len(frame_errors), "errors": frame_errors[:50]}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
 
     (result_dir / "tracks.jsonl").write_text(
         "\n".join(json.dumps(row, ensure_ascii=False) for row in track_out),
@@ -1751,20 +1771,29 @@ def main():
     )
     args = parser.parse_args()
 
-    run_case(
-        case_dir=Path(args.case_dir),
-        result_dir=Path(args.result_dir),
-        runtime_cfg_path=Path(args.runtime_config) if args.runtime_config else None,
-        video_path_override=Path(args.video_path) if args.video_path else None,
-        detection_json_path_override=Path(args.detector_json) if args.detector_json else None,
-        calibration_config_path_override=Path(args.calibration_config) if args.calibration_config else None,
-        allow_cross_case_calibration=bool(args.allow_cross_case_calibration),
-        disable_detection_sanitizer=bool(args.disable_detection_sanitizer),
-        sanitizer_containment_overlap_thresh=float(args.sanitizer_containment_overlap_thresh),
-        sanitizer_score_gap_thresh=float(args.sanitizer_score_gap_thresh),
-        tracker_mode=str(args.tracker_mode),
-        tracks_jsonl_path_override=Path(args.tracks_jsonl) if args.tracks_jsonl else None,
-    )
+    try:
+        run_case(
+            case_dir=Path(args.case_dir),
+            result_dir=Path(args.result_dir),
+            runtime_cfg_path=Path(args.runtime_config) if args.runtime_config else None,
+            video_path_override=Path(args.video_path) if args.video_path else None,
+            detection_json_path_override=Path(args.detector_json) if args.detector_json else None,
+            calibration_config_path_override=Path(args.calibration_config) if args.calibration_config else None,
+            allow_cross_case_calibration=bool(args.allow_cross_case_calibration),
+            disable_detection_sanitizer=bool(args.disable_detection_sanitizer),
+            sanitizer_containment_overlap_thresh=float(args.sanitizer_containment_overlap_thresh),
+            sanitizer_score_gap_thresh=float(args.sanitizer_score_gap_thresh),
+            tracker_mode=str(args.tracker_mode),
+            tracks_jsonl_path_override=Path(args.tracks_jsonl) if args.tracks_jsonl else None,
+        )
+    except Exception as e:
+        result_dir = Path(args.result_dir)
+        result_dir.mkdir(parents=True, exist_ok=True)
+        (result_dir / "error.json").write_text(
+            json.dumps({"fatal_error": str(e)}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        raise
 
 
 if __name__ == "__main__":

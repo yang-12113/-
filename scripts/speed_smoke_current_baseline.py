@@ -53,7 +53,7 @@ def main():
         encoding="utf-8"
     )
     (out_root / "speed_smoke_pt.md").write_text(
-        f"# pt speed smoke\n\n- frames: {frames}\n- seconds: {sec:.4f}\n- fps: {fps:.4f}\n- ms_per_frame: {ms_per_frame:.4f}\n",
+        f"# pt speed smoke\n\n- frames: {frames}\n- seconds: {sec:.4f}\n- fps: {fps:.4f}\n- ms_per_frame: {ms_per_frame:.4f if ms_per_frame is not None else 'N/A'}\n",
         encoding="utf-8"
     )
     print(json.dumps(payload, ensure_ascii=False, indent=2))

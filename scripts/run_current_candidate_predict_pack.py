@@ -21,7 +21,7 @@ def ensure_empty_or_new_dir(path: Path, force_reset: bool) -> None:
 
 def run_cmd(cmd: list[str], log_lines: list[str]) -> None:
     log_lines.append(f"\n===== RUN {' '.join(cmd)} =====")
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     if proc.stdout:
         log_lines.append(proc.stdout)
     if proc.stderr:

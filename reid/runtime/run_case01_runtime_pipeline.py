@@ -12,7 +12,7 @@ EXPORT = RUNTIME / "export_case01_latest_target_state.py"
 
 def run_step(name: str, path: Path) -> int:
     print(f"== {name} ==")
-    proc = subprocess.run([sys.executable, str(path)], cwd=str(RUNTIME))
+    proc = subprocess.run([sys.executable, str(path)], cwd=str(RUNTIME), timeout=300)
     print(f"{name}_exit_code = {proc.returncode}")
     return int(proc.returncode)
 

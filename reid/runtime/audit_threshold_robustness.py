@@ -87,7 +87,7 @@ def build_variants(base_payload: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def run_command(cmd: list[str]) -> dict[str, Any]:
-    proc = subprocess.run(cmd, cwd=str(PROJECT_ROOT), capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=300)
     return {
         "cmd": cmd,
         "returncode": int(proc.returncode),

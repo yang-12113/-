@@ -20,7 +20,7 @@ DEFAULT_REID_PYTHON = PROJECT_ROOT / ".venv_reid" / "Scripts" / "python.exe"
 def _run(cmd: list[str], *, cwd: Path, log_path: Path) -> dict:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     started = datetime.now()
-    proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=300)
     finished = datetime.now()
     log_payload = {
         "cmd": cmd,

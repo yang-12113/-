@@ -63,7 +63,7 @@ def safe_remove_result_dir(path: Path) -> None:
 
 
 def run_command(cmd: list[str]) -> dict[str, Any]:
-    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=300)
     return {
         "cmd": cmd,
         "returncode": int(proc.returncode),

@@ -22,7 +22,7 @@ if str(RUNTIME_ROOT) not in sys.path:
     sys.path.insert(0, str(RUNTIME_ROOT))
 from track_adapter import sanitize_detection_frames
 
-DEFAULT_VIDEO = Path(r"C:\Users\ASUS\Desktop\test_video.mp4").resolve()
+DEFAULT_VIDEO = None  # must be provided via --video argument
 DEFAULT_MODEL = Path(
     r"D:\orchard_farmer_group1\runs\orchard_person_v7_clean_dedup_industrial_ft35_8963\weights\best.pt"
 ).resolve()
@@ -33,7 +33,7 @@ PERSON_CLASS_NAME = "person"
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--video", default=str(DEFAULT_VIDEO))
+    parser.add_argument("--video", required=True, help="Path to input video file.")
     parser.add_argument("--model", default=str(DEFAULT_MODEL))
     parser.add_argument("--out-json", default=str(DEFAULT_OUT_JSON))
     parser.add_argument("--imgsz", type=int, default=896)

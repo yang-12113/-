@@ -65,7 +65,7 @@ def main() -> int:
     print("underlying_runner =", str(RUNNER))
     print("note = case01 fixed entry; do not treat as generic multi-case runtime yet")
 
-    proc = subprocess.run([sys.executable, str(RUNNER)], cwd=str(RUNTIME_DIR))
+    proc = subprocess.run([sys.executable, str(RUNNER)], cwd=str(RUNTIME_DIR), timeout=300)
     print("runner_exit_code =", proc.returncode)
     return int(proc.returncode)
 

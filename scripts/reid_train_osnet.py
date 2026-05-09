@@ -11,6 +11,9 @@ import traceback
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "reid" / "runtime"))
+from utils import safe_torch_load
+
 from reid_identity_tools import (
     collect_identity_stats,
     has_pseudo_identity_note,
@@ -540,7 +543,7 @@ def load_partial_checkpoint(model, checkpoint_path: Path, torch_module) -> dict[
     so this helper explicitly opts into full checkpoint loading and then only
     copies state_dict entries that match the current model shapes.
     """
-    checkpoint = torch_module.load(str(checkpoint_path), map_location="cpu", weights_only=False)
+    checkpoint = safe_torch_load(str(checkpoint_path), map_location="cpu")
     if isinstance(checkpoint, dict):
         state_dict = (
             checkpoint.get("state_dict")
@@ -574,7 +577,7 @@ def load_partial_checkpoint(model, checkpoint_path: Path, torch_module) -> dict[
 
 
 def load_training_resume_checkpoint(model, optimizer, scheduler, checkpoint_path: Path, torch_module) -> dict[str, object]:
-    checkpoint = torch_module.load(str(checkpoint_path), map_location="cpu", weights_only=False)
+    checkpoint = safe_torch_load(str(checkpoint_path), map_location="cpu")
     if not isinstance(checkpoint, dict):
         raise ValueError(f"unsupported checkpoint object type: {type(checkpoint)!r}")
     required = ["state_dict", "optimizer", "scheduler", "epoch"]

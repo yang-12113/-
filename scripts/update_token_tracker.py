@@ -26,7 +26,7 @@ def save(data):
     try:
         import subprocess, sys
         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_dashboard.py")],
-                       capture_output=True, cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+                       capture_output=True, cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), timeout=300)
     except Exception:
         pass
 
