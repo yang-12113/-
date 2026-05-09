@@ -18,7 +18,7 @@ from pathlib import Path
 
 import torch
 import torchreid
-from torchreid.data import ImageDataset
+ImageDataset = torchreid.data.ImageDataset
 
 
 def parse_args():
@@ -45,7 +45,7 @@ def download_dataset(name, root):
             torchreid.data.datasets.image.market1501.Market1501(root=root, download=True)
             return True
         elif name == "duke":
-            torchreid.data.datasets.image.duke.DukeMTMCReID(root=root, download=True)
+            torchreid.data.datasets.image.dukemtmcreid.DukeMTMCReID(root=root, download=True)
             return True
     except Exception as e:
         print(f"[WARN] Failed to download {name}: {e}")
@@ -57,15 +57,16 @@ def build_datamanager(args):
     """Build torchreid DataManagers for train/test."""
     datasets = []
     if args.dataset == "combined":
-        datasets = ["market1501", "duke"]
+        datasets = ["market1501", "dukemtmcreid"]
     else:
         datasets = [args.dataset]
 
     root = args.data_root or str(Path(__file__).resolve().parent.parent / "reid" / "data")
 
-    datamanager = torchreid.data.DataManager(
-        dataset_names=datasets,
+    datamanager = torchreid.data.ImageDataManager(
         root=root,
+        sources=datasets,
+        targets=datasets,
         height=256,
         width=128,
         batch_size_train=args.batch_size,
@@ -160,18 +161,16 @@ def main():
         model=model,
         optimizer=optimizer,
         scheduler=scheduler,
+        margin=0.3,
+        weight_t=1.0,
+        weight_x=1.0,
         label_smooth=True,
-        mixer_batch_size=0,
-        pair_type="none",
-        metric_loss_type="triplet",
-        with_classfier_loss=True,
     )
 
     # Resume
     start_epoch = 0
-    best_mAP = 0.0
     if args.resume and Path(args.resume).exists():
-        engine.load_checkpoint(args.resume)
+        engine.load_model(args.resume)
         print(f"resumed from {args.resume}")
 
     # Train
@@ -183,31 +182,18 @@ def main():
     print(f"starting training ...")
 
     train_start = time.time()
-    for epoch in range(start_epoch, args.epochs):
-        engine.train(epoch=epoch, max_epoch=args.epochs, print_freq=50, save_license=False)
-
-        # Save checkpoint every 10 epochs
-        if (epoch + 1) % 10 == 0:
-            ckpt_path = model_dir / f"model.pth.tar-{epoch + 1}"
-            engine.save_checkpoint(ckpt_path)
-
-        # Evaluate every 20 epochs
-        if (epoch + 1) % 20 == 0 or epoch == args.epochs - 1:
-            rank1, mAP = engine.test(epoch=epoch)
-            print(f"epoch {epoch + 1}: Rank-1={rank1:.2%}, mAP={mAP:.2%}")
-
-            if mAP > best_mAP:
-                best_mAP = mAP
-                best_path = model_dir / "model_best.pth.tar"
-                engine.save_checkpoint(best_path)
-                print(f"new best model saved: mAP={best_mAP:.2%}")
-
+    engine.run(
+        save_dir=str(output_dir),
+        max_epoch=args.epochs,
+        start_epoch=start_epoch,
+        print_freq=50,
+        eval_freq=10,
+        test_only=False,
+        ranks=[1, 5, 10, 20],
+        rerank=False,
+    )
     train_time = time.time() - train_start
     print(f"training complete in {train_time / 3600:.1f} hours")
-
-    # Final evaluation
-    rank1, mAP = engine.test(epoch=args.epochs - 1)
-    print(f"final: Rank-1={rank1:.2%}, mAP={mAP:.2%}")
 
     # Save train report
     report = {
@@ -220,9 +206,6 @@ def main():
         "lr": args.lr,
         "weight_decay": args.weight_decay,
         "warmup_epochs": args.warmup_epochs,
-        "final_rank1": float(rank1),
-        "final_mAP": float(mAP),
-        "best_mAP": float(best_mAP),
         "train_time_hours": round(train_time / 3600, 2),
         "dataset": args.dataset,
         "device": device,
@@ -230,12 +213,6 @@ def main():
     report_path = output_dir / "train_report.json"
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"train report saved to {report_path}")
-
-    # Final best model
-    best_path = model_dir / "model_best.pth.tar"
-    if best_path.exists():
-        print(f"best model: {best_path}")
-        print(f"best mAP: {best_mAP:.2%}")
 
 
 if __name__ == "__main__":
