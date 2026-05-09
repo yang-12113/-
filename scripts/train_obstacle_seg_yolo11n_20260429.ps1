@@ -6,7 +6,8 @@ param(
   [int]$Batch = 24,
   [int]$Workers = 4,
   [int]$ImgSize = 640,
-  [string]$Device = "0"
+  [string]$Device = "0",
+  [switch]$IncludeRugd
 )
 
 $ErrorActionPreference = "Stop"
@@ -62,6 +63,9 @@ if ($RebuildData -or -not (Test-Path -LiteralPath $DataYaml) -or -not (Test-Path
     "--output-root", $DataRoot,
     "--clean"
   )
+  if ($IncludeRugd) {
+    $prepareArgs += @("--include-rugd")
+  }
   Invoke-Logged -Command $prepareArgs
 }
 
@@ -83,6 +87,7 @@ function Train-YoloSeg {
     [Parameter(Mandatory=$true)][string]$Model,
     [Parameter(Mandatory=$true)][int]$Epochs,
     [Parameter(Mandatory=$true)][int]$TrainBatch,
+    [double]$Lr0 = 0.002,
     [int]$Patience = 35,
     [int]$CloseMosaic = 15
   )
@@ -99,7 +104,7 @@ function Train-YoloSeg {
     "--workers", "$Workers",
     "--device", $Device,
     "--optimizer", "AdamW",
-    "--lr0", "0.002",
+    "--lr0", "$Lr0",
     "--lrf", "0.01",
     "--weight-decay", "0.0005",
     "--patience", "$Patience",
@@ -128,7 +133,7 @@ if ($Stage -eq "Final" -or $Stage -eq "All") {
     Write-Output "Stopping after smoke/bootstrap by design. This is not a failure." | Tee-Object -FilePath $LogPath -Append
     exit 0
   }
-  Train-YoloSeg -Name "yolo11n_obstacle_binary_v1_final_20260429" -Model $ModelN -Epochs 140 -TrainBatch $Batch -Patience 35 -CloseMosaic 15
+  Train-YoloSeg -Name "yolo11n_obstacle_binary_v1_final_20260429" -Model $ModelN -Epochs 160 -TrainBatch $Batch -Lr0 0.0015 -Patience 40 -CloseMosaic 20
 }
 
 if ($Stage -eq "All" -and (Test-Path -LiteralPath $ModelS)) {

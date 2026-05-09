@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>Claude Code Token 仪表盘</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0d1117;color:#c9d1d9;font-family:'Microsoft YaHei','Segoe UI',Consolas,monospace;padding:12px;font-size:13px}
+.row{display:flex;gap:10px;margin-bottom:10px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;flex:1}
+.card h3{color:#58a6ff;font-size:12px;margin-bottom:8px}
+.bar-wrap{background:#21262d;border-radius:4px;height:18px;overflow:hidden;margin:4px 0}
+.bar-fill{height:100%;border-radius:4px}
+.big-num{font-size:32px;font-weight:bold;line-height:1}
+.sub{font-size:11px;color:#8b949e}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.stat{text-align:center;padding:6px;background:#0d1117;border-radius:6px}
+.stat .v{font-size:20px;font-weight:bold}
+.stat .l{font-size:10px;color:#8b949e;margin-top:2px}
+.green{color:#3fb950}.blue{color:#58a6ff}.orange{color:#f0883e}.yellow{color:#d29922}.purple{color:#bc8cff}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="card" style="flex:2">
+    <h3>当前会话</h3>
+    <div style="display:flex;align-items:baseline;gap:12px">
+      <span class="big-num blue">100%</span>
+      <div>
+        <div class="sub">会话ID: 20260508T110407</div>
+        <div class="sub">状态: 运行中 | 消息: 10 | Agent: 2</div>
+      </div>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#238636,#3fb950)"></div></div>
+    <div class="grid3" style="margin-top:8px">
+      <div class="stat"><div class="v blue">611.0K</div><div class="l">输入Token</div></div>
+      <div class="stat"><div class="v green">290.0K</div><div class="l">输出Token</div></div>
+      <div class="stat"><div class="v orange">901.0K</div><div class="l">会话合计</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>缓存命中率</h3>
+    <div style="text-align:center;padding:8px 0">
+      <div class="big-num yellow">66%</div>
+      <div class="sub">命中率</div>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" style="width:66%;background:linear-gradient(90deg,#d29922,#3fb950)"></div></div>
+    <div class="grid2" style="margin-top:8px">
+      <div class="stat"><div class="v green">20.0K</div><div class="l">缓存命中</div></div>
+      <div class="stat"><div class="v orange">10.0K</div><div class="l">缓存未命中</div></div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="card">
+    <h3>累计统计</h3>
+    <div class="grid3">
+      <div class="stat"><div class="v blue">1</div><div class="l">总会话数</div></div>
+      <div class="stat"><div class="v green">135.0K</div><div class="l">总Token</div></div>
+      <div class="stat"><div class="v purple">135.0K</div><div class="l">平均/会话</div></div>
+    </div>
+    <div class="grid2" style="margin-top:6px">
+      <div class="stat"><div class="v blue">120.0K</div><div class="l">总输入</div></div>
+      <div class="stat"><div class="v green">15.0K</div><div class="l">总输出</div></div>
+    </div>
+    <div class="grid2" style="margin-top:6px">
+      <div class="stat"><div class="v yellow">80.0K</div><div class="l">总缓存命中</div></div>
+      <div class="stat"><div class="v orange">40.0K</div><div class="l">总缓存未命中</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>会话活动</h3>
+    <div class="grid2">
+      <div class="stat"><div class="v blue">10</div><div class="l">消息数</div></div>
+      <div class="stat"><div class="v green">217</div><div class="l">工具调用</div></div>
+    </div>
+    <div style="margin-top:6px">
+      <div class="stat"><div class="v purple">2</div><div class="l">Agent数</div></div>
+    </div>
+    <div style="margin-top:8px;font-size:10px;color:#8b949e">
+      <div>预算: 500.0K tokens/会话</div>
+      <div>剩余: <span class="green">0</span></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <h3>会话历史</h3>
+  <div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #21262d;font-size:11px">
+          <span style="width:130px;color:#8b949e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">20260508T105427</span>
+          <span style="background:#238636;color:#fff;padding:1px 5px;border-radius:3px;font-size:10px">已结束</span>
+          <div style="flex:1;height:10px;background:#21262d;border-radius:3px;overflow:hidden"><div style="height:100%;width:27%;background:#58a6ff;border-radius:3px"></div></div>
+          <span style="width:180px;text-align:right;color:#8b949e;font-size:10px">输入:120.0K 输出:15.0K 缓存:80.0K/40.0K</span>
+        </div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #21262d;font-size:11px">
+          <span style="width:130px;color:#8b949e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">20260508T110407</span>
+          <span style="background:#1f6feb;color:#fff;padding:1px 5px;border-radius:3px;font-size:10px">运行中</span>
+          <div style="flex:1;height:10px;background:#21262d;border-radius:3px;overflow:hidden"><div style="height:100%;width:100%;background:#58a6ff;border-radius:3px"></div></div>
+          <span style="width:180px;text-align:right;color:#8b949e;font-size:10px">输入:611.0K 输出:290.0K 缓存:20.0K/10.0K</span>
+        </div>
+</div>
+<div style="color:#3fb950;font-size:10px;margin-top:6px;text-align:right">最后更新: 20:20:12</div>
+</body>
+</html>

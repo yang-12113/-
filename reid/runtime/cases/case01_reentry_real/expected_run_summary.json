@@ -1,8 +1,0 @@
-{
-  "case_id": "case01_reentry_real",
-  "final_state": {
-    "target_locked": true,
-    "visibility_state": "BOUND_VISIBLE"
-  },
-  "note": "Identity regression is validated by expected_identity_keyframes.json, not frozen final track_id."
-}

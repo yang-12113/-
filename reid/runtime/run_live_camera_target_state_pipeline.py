@@ -454,6 +454,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--display-stride", type=int, default=1, help="Show every Nth frame only; model still processes every frame.")
     parser.add_argument("--allow-click-reselect", action="store_true")
     parser.add_argument("--enable-live-bbox-refine", action="store_true")
+    parser.add_argument(
+        "--disable-bytetrack-same-track-hold",
+        action="store_true",
+        help="Disable short-term same-track ByteTrack fallback when the confirmed target track is still detected but ReID dips.",
+    )
+    parser.add_argument(
+        "--bytetrack-same-track-hold-score",
+        type=float,
+        default=0.62,
+        help="Identity score floor used only for confirmed same-track ByteTrack fallback so shadow bridge keeps it active.",
+    )
+    parser.add_argument(
+        "--bytetrack-same-track-hold-max-frames",
+        type=int,
+        default=90,
+        help="Maximum target lost_age frames allowed for confirmed same-track ByteTrack fallback.",
+    )
     parser.add_argument("--max-frames", type=int, default=0, help="0 means run until q/Esc or camera ends.")
     parser.add_argument("--width", type=int, default=0, help="Optional camera capture width.")
     parser.add_argument("--height", type=int, default=0, help="Optional camera capture height.")
@@ -471,6 +488,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--attention-bbox-width", type=int, default=640)
     parser.add_argument("--attention-bbox-height", type=int, default=640)
     parser.add_argument("--attention-bbox-coord-mode", choices=("letterbox", "source", "frame"), default="letterbox")
+    parser.add_argument("--attention-distance-roi", choices=("none", "vertical-column"), default="none")
+    parser.add_argument(
+        "--attention-exclude-obstacles",
+        action="store_true",
+        help="Do not add obstacle sidecar boxes to /vision/tracks_json payloads. Person target tracks are still emitted.",
+    )
     parser.add_argument(
         "--obstacle-sidecar",
         choices=("none", "detect", "seg-lowfreq"),
@@ -556,6 +579,41 @@ def as_track_records(rows: list[dict[str, Any]]) -> list[TrackRecord]:
         )
         for row in rows
     ]
+
+
+def build_obstacle_attention_track_rows(obstacle_row: dict[str, Any] | None, frame_index: int) -> list[dict[str, Any]]:
+    """Convert obstacle sidecar boxes into /vision/tracks_json-compatible rows.
+
+    These rows are semantic ROI hints for lidar projection. They are intentionally
+    not fed back into the person tracker or target identity logic.
+    """
+    if not obstacle_row or str(obstacle_row.get("active_mode", "none")) == "none":
+        return []
+    rows: list[dict[str, Any]] = []
+    for index, item in enumerate(obstacle_row.get("obstacle_bboxes", []) or []):
+        bbox = item.get("bbox_xyxy")
+        if not isinstance(bbox, list) or len(bbox) != 4:
+            continue
+        try:
+            box = [float(v) for v in bbox]
+        except (TypeError, ValueError):
+            continue
+        if box[2] <= box[0] or box[3] <= box[1]:
+            continue
+        rows.append(
+            {
+                "frame_index": int(frame_index),
+                "track_id": f"obs_{int(frame_index)}_{int(index)}",
+                "bbox_xyxy": box,
+                "score": float(item.get("confidence", obstacle_row.get("confidence", 0.0)) or 0.0),
+                "class_id": item.get("class_id"),
+                "class_name": "obstacle",
+                "source_det_index": item.get("det_index"),
+                "source_sidecar_mode": obstacle_row.get("active_mode", obstacle_row.get("mode")),
+                "temporal_hold": bool(obstacle_row.get("temporal_hold", False)),
+            }
+        )
+    return rows
 
 
 def point_in_box(point: tuple[int, int], bbox: list[float]) -> bool:
@@ -1278,6 +1336,52 @@ def force_uncertain_state(state: TargetState, *, confirmed_track_id: int | None,
     return state
 
 
+def apply_bytetrack_same_track_hold(
+    state: TargetState,
+    *,
+    frame_index: int,
+    confirmed_track_id: int | None,
+    track_lookup: dict[int, TrackRecord],
+    score_floor: float,
+    max_lost_age: int,
+) -> tuple[TargetState, dict[str, Any] | None]:
+    if confirmed_track_id is None:
+        return state, None
+    track_id = int(confirmed_track_id)
+    track = track_lookup.get(track_id)
+    if track is None:
+        return state, None
+    if int(state.lost_age or 0) > int(max_lost_age):
+        return state, None
+
+    current_score = 0.0 if state.identity_score is None else float(state.identity_score)
+    needs_hold = state.visibility_state != "BOUND_VISIBLE" or current_score < float(score_floor)
+    if not needs_hold:
+        return state, None
+
+    original_visibility = state.visibility_state
+    original_score = state.identity_score
+    state.target_locked = True
+    state.visibility_state = "BOUND_VISIBLE"
+    state.target_track_id = track_id
+    state.target_bbox_xyxy = [float(v) for v in track.bbox_xyxy]
+    state.identity_score = max(current_score, float(score_floor))
+    state.lost_age = 0
+    state.predicted_bbox_xyxy = None
+    state.prediction_source = "bytetrack_same_track_hold"
+    state.prediction_age = 0
+    state.prediction_confidence = None
+    return state, {
+        "frame_index": int(frame_index),
+        "event_type": "LIVE_BYTETRACK_SAME_TRACK_HOLD_VISIBLE",
+        "track_id": track_id,
+        "original_visibility_state": original_visibility,
+        "original_identity_score": original_score,
+        "identity_score": float(state.identity_score),
+        "reason": "confirmed_track_still_detected_reid_dipped",
+    }
+
+
 def make_unbound_state(frame_index: int) -> TargetState:
     return TargetState(
         frame_index=int(frame_index),
@@ -1298,7 +1402,21 @@ def write_latest(path: Path, state: TargetState, latency: dict[str, Any]) -> Non
         "latency": latency,
         "control_action": "NO_CONTROL_SHADOW_ONLY",
     }
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    for attempt in range(8):
+        try:
+            tmp_path.replace(path)
+            return
+        except PermissionError:
+            # On Windows, a concurrent bridge/read can briefly hold the target file.
+            # Dropping one latest-state write is safer than killing the live pipeline.
+            time.sleep(0.005 * (attempt + 1))
+    try:
+        tmp_path.unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 def draw_overlay(
@@ -1593,23 +1711,6 @@ def main() -> int:
             tracks = as_track_records(track_rows)
             tracker_end = time.perf_counter()
             track_lookup = {int(track.track_id): track for track in tracks}
-            if attention_tracks_latest_path is not None or attention_tracks_jsonl_handle is not None:
-                attention_payload = build_attention_tracks_message(
-                    track_rows,
-                    frame_index=int(frame_index),
-                    frame_width=int(frame.shape[1]),
-                    frame_height=int(frame.shape[0]),
-                    source_width=int(args.attention_source_width),
-                    source_height=int(args.attention_source_height),
-                    bbox_width=int(args.attention_bbox_width),
-                    bbox_height=int(args.attention_bbox_height),
-                    bbox_coord_mode=str(args.attention_bbox_coord_mode),
-                )
-                if attention_tracks_latest_path is not None:
-                    atomic_write_attention_json(attention_tracks_latest_path, attention_payload)
-                if attention_tracks_jsonl_handle is not None:
-                    attention_tracks_jsonl_handle.write(json.dumps(attention_payload, ensure_ascii=False, separators=(",", ":")) + "\n")
-                    attention_tracks_jsonl_handle.flush()
 
             reid_start = time.perf_counter()
             feature_map, multi_feature_map, crop_rows = extract_multigrain_features(frame, tracks, backend)
@@ -1942,6 +2043,17 @@ def main() -> int:
                             confirmed_track_id=confirmed_target_track_id,
                             reason="unconfirmed_reentry_blocked",
                         )
+                if not args.disable_bytetrack_same_track_hold:
+                    state, hold_event = apply_bytetrack_same_track_hold(
+                        state,
+                        frame_index=frame_index,
+                        confirmed_track_id=confirmed_target_track_id,
+                        track_lookup=track_lookup,
+                        score_floor=float(args.bytetrack_same_track_hold_score),
+                        max_lost_age=int(args.bytetrack_same_track_hold_max_frames),
+                    )
+                    if hold_event is not None:
+                        event_rows.append(hold_event)
                 if target_gallery.is_bootstrapping and state.visibility_state == "BOUND_VISIBLE" and state.identity_score is not None:
                     state.identity_score = min(float(state.identity_score), 0.72)
                 if state.visibility_state == "BOUND_VISIBLE" and state.target_track_id is not None:
@@ -1990,6 +2102,41 @@ def main() -> int:
             obstacle_start = time.perf_counter()
             obstacle_row = obstacle_sidecar.process(frame, frame_index)
             obstacle_end = time.perf_counter()
+
+            attention_obstacle_track_count = 0
+            if attention_tracks_latest_path is not None or attention_tracks_jsonl_handle is not None:
+                attention_track_rows = list(track_rows)
+                if not args.attention_exclude_obstacles:
+                    obstacle_attention_rows = build_obstacle_attention_track_rows(obstacle_row, frame_index)
+                    attention_obstacle_track_count = len(obstacle_attention_rows)
+                    attention_track_rows.extend(obstacle_attention_rows)
+                attention_payload = build_attention_tracks_message(
+                    attention_track_rows,
+                    frame_index=int(frame_index),
+                    frame_width=int(frame.shape[1]),
+                    frame_height=int(frame.shape[0]),
+                    source_width=int(args.attention_source_width),
+                    source_height=int(args.attention_source_height),
+                    bbox_width=int(args.attention_bbox_width),
+                    bbox_height=int(args.attention_bbox_height),
+                    bbox_coord_mode=str(args.attention_bbox_coord_mode),
+                    distance_roi_policy=str(args.attention_distance_roi),
+                )
+                attention_payload["safety_contract"] = {
+                    "message_role": "vision_tracks_for_lidar_attention",
+                    "contains_control_command": False,
+                    "obstacle_metric_distance_requires_lidar": True,
+                }
+                attention_payload["track_counts"] = {
+                    "person": int(len(track_rows)),
+                    "obstacle": int(attention_obstacle_track_count),
+                    "total": int(len(attention_track_rows)),
+                }
+                if attention_tracks_latest_path is not None:
+                    atomic_write_attention_json(attention_tracks_latest_path, attention_payload)
+                if attention_tracks_jsonl_handle is not None:
+                    attention_tracks_jsonl_handle.write(json.dumps(attention_payload, ensure_ascii=False, separators=(",", ":")) + "\n")
+                    attention_tracks_jsonl_handle.flush()
 
             compute_end = time.perf_counter()
             compute_fps = 1.0 / max(1e-6, compute_end - frame_start)
@@ -2049,6 +2196,7 @@ def main() -> int:
                 "obstacle_sidecar_mode": str(args.obstacle_sidecar),
                 "obstacle_active_mode": str(obstacle_row.get("active_mode", "none") if obstacle_row else "none"),
                 "obstacle_auto_disabled_reason": obstacle_row.get("auto_disabled_reason") if obstacle_row else None,
+                "attention_obstacle_tracks": int(attention_obstacle_track_count),
             }
 
             for row in track_rows:

@@ -1,8 +1,0 @@
-{
-  "case_id": "case01_reentry_real",
-  "source": "manual_select_from_candidates",
-  "init_frame_index": 0,
-  "selected_candidate_id": null,
-  "selected_bbox_xyxy": null,
-  "label": "target_farmer"
-}

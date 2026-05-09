@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
@@ -66,6 +67,24 @@ DATASETS = {
     ),
 }
 
+RUGD_DOWNLOADS = {
+    "sample": {
+        "url": "http://rugd.vision/data/RUGD_sample-data.zip",
+        "filename": "RUGD_sample-data.zip",
+        "expected_size_note": "19.0MB",
+    },
+    "frames": {
+        "url": "http://rugd.vision/data/RUGD_frames-with-annotations.zip",
+        "filename": "RUGD_frames-with-annotations.zip",
+        "expected_size_note": "5.3GB",
+    },
+    "annotations": {
+        "url": "http://rugd.vision/data/RUGD_annotations.zip",
+        "filename": "RUGD_annotations.zip",
+        "expected_size_note": "58.7MB",
+    },
+}
+
 
 def write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -106,6 +125,11 @@ def download_file(
         headers = {}
         mode = "wb"
         existing = out_path.stat().st_size if out_path.exists() else 0
+        print(
+            f"download attempt {attempts}/{max_attempts}: {out_path.name} "
+            f"local={existing} expected={expected}",
+            flush=True,
+        )
         if expected is not None and existing >= expected > 0:
             return {
                 "ok": True,
@@ -138,12 +162,20 @@ def download_file(
                     existing = 0
                 r.raise_for_status()
                 bytes_written = existing
+                last_progress = time.time()
                 with out_path.open(mode) as f:
                     for chunk in r.iter_content(chunk_size=1024 * 1024):
                         if not chunk:
                             continue
                         f.write(chunk)
                         bytes_written += len(chunk)
+                        now = time.time()
+                        if now - last_progress >= 10:
+                            pct = ""
+                            if expected:
+                                pct = f" ({bytes_written * 100.0 / expected:.2f}%)"
+                            print(f"  {out_path.name}: {bytes_written} bytes{pct}", flush=True)
+                            last_progress = now
             if expected is None or out_path.stat().st_size >= expected:
                 break
         except Exception as exc:
@@ -222,6 +254,54 @@ def download_hf_repo(
     return manifest
 
 
+def extract_zip_safe(zip_path: Path, out_dir: Path) -> dict[str, Any]:
+    started = time.time()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    extracted_count = 0
+    with zipfile.ZipFile(zip_path) as zf:
+        for member in zf.infolist():
+            target = (out_dir / member.filename).resolve()
+            if out_dir.resolve() not in target.parents and target != out_dir.resolve():
+                raise RuntimeError(f"Unsafe zip member path: {member.filename}")
+            zf.extract(member, out_dir)
+            extracted_count += 1
+    return {
+        "zip_path": str(zip_path),
+        "extract_dir": str(out_dir),
+        "extracted_entries": extracted_count,
+        "elapsed_sec": round(time.time() - started, 3),
+    }
+
+
+def download_rugd(out_dir: Path, *, include_large: bool, extract: bool) -> dict[str, Any]:
+    dataset_dir = out_dir / "rugd"
+    dataset_dir.mkdir(parents=True, exist_ok=True)
+    keys = ["sample"]
+    if include_large:
+        keys.extend(["frames", "annotations"])
+
+    downloads: dict[str, Any] = {}
+    extracts: dict[str, Any] = {}
+    for key in keys:
+        spec = RUGD_DOWNLOADS[key]
+        target = dataset_dir / spec["filename"]
+        downloads[key] = download_file(spec["url"], target, resume=True, timeout=180, max_attempts=20)
+        downloads[key]["url"] = spec["url"]
+        downloads[key]["expected_size_note"] = spec["expected_size_note"]
+        if extract:
+            try:
+                extracts[key] = extract_zip_safe(target, dataset_dir / "extracted" / key)
+            except Exception as exc:  # noqa: BLE001
+                extracts[key] = {"zip_path": str(target), "ok": False, "error": repr(exc)}
+                raise
+    return {
+        "prepared": True,
+        "manual_large_dataset": False,
+        "downloads": downloads,
+        "extracts": extracts,
+    }
+
+
 def write_catalog(out_dir: Path) -> Path:
     catalog = {
         "created_for": "orchard ground obstacle segmentation sidecar",
@@ -251,6 +331,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--limit-files", type=int, default=0, help="Debug limit for HF repo files.")
     parser.add_argument("--workers", type=int, default=12)
     parser.add_argument("--fsoco", action="store_true", help="Actually download the ~4GB FSOCO segmentation archive.")
+    parser.add_argument("--rugd", action="store_true", help="Actually download the large RUGD raw frames and annotations.")
+    parser.add_argument("--extract", action="store_true", help="Extract downloaded zip files after download.")
     return parser.parse_args()
 
 
@@ -285,6 +367,8 @@ def main() -> int:
                 }
             else:
                 summaries[key] = download_file(spec.source_url, dataset_dir / "fsoco_segmentation_train.zip", resume=True, timeout=120)
+        elif key == "rugd":
+            summaries[key] = download_rugd(out_dir, include_large=bool(args.rugd), extract=bool(args.extract))
         else:
             summaries[key] = {"prepared": True, "manual_large_dataset": True, "url": spec.source_url}
 

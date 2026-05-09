@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "budget_per_session": 500000,
+  "sessions": [
+    {
+      "session_id": "20260508T105427",
+      "started_at": "2026-05-08T10:54:27.328099+00:00",
+      "input_tokens": 120000,
+      "output_tokens": 15000,
+      "cache_hit": 80000,
+      "cache_miss": 40000,
+      "messages": 25,
+      "tool_calls": 45,
+      "agents_spawned": 5,
+      "status": "ended",
+      "ended_at": "2026-05-08T10:57:24.218034+00:00"
+    }
+  ],
+  "totals": {
+    "total_sessions": 1,
+    "total_input_tokens": 120000,
+    "total_output_tokens": 15000,
+    "total_cache_hit": 80000,
+    "total_cache_miss": 40000,
+    "total_estimated_tokens": 135000
+  },
+  "current_session": {
+    "session_id": "20260508T110407",
+    "started_at": "2026-05-08T11:04:07.844317+00:00",
+    "input_tokens": 1080500,
+    "output_tokens": 290000,
+    "cache_hit": 20000,
+    "cache_miss": 10000,
+    "messages": 10,
+    "tool_calls": 1156,
+    "agents_spawned": 2,
+    "status": "running"
+  }
+}

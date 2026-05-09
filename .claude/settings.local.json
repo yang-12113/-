@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(D:/orchard_farmer_group1/**)",
+      "Bash(python D:/orchard_farmer_group1/**)",
+      "Bash(wc *)",
+      "Bash(find D:/orchard_farmer_group1/**)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(grep *)",
+      "Bash(sort *)",
+      "Bash(du *)",
+      "Bash(mkdir *)",
+      "Write(C:/Users/ASUS/.claude/projects/**)",
+      "Edit(C:/Users/ASUS/.claude/projects/**)"
+    ]
+  }
+}

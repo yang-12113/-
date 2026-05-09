@@ -29,6 +29,67 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 CLASS_ID = 0
 CLASS_NAME = "obstacle"
 
+# RUGD provides RGB semantic masks. This palette is the public RUGD ontology
+# used for RGB annotations; classes are pooled into binary obstacle/not-obstacle.
+RUGD_RGB_TO_CLASS = {
+    (0, 0, 0): "void",
+    (108, 64, 20): "dirt",
+    (255, 229, 204): "sand",
+    (0, 102, 0): "grass",
+    (0, 255, 0): "tree",
+    (0, 153, 153): "pole",
+    (0, 128, 255): "water",
+    (0, 0, 255): "sky",
+    (255, 255, 0): "vehicle",
+    (255, 0, 127): "container",
+    (64, 64, 64): "asphalt",
+    (255, 128, 0): "gravel",
+    (255, 0, 0): "mulch",
+    (153, 76, 0): "rock-bed",
+    (102, 102, 0): "log",
+    (0, 255, 128): "bicycle",
+    (204, 153, 255): "person",
+    (102, 0, 204): "fence",
+    (255, 153, 204): "bush",
+    (0, 102, 102): "sign",
+    (153, 204, 255): "rock",
+    (102, 255, 255): "bridge",
+    (101, 101, 11): "concrete",
+    (114, 85, 47): "picnic-table",
+    (128, 0, 0): "building",
+}
+
+RUGD_DEFAULT_POSITIVE_CLASSES = {
+    "rock",
+    "log",
+    "pole",
+    "container",
+    "fence",
+    "sign",
+    "vehicle",
+    "bicycle",
+    "picnic-table",
+    "building",
+    "bridge",
+}
+
+RUGD_TRAVERSABLE_OR_BACKGROUND_CLASSES = {
+    "void",
+    "dirt",
+    "sand",
+    "grass",
+    "tree",
+    "water",
+    "sky",
+    "asphalt",
+    "gravel",
+    "mulch",
+    "rock-bed",
+    "person",
+    "bush",
+    "concrete",
+}
+
 
 @dataclass(frozen=True)
 class DatasetItem:
@@ -249,6 +310,146 @@ def road_items(public_root: Path, min_area_px: float, max_points: int) -> list[D
                     note="semantic obstacle/anomaly mask converted to instance-like polygon",
                 )
             )
+    return items
+
+
+def _is_probable_rugd_mask(path: Path) -> bool:
+    parts = {p.lower() for p in path.parts}
+    name = path.name.lower()
+    if any(token in parts for token in {"ann", "anns", "annotation", "annotations", "label", "labels", "mask", "masks"}):
+        return True
+    return any(token in name for token in ("annotation", "label", "mask", "gt"))
+
+
+def _is_probable_rugd_image(path: Path) -> bool:
+    return not _is_probable_rugd_mask(path)
+
+
+def _normalize_rugd_stem(stem: str) -> str:
+    out = stem.lower()
+    for token in ("_labels_semantic", "_label", "_labels", "_annotation", "_annotations", "_mask", "_gt", "_color"):
+        out = out.replace(token, "")
+    return out
+
+
+def _rugd_sequence_name(path: Path) -> str:
+    parts = [p for p in path.parts]
+    for i, part in enumerate(parts):
+        low = part.lower()
+        if low in {"img", "image", "images", "ann", "annotation", "annotations", "label", "labels", "mask", "masks"} and i > 0:
+            return parts[i - 1]
+    if len(parts) >= 2:
+        return parts[-2]
+    return "unknown"
+
+
+def _rugd_label_lines(
+    mask_path: Path,
+    *,
+    image_width: int,
+    image_height: int,
+    positive_classes: set[str],
+    min_area_px: float,
+    max_points: int,
+) -> tuple[list[str], dict[str, int]]:
+    arr = np.asarray(Image.open(mask_path).convert("RGB"))
+    lines: list[str] = []
+    class_pixels: Counter[str] = Counter()
+    for rgb, class_name in RUGD_RGB_TO_CLASS.items():
+        class_mask = np.all(arr == np.asarray(rgb, dtype=np.uint8), axis=2)
+        pixels = int(class_mask.sum())
+        if pixels <= 0:
+            continue
+        class_pixels[class_name] += pixels
+        if class_name not in positive_classes:
+            continue
+        lines.extend(
+            mask_to_yolo_lines(
+                class_mask.astype(np.uint8),
+                image_width=image_width,
+                image_height=image_height,
+                min_area_px=max(80.0, min_area_px),
+                max_points=max_points,
+            )
+        )
+    return lines, dict(class_pixels)
+
+
+def rugd_items(
+    public_root: Path,
+    min_area_px: float,
+    max_points: int,
+    *,
+    positive_classes: set[str],
+    max_empty_per_group: int,
+    max_items: int,
+) -> list[DatasetItem]:
+    rugd_root = public_root / "rugd"
+    extracted = rugd_root / "extracted"
+    search_roots = [p for p in (extracted / "frames", extracted / "annotations", extracted / "sample", extracted) if p.exists()]
+    if not search_roots:
+        return []
+
+    all_images: list[Path] = []
+    for root in search_roots:
+        all_images.extend([p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES])
+    masks = sorted([p for p in all_images if _is_probable_rugd_mask(p)])
+    natural_images = sorted([p for p in all_images if _is_probable_rugd_image(p)])
+    if not masks or not natural_images:
+        return []
+
+    image_by_stem: dict[str, list[Path]] = defaultdict(list)
+    for image_path in natural_images:
+        image_by_stem[_normalize_rugd_stem(image_path.stem)].append(image_path)
+
+    items: list[DatasetItem] = []
+    empty_by_group: Counter[str] = Counter()
+    for mask_path in masks:
+        key = _normalize_rugd_stem(mask_path.stem)
+        candidates = image_by_stem.get(key) or []
+        if not candidates:
+            continue
+        image_path = min(candidates, key=lambda p: abs(len(str(p)) - len(str(mask_path))))
+        try:
+            with Image.open(image_path) as im:
+                width, height = im.size
+            lines, class_pixels = _rugd_label_lines(
+                mask_path,
+                image_width=width,
+                image_height=height,
+                positive_classes=positive_classes,
+                min_area_px=min_area_px,
+                max_points=max_points,
+            )
+        except Exception:
+            continue
+
+        sequence = _rugd_sequence_name(mask_path)
+        source_group = f"rugd:{sequence}"
+        if not lines:
+            if max_empty_per_group <= 0 or empty_by_group[source_group] >= max_empty_per_group:
+                continue
+            known_pixels = sum(class_pixels.values())
+            if known_pixels <= 0:
+                continue
+            empty_by_group[source_group] += 1
+
+        items.append(
+            DatasetItem(
+                source="rugd",
+                source_group=source_group,
+                original_id=f"{sequence}/{mask_path.stem}",
+                image_path=image_path,
+                label_lines=tuple(lines),
+                split=split_bucket(source_group, train_pct=64, val_pct=10),
+                note=(
+                    "RUGD RGB semantic mask pooled to binary obstacle; "
+                    f"positive_classes={','.join(sorted(positive_classes))}"
+                ),
+            )
+        )
+        if max_items > 0 and len(items) >= max_items:
+            break
     return items
 
 
@@ -573,7 +774,11 @@ def validate_labels(output_root: Path, manifest: list[dict[str, Any]]) -> dict[s
         for k, v in source_original_splits.items()
         if len(v) > 1
     ]
-    group_overlap = [{"source_group": k, "splits": sorted(v)} for k, v in group_splits.items() if k.startswith("fsoco:") and len(v) > 1]
+    group_overlap = [
+        {"source_group": k, "splits": sorted(v)}
+        for k, v in group_splits.items()
+        if (k.startswith("fsoco:") or k.startswith("rugd:")) and len(v) > 1
+    ]
     image_hash_overlap = [{"sha256": k, "items": v} for k, v in image_hashes.items() if len({x.split(":", 1)[0] for x in v}) > 1]
 
     blocking_errors: list[str] = []
@@ -586,7 +791,7 @@ def validate_labels(output_root: Path, manifest: list[dict[str, Any]]) -> dict[s
     if source_original_overlap:
         blocking_errors.append(f"source_original_overlap={len(source_original_overlap)}")
     if group_overlap:
-        blocking_errors.append(f"fsoco_group_overlap={len(group_overlap)}")
+        blocking_errors.append(f"source_group_overlap={len(group_overlap)}")
     if image_hash_overlap:
         blocking_errors.append(f"image_hash_overlap={len(image_hash_overlap)}")
     if positive_by_split["train"] <= 0 or positive_by_split["val"] <= 0:
@@ -606,8 +811,8 @@ def validate_labels(output_root: Path, manifest: list[dict[str, Any]]) -> dict[s
         "source_counts": dict(source_counts),
         "source_original_overlap_count": len(source_original_overlap),
         "source_original_overlap_examples": source_original_overlap[:10],
-        "fsoco_group_overlap_count": len(group_overlap),
-        "fsoco_group_overlap_examples": group_overlap[:10],
+        "source_group_overlap_count": len(group_overlap),
+        "source_group_overlap_examples": group_overlap[:10],
         "image_hash_overlap_count": len(image_hash_overlap),
         "image_hash_overlap_examples": image_hash_overlap[:10],
     }
@@ -673,8 +878,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-local-negatives", type=int, default=300)
     parser.add_argument("--max-review-queue", type=int, default=300)
     parser.add_argument("--max-raw-review-videos", type=int, default=8)
+    parser.add_argument("--max-rugd-empty-per-group", type=int, default=80)
+    parser.add_argument("--max-rugd-items", type=int, default=0, help="Debug cap for RUGD items; 0 means no cap.")
+    parser.add_argument(
+        "--rugd-positive-classes",
+        default=",".join(sorted(RUGD_DEFAULT_POSITIVE_CLASSES)),
+        help="Comma-separated RUGD semantic classes to pool as binary obstacle.",
+    )
     parser.add_argument("--min-polygon-area-px", type=float, default=18.0)
     parser.add_argument("--max-polygon-points", type=int, default=120)
+    parser.add_argument("--include-rugd", action="store_true")
     parser.add_argument("--skip-fsoco", action="store_true")
     parser.add_argument("--skip-road", action="store_true")
     parser.add_argument("--skip-local-negatives", action="store_true")
@@ -695,6 +908,21 @@ def main() -> int:
         items.extend(fsoco_items(public_root, min_area_px=args.min_polygon_area_px, max_points=args.max_polygon_points))
     if not args.skip_road:
         items.extend(road_items(public_root, min_area_px=args.min_polygon_area_px, max_points=args.max_polygon_points))
+    if args.include_rugd:
+        positive_classes = {x.strip() for x in str(args.rugd_positive_classes).split(",") if x.strip()}
+        unknown_classes = sorted(positive_classes - set(RUGD_RGB_TO_CLASS.values()))
+        if unknown_classes:
+            raise RuntimeError(f"Unknown RUGD positive classes: {unknown_classes}")
+        items.extend(
+            rugd_items(
+                public_root,
+                min_area_px=args.min_polygon_area_px,
+                max_points=args.max_polygon_points,
+                positive_classes=positive_classes,
+                max_empty_per_group=int(args.max_rugd_empty_per_group),
+                max_items=int(args.max_rugd_items),
+            )
+        )
     if not args.skip_local_negatives:
         items.extend(local_negative_items(results_root, max_items=int(args.max_local_negatives)))
     if not args.skip_manual_reviewed:

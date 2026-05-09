@@ -12,6 +12,7 @@ This is still shadow-only. It must not publish `/car_cmd_vel`, must not emit `ve
 
 - FSOCO segmentation: cone masks in Supervisely bitmap format. All `seg_*_cone` classes are collapsed into class `0 obstacle`.
 - RoadObstacle21 / RoadAnomaly21: pixel masks are converted into obstacle polygons. Ignore pixels remain ignored and are not trained as background.
+- RUGD: optional large off-road semantic segmentation source. RGB semantic masks are pooled into binary obstacle polygons for hard obstacle classes such as rock, log, pole, container, fence, sign, vehicle, bicycle, picnic-table, building, and bridge. Person is deliberately excluded to avoid colliding with the existing person detector/ReID chain.
 - Local car-camera review frames: only clear background frames are auto-added as empty-label negatives. Uncertain reflection, mask, and risk frames go into `review_queue` for manual confirmation.
 - Manual reviewed local labels: expected under `D:\orchard_farmer_group1\reid\data\obstacle_seg_review\manual_yolo`.
 
@@ -22,6 +23,7 @@ References:
 - RoadAnomaly21/RoadObstacle21 HF mirror: https://huggingface.co/datasets/kumuji/roadanomaly21_roadobstacle21
 - Ultralytics segmentation training: https://docs.ultralytics.com/tasks/segment/
 - Ultralytics segmentation dataset format: https://docs.ultralytics.com/datasets/segment/
+- RUGD dataset: https://rugd.vision/
 
 ## Dataset Build
 
@@ -42,6 +44,30 @@ Required output:
 - `review_queue\review_manifest.csv`
 
 The build must report `ok_for_training=true`. Blocking errors include missing files, invalid labels, class IDs other than `0`, train/val source leakage, image hash overlap, or missing positive labels in train/val.
+
+## Large RUGD Build
+
+RUGD is not downloaded by default because it is large. To download raw frames, annotations, extract them, and rebuild the combined dataset:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\orchard_farmer_group1\scripts\prepare_obstacle_large_rugd_dataset_20260429.ps1 `
+  -DownloadRugd `
+  -Extract
+```
+
+If RUGD archives are already downloaded and extracted, rebuild only:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\orchard_farmer_group1\scripts\prepare_obstacle_large_rugd_dataset_20260429.ps1 `
+  -SkipDownload
+```
+
+RUGD conversion rules:
+
+- Positive obstacle classes: `rock, log, pole, container, fence, sign, vehicle, bicycle, picnic-table, building, bridge`.
+- Background/traversable classes such as dirt, sand, grass, asphalt, gravel, mulch, concrete, water, sky, bush, tree, and person are not positive obstacle masks.
+- Empty labels are sampled per RUGD sequence to improve ground/background false-positive control.
+- RUGD sequence groups must not cross train/val/test.
 
 ## Review Package
 
@@ -99,7 +125,8 @@ Final model after manual review labels are added:
 ```powershell
 powershell -ExecutionPolicy Bypass -File D:\orchard_farmer_group1\scripts\train_obstacle_seg_yolo11n_20260429.ps1 `
   -Stage Final `
-  -RebuildData
+  -RebuildData `
+  -IncludeRugd
 ```
 
 One-pass gated run:
@@ -124,13 +151,14 @@ Default training parameters:
 - workers: `4`
 - device: `0`
 - optimizer: `AdamW`
-- lr0: `0.002`
+- lr0: `0.002` for bootstrap, `0.0015` for final
 - lrf: `0.01`
 - weight_decay: `0.0005`
 - amp: enabled
 - cache: disabled
-- close_mosaic: `15` for final
-- patience: `35` for final
+- close_mosaic: `20` for final
+- patience: `40` for final
+- epochs: `40` for bootstrap, `160` for final
 
 Reasoning: RTX 4060 Laptop 8GB should be kept stable. Larger batch can be tested later, but earlier Windows shared-memory failures in this project mean `workers=4` and no cache are safer defaults.
 

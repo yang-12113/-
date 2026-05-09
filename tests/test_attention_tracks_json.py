@@ -8,6 +8,7 @@ from pathlib import Path
 from reid.runtime.attention_tracks_json import (
     atomic_write_json,
     build_attention_tracks_message,
+    build_vertical_column_distance_roi,
     frame_box_to_attention_box,
 )
 
@@ -76,6 +77,61 @@ class AttentionTracksJsonTests(unittest.TestCase):
             self.assertTrue(path.exists())
             loaded = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(loaded["tracks"], [])
+
+    def test_distance_roi_keeps_detector_bbox_unchanged(self) -> None:
+        payload = build_attention_tracks_message(
+            [{"track_id": 1, "bbox_xyxy": [200, 100, 260, 260], "score": 0.8}],
+            frame_index=1,
+            frame_width=640,
+            frame_height=480,
+            source_width=1920,
+            source_height=1080,
+            bbox_width=640,
+            bbox_height=640,
+            bbox_coord_mode="letterbox",
+            distance_roi_policy="vertical-column",
+            stamp=1.0,
+        )
+        track = payload["tracks"][0]
+        self.assertEqual(track["bbox"], [200.0, 215.0, 260.0, 335.0])
+        self.assertIn("distance_roi_bbox", track)
+        self.assertEqual(track["distance_roi_policy"], "vertical_column_v1")
+        self.assertEqual(track["bbox"], [200.0, 215.0, 260.0, 335.0])
+        self.assertGreater(track["distance_roi_bbox"][3], track["bbox"][3])
+        self.assertEqual(track["distance_roi_bbox"][3], 639.0)
+
+    def test_distance_roi_is_clamped(self) -> None:
+        roi = build_vertical_column_distance_roi(
+            [620, 10, 639, 200],
+            all_bboxes=[[620, 10, 639, 200]],
+            canvas_width=640,
+            canvas_height=640,
+        )
+        self.assertTrue(all(0.0 <= value <= 639.0 for value in roi))
+        self.assertEqual(roi[3], 639.0)
+
+    def test_distance_roi_is_clipped_between_neighbor_centers(self) -> None:
+        payload = build_attention_tracks_message(
+            [
+                {"track_id": 1, "bbox_xyxy": [100, 100, 160, 300], "score": 0.8},
+                {"track_id": 2, "bbox_xyxy": [180, 100, 240, 300], "score": 0.8},
+            ],
+            frame_index=1,
+            frame_width=640,
+            frame_height=480,
+            source_width=640,
+            source_height=480,
+            bbox_width=640,
+            bbox_height=640,
+            bbox_coord_mode="frame",
+            distance_roi_policy="vertical-column",
+            stamp=1.0,
+        )
+        first_roi = payload["tracks"][0]["distance_roi_bbox"]
+        second_roi = payload["tracks"][1]["distance_roi_bbox"]
+        midpoint = ((100 + 160) * 0.5 + (180 + 240) * 0.5) * 0.5
+        self.assertLessEqual(first_roi[2], midpoint)
+        self.assertGreaterEqual(second_roi[0], midpoint)
 
 
 if __name__ == "__main__":
