@@ -45,6 +45,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import numpy as np
 import torchreid
 
 # Phase 2a: BNNeck + Last Stride=1 + Center Loss
@@ -303,16 +304,73 @@ def build_engine(datamanager, model, optimizer, scheduler, center_loss, center_o
 # 评估函数
 # ---------------------------------------------------------------------------
 def evaluate(model, test_loader, device, name="market1501"):
-    """在测试集上评估模型。"""
+    """在测试集上评估模型 (自定义特征提取, 兼容 BNNeckWrapper)。"""
     model.eval()
-    feature_extractor = torchreid.utils.FeatureExtractor(model, device=device)
-
     logging.info(f"评估 {name} ...")
-    rank1, mAP = torchreid.utils.ReIDEvaluator(
-        test_loader,
-        feature_extractor,
-        normalize_feature=True,
-    )()
+
+    # test_loader 是 dict: {dataset_name: {"query": loader, "gallery": loader}}
+    # 提取 query 和 gallery 特征
+    query_loader = test_loader[name]["query"]
+    gallery_loader = test_loader[name]["gallery"]
+
+    def extract_features(loader):
+        features, labels, camids = [], [], []
+        with torch.no_grad():
+            for batch in loader:
+                imgs = batch["img"].to(device)
+                feat = model(imgs)
+                feat = F.normalize(feat, p=2, dim=1)
+                features.append(feat.cpu())
+                labels.append(batch["pid"])
+                camids.append(batch["camid"])
+        return torch.cat(features).numpy(), torch.cat(labels).numpy(), torch.cat(camids).numpy()
+
+    q_feats, q_labels, q_camids = extract_features(query_loader)
+    g_feats, g_labels, g_camids = extract_features(gallery_loader)
+
+    # 计算相似度矩阵 (cosine similarity, 已L2归一化)
+    # distmat = -similarity (距离 = -相似度)
+    distmat = -(q_feats @ g_feats.T)  # (num_query, num_gallery)
+
+    # 排除同一图片 (距离=0) 和同一 camera 的匹配
+    matches = (q_labels[:, None] == g_labels[None, :])
+    for i in range(len(q_labels)):
+        same_cam = (q_camids[i] == g_camids)
+        matches[i, same_cam] = False
+
+    # 计算 Rank-1
+    num_query = len(q_labels)
+    rank1_count = 0
+    for i in range(num_query):
+        if matches[i].any():
+            valid_dist = distmat[i].copy()
+            valid_dist[~matches[i]] = np.inf
+            nearest = np.argmin(valid_dist)
+            if matches[i, nearest]:
+                rank1_count += 1
+    rank1 = rank1_count / num_query
+
+    # 计算 mAP
+    ap_sum = 0.0
+    for i in range(num_query):
+        if not matches[i].any():
+            continue
+        valid_dist = distmat[i].copy()
+        valid_dist[~matches[i]] = np.inf
+        sorted_idx = np.argsort(valid_dist)
+        sorted_matches = matches[i, sorted_idx]
+        tp = np.cumsum(sorted_matches)
+        fp = np.cumsum(~sorted_matches)
+        precision = tp / (tp + fp)
+        recall = tp / matches[i].sum()
+        ap = 0.0
+        for r in np.arange(0, 1.1, 0.1):
+            prec_at_r = precision[recall >= r]
+            if len(prec_at_r) > 0:
+                ap += np.max(prec_at_r) / 11
+        ap_sum += ap
+    mAP = ap_sum / num_query
+
     logging.info(f"  Rank-1: {rank1:.2%}, mAP: {mAP:.2%}")
     return rank1, mAP
 
@@ -441,9 +499,9 @@ def main():
         running_center = 0.0
         batch_count = 0
 
-        for batch_idx, (imgs, labels, _) in enumerate(train_loader):
-            imgs = imgs.to(device)
-            labels = labels.to(device)
+        for batch_idx, batch in enumerate(train_loader):
+            imgs = batch["img"].to(device)
+            labels = batch["pid"].to(device)
 
             # Forward: BNNeck 返回 (cls_score, global_feat)
             cls_score, global_feat = model(imgs)
@@ -491,7 +549,7 @@ def main():
 
         # ---- 评估 ----
         if (epoch + 1) % args.eval_freq == 0 or epoch == args.epochs - 1:
-            rank1, mAP = evaluate(model, test_loader, device, name=datamanager.test_sets[0] if datamanager.test_sets else "test")
+            rank1, mAP = evaluate(model, test_loader, device, name=datamanager.sources[0] if datamanager.sources else "test")
 
             # 保存 checkpoint
             ckpt_path = model_dir / f"model.pth.tar-{epoch + 1}"
@@ -512,7 +570,7 @@ def main():
     logging.info(f"训练完成: {train_time / 3600:.1f} 小时")
 
     # 最终评估
-    rank1, mAP = evaluate(model, test_loader, device, name=datamanager.test_sets[0] if datamanager.test_sets else "test")
+    rank1, mAP = evaluate(model, test_loader, device, name=datamanager.sources[0] if datamanager.sources else "test")
     logging.info(f"最终: Rank-1={rank1:.2%}, mAP={mAP:.2%}")
 
     # 训练报告
