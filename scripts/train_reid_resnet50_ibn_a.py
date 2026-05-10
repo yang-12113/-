@@ -224,8 +224,8 @@ def build_optimizer(model: torch.nn.Module, center_loss: CenterLoss, args) -> tu
     """构建优化器。
 
     主优化器 (Adam):
-    - Backbone (卷积层): lr × 0.1 (慢学习，保留预训练特征)
-    - BNNeck + Classifier: lr × 1.0 (快学习，适应新身份)
+    - 统一 lr=3.5e-4, 不分层 (reid-strong-baseline 配置)
+    - 原因: reid-strong-baseline 验证过统一 lr 效果更好
 
     Center Loss 优化器 (SGD):
     - lr=0.5, 无 weight_decay
@@ -234,22 +234,19 @@ def build_optimizer(model: torch.nn.Module, center_loss: CenterLoss, args) -> tu
     Returns:
         (main_optimizer, center_optimizer)
     """
-    # 主模型参数
+    # 主模型参数 (统一 lr, 不分层)
     params = []
     for key, value in model.named_parameters():
         if not value.requires_grad:
             continue
-        if "classifier" in key or "bnnneck" in key or "fc" in key:
-            params.append({"params": value, "lr": args.lr, "weight_decay": args.weight_decay})
-        else:
-            params.append({"params": value, "lr": args.lr * 0.1, "weight_decay": args.weight_decay})
+        params.append({"params": value, "lr": args.lr, "weight_decay": args.weight_decay})
 
     main_optimizer = torch.optim.Adam(params, lr=args.lr, weight_decay=args.weight_decay)
 
     # Center Loss 独立 SGD 优化器
     center_optimizer = torch.optim.SGD(center_loss.parameters(), lr=args.center_lr)
 
-    logging.info(f"主优化器: Adam, lr={args.lr}, staged_lr=True (backbone 0.1x)")
+    logging.info(f"主优化器: Adam, lr={args.lr}, 统一lr (不分层)")
     logging.info(f"Center优化器: SGD, lr={args.center_lr}")
     return main_optimizer, center_optimizer
 
@@ -260,17 +257,20 @@ def build_optimizer(model: torch.nn.Module, center_loss: CenterLoss, args) -> tu
 def build_scheduler(optimizer: torch.optim.Adam, args) -> object:
     """构建学习率调度器。
 
-    策略 (来自 reid-strong-baseline + torchreid 最佳实践):
+    策略 (来自 reid-strong-baseline):
     - Phase 1 (epoch 0-9): Linear warmup, lr 从 0.01×base 线性增长到 base
-    - Phase 2 (epoch 10-119): Cosine annealing, lr 从 base 余弦衰减到 0
+    - Phase 2 (epoch 10-39): 保持 base lr
+    - Phase 3 (epoch 40-69): lr × 0.1
+    - Phase 4 (epoch 70-119): lr × 0.01
     """
-    from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
+    from torch.optim.lr_scheduler import LinearLR, MultiStepLR, SequentialLR
 
     warmup = LinearLR(optimizer, start_factor=0.01, total_iters=args.warmup_epochs)
-    cosine = CosineAnnealingLR(optimizer, T_max=args.epochs - args.warmup_epochs)
-    scheduler = SequentialLR(optimizer, schedulers=[warmup, cosine], milestones=[args.warmup_epochs])
+    # Step decay: epoch 40 和 70 时 lr 降到 0.1x
+    step_decay = MultiStepLR(optimizer, milestones=[40, 70], gamma=0.1)
+    scheduler = SequentialLR(optimizer, schedulers=[warmup, step_decay], milestones=[args.warmup_epochs])
 
-    logging.info(f"调度: Linear Warmup {args.warmup_epochs} epochs + Cosine Annealing")
+    logging.info(f"调度: Linear Warmup {args.warmup_epochs} epochs + Step Decay [40, 70] gamma=0.1")
     return scheduler
 
 
