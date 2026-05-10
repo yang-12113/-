@@ -43,7 +43,14 @@ import time
 from pathlib import Path
 
 import torch
+import torch.nn as nn
+import torch.nn.functional as F
 import torchreid
+
+# Phase 2a: BNNeck + Last Stride=1 + Center Loss
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "reid" / "runtime"))
+from bnnneck import build_model_with_bnnneck, apply_last_stride_one
+from center_loss import CenterLoss
 
 # ---------------------------------------------------------------------------
 # Windows DataLoader 兼容补丁 (来自项目 reid_train_osnet.py)
@@ -182,49 +189,68 @@ def build_datamanager(args) -> torchreid.data.ImageDataManager:
 
 
 # ---------------------------------------------------------------------------
-# 模型
+# 模型 (Phase 2a: BNNeck + Last Stride=1)
 # ---------------------------------------------------------------------------
 def build_model(num_classes: int, model_name: str, pretrained: bool) -> torch.nn.Module:
-    """构建 ReID 模型。
+    """构建带 BNNeck + Last Stride=1 的 ReID 模型。
 
-    resnet50_ibn_a:
-    - ResNet50 backbone + IBN-a (Instance-Batch Normalization)
-    - IBN-a 在前几层用 InstanceNorm, 后面用 BatchNorm
-    - 提供更好的跨域泛化能力 (论文: arxiv 1807.09740)
-    - 参数量: 25.6M, 推理: ~40-50 FPS (RTX 4060)
-    - 输出: 2048-dim 全局特征 (经过 BNNeck 后 2048-dim)
+    Phase 2a BOT tricks:
+    - BNNeck: GAP 后插入 BatchNorm1d, 分离 softmax 和 triplet 特征空间
+    - Last Stride=1: layer4 stride 2→1, 保留更多空间信息
+    - 效果: 预计 mAP +8% (74.9% → ~83%)
+
+    模型结构:
+    - Input (3x256x128) → ResNet50-IBN-a → feature_map (2048x16x8)
+    - GAP → global_feat (2048)
+    - BNNeck (BatchNorm1d) → feat (2048)
+    - Classifier (Linear) → cls_score (num_classes)
     """
-    model = torchreid.models.build_model(
-        name=model_name,
+    model = build_model_with_bnnneck(
+        model_name=model_name,
         num_classes=num_classes,
-        loss="triplet",  # 启用分类头 + 特征头
         pretrained=pretrained,
+        last_stride_one=True,
     )
+    logging.info("BNNeck: BatchNorm1d(2048) + Linear(2048, num_classes, bias=False)")
+    logging.info("Last Stride=1: layer4 stride 2→1, 特征图 16x8")
     return model
 
 
 # ---------------------------------------------------------------------------
-# 优化器 (分层学习率)
+# 优化器 (分层学习率 + Center Loss 独立优化器)
 # ---------------------------------------------------------------------------
-def build_optimizer(model: torch.nn.Module, args) -> torch.optim.Adam:
-    """构建 Adam 优化器，分层学习率。
+def build_optimizer(model: torch.nn.Module, center_loss: CenterLoss, args) -> tuple:
+    """构建优化器。
 
-    策略 (来自 reid-strong-baseline):
+    主优化器 (Adam):
     - Backbone (卷积层): lr × 0.1 (慢学习，保留预训练特征)
-    - Classifier (全连接层): lr × 1.0 (快学习，适应新身份)
+    - BNNeck + Classifier: lr × 1.0 (快学习，适应新身份)
+
+    Center Loss 优化器 (SGD):
+    - lr=0.5, 无 weight_decay
+    - 梯度缩放: grad *= (1. / center_loss_weight)
+
+    Returns:
+        (main_optimizer, center_optimizer)
     """
+    # 主模型参数
     params = []
     for key, value in model.named_parameters():
         if not value.requires_grad:
             continue
-        if "classifier" in key or "fc" in key:
+        if "classifier" in key or "bnnneck" in key or "fc" in key:
             params.append({"params": value, "lr": args.lr, "weight_decay": args.weight_decay})
         else:
             params.append({"params": value, "lr": args.lr * 0.1, "weight_decay": args.weight_decay})
 
-    optimizer = torch.optim.Adam(params, lr=args.lr, weight_decay=args.weight_decay)
-    logging.info(f"优化器: Adam, lr={args.lr}, staged_lr=True (backbone 0.1x)")
-    return optimizer
+    main_optimizer = torch.optim.Adam(params, lr=args.lr, weight_decay=args.weight_decay)
+
+    # Center Loss 独立 SGD 优化器
+    center_optimizer = torch.optim.SGD(center_loss.parameters(), lr=args.center_lr)
+
+    logging.info(f"主优化器: Adam, lr={args.lr}, staged_lr=True (backbone 0.1x)")
+    logging.info(f"Center优化器: SGD, lr={args.center_lr}")
+    return main_optimizer, center_optimizer
 
 
 # ---------------------------------------------------------------------------
@@ -248,31 +274,47 @@ def build_scheduler(optimizer: torch.optim.Adam, args) -> object:
 
 
 # ---------------------------------------------------------------------------
-# 训练引擎
+# 训练引擎 (Phase 2a: CE + Triplet + Center Loss)
 # ---------------------------------------------------------------------------
-def build_engine(datamanager, model, optimizer, scheduler, args) -> torchreid.engine.ImageTripletEngine:
-    """构建训练引擎。
+def build_engine(datamanager, model, optimizer, scheduler, center_loss, center_optimizer, args):
+    """构建训练引擎 (自定义训练循环)。
 
-    ImageTripletEngine = CrossEntropy(label_smooth) + TripletLoss(batch_hard)
-    - CrossEntropy: eps=0.1 (label smoothing, BOT trick)
-    - TripletLoss: margin=0.3, Batch Hard 策略
-    - weight_t=1.0, weight_x=1.0: 两个 loss 等权
+    Loss 组合 (来自 reid-strong-baseline):
+    - CrossEntropy(label_smooth=0.1): 用 BNNeck 后的 feat
+    - TripletLoss(margin=0.3, batch_hard): 用 BN 前的 global_feat
+    - CenterLoss(weight=0.0005): 用 BN 前的 global_feat
+
+    Returns:
+        (criterion_x, criterion_t, train_loader, test_loader)
     """
-    engine = torchreid.engine.ImageTripletEngine(
-        datamanager=datamanager,
-        model=model,
-        optimizer=optimizer,
-        margin=args.margin,
-        weight_t=args.weight_t,
-        weight_x=args.weight_x,
-        scheduler=scheduler,
-        use_gpu=(args.device == "cuda"),
-        label_smooth=True,
-    )
-    logging.info(f"引擎: ImageTripletEngine (CE + Triplet)")
-    logging.info(f"  margin={args.margin}, weight_t={args.weight_t}, weight_x={args.weight_x}")
-    logging.info(f"  label_smooth=True (eps=0.1)")
-    return engine
+    # Loss 函数
+    criterion_x = torch.nn.CrossEntropyLoss(label_smoothing=0.1)
+    criterion_t = torchreid.losses.TripletLoss(margin=args.margin)
+
+    # 训练/测试 DataLoader
+    train_loader = datamanager.train_loader
+    test_loader = datamanager.test_loader
+
+    logging.info(f"Loss: CE(label_smooth=0.1) + Triplet(margin={args.margin}) + Center(weight={args.center_loss_weight})")
+    return criterion_x, criterion_t, train_loader, test_loader
+
+
+# ---------------------------------------------------------------------------
+# 评估函数
+# ---------------------------------------------------------------------------
+def evaluate(model, test_loader, device, name="market1501"):
+    """在测试集上评估模型。"""
+    model.eval()
+    feature_extractor = torchreid.utils.FeatureExtractor(model, device=device)
+
+    logging.info(f"评估 {name} ...")
+    rank1, mAP = torchreid.utils.ReIDEvaluator(
+        test_loader,
+        feature_extractor,
+        normalize_feature=True,
+    )()
+    logging.info(f"  Rank-1: {rank1:.2%}, mAP: {mAP:.2%}")
+    return rank1, mAP
 
 
 # ---------------------------------------------------------------------------
@@ -280,6 +322,10 @@ def build_engine(datamanager, model, optimizer, scheduler, args) -> torchreid.en
 # ---------------------------------------------------------------------------
 def main():
     args = parse_args()
+
+    # 添加 center loss 参数
+    args.center_loss_weight = 0.0005
+    args.center_lr = 0.5
 
     # 日志
     logging.basicConfig(
@@ -292,8 +338,10 @@ def main():
     if args.output_dir:
         output_dir = Path(args.output_dir)
     else:
-        output_dir = Path(__file__).resolve().parent.parent / "reid" / "outputs" / "resnet50_ibn_a_phase1"
+        output_dir = Path(__file__).resolve().parent.parent / "reid" / "outputs" / "resnet50_ibn_a_phase2a"
     output_dir.mkdir(parents=True, exist_ok=True)
+    model_dir = output_dir / "model"
+    model_dir.mkdir(exist_ok=True)
 
     # 设备
     device = args.device
@@ -319,19 +367,38 @@ def main():
     logging.info(f"构建数据管理器: {args.dataset}")
     datamanager = build_datamanager(args)
 
-    # 模型
-    logging.info(f"构建模型: {args.model}")
+    # 模型 (BNNeck + Last Stride=1)
+    logging.info(f"构建模型: {args.model} + BNNeck + Last Stride=1")
     model = build_model(datamanager.num_train_pids, args.model, args.pretrained)
     model = model.to(device)
 
+    # Center Loss
+    center_loss = CenterLoss(
+        num_classes=datamanager.num_train_pids,
+        feat_dim=2048,
+        use_gpu=(device == "cuda"),
+    ).to(device)
+
     # 恢复训练
     start_epoch = 0
+    best_mAP = 0.0
     if args.resume:
         resume_path = Path(args.resume)
         if resume_path.exists():
             logging.info(f"恢复训练: {resume_path}")
-            torchreid.utils.load_pretrained_weights(model, str(resume_path))
-            # 从文件名推断 epoch: model.pth.tar-120 → start_epoch=120
+            # 尝试加载 BNNeck 模型权重
+            checkpoint = torch.load(str(resume_path), map_location="cpu")
+            if "state_dict" in checkpoint:
+                state_dict = checkpoint["state_dict"]
+            else:
+                state_dict = checkpoint
+            # 过滤掉不匹配的 key (如旧的 classifier)
+            model_state = model.state_dict()
+            filtered = {k: v for k, v in state_dict.items() if k in model_state and v.shape == model_state[k].shape}
+            model_state.update(filtered)
+            model.load_state_dict(model_state)
+            logging.info(f"加载了 {len(filtered)}/{len(state_dict)} 个权重")
+
             stem = resume_path.stem
             if "-" in stem:
                 try:
@@ -347,37 +414,111 @@ def main():
         mem_mb = torch.cuda.memory_allocated() / (1024 * 1024)
         logging.info(f"模型显存: {mem_mb:.1f} MB")
 
-    # 优化器 & 调度器
-    optimizer = build_optimizer(model, args)
-    scheduler = build_scheduler(optimizer, args)
+    # 优化器
+    main_optimizer, center_optimizer = build_optimizer(model, center_loss, args)
+    scheduler = build_scheduler(main_optimizer, args)
 
-    # 引擎
-    engine = build_engine(datamanager, model, optimizer, scheduler, args)
+    # Loss 函数
+    criterion_x = torch.nn.CrossEntropyLoss(label_smoothing=0.1)
+    criterion_t = torchreid.losses.TripletLoss(margin=args.margin)
+
+    # 训练 DataLoader
+    train_loader = datamanager.train_loader
+    test_loader = datamanager.test_loader
 
     # 训练
-    logging.info(f"开始训练: {args.epochs} epochs, batch_size={args.batch_size}")
+    logging.info(f"Phase 2a 开始训练: {args.epochs} epochs, batch_size={args.batch_size}")
+    logging.info(f"  BNNeck + Last Stride=1 + Center Loss(weight={args.center_loss_weight})")
     logging.info(f"输出目录: {output_dir}")
     train_start = time.time()
 
-    engine.run(
-        save_dir=str(output_dir),
-        max_epoch=args.epochs,
-        start_epoch=start_epoch,
-        print_freq=args.print_freq,
-        eval_freq=args.eval_freq,
-        start_eval=args.start_eval,
-        test_only=False,
-        ranks=[1, 5, 10, 20],
-        rerank=False,
-        normalize_feature=True,
-    )
+    for epoch in range(start_epoch, args.epochs):
+        # ---- 训练 ----
+        model.train()
+        running_loss = 0.0
+        running_ce = 0.0
+        running_triplet = 0.0
+        running_center = 0.0
+        batch_count = 0
+
+        for batch_idx, (imgs, labels, _) in enumerate(train_loader):
+            imgs = imgs.to(device)
+            labels = labels.to(device)
+
+            # Forward: BNNeck 返回 (cls_score, global_feat)
+            cls_score, global_feat = model(imgs)
+
+            # Loss 计算
+            loss_ce = criterion_x(cls_score, labels)
+            loss_t = criterion_t(global_feat, labels)
+            loss_center = center_loss(global_feat, labels)
+
+            # 总 Loss
+            loss = args.weight_x * loss_ce + args.weight_t * loss_t + args.center_loss_weight * loss_center
+
+            # 反向传播
+            main_optimizer.zero_grad()
+            center_optimizer.zero_grad()
+            loss.backward()
+
+            # Center Loss 梯度缩放
+            for param in center_loss.parameters():
+                if param.grad is not None:
+                    param.grad.data *= (1.0 / args.center_loss_weight)
+
+            main_optimizer.step()
+            center_optimizer.step()
+
+            running_loss += loss.item()
+            running_ce += loss_ce.item()
+            running_triplet += loss_t.item()
+            running_center += loss_center.item()
+            batch_count += 1
+
+            if (batch_idx + 1) % args.print_freq == 0:
+                avg_loss = running_loss / batch_count
+                avg_ce = running_ce / batch_count
+                avg_t = running_triplet / batch_count
+                avg_c = running_center / batch_count
+                lr = main_optimizer.param_groups[0]["lr"]
+                logging.info(
+                    f"Epoch [{epoch+1}/{args.epochs}] Batch [{batch_idx+1}/{len(train_loader)}] "
+                    f"Loss={avg_loss:.4f} CE={avg_ce:.4f} Triplet={avg_t:.4f} Center={avg_c:.4f} lr={lr:.6f}"
+                )
+
+        # 学习率调度
+        scheduler.step()
+
+        # ---- 评估 ----
+        if (epoch + 1) % args.eval_freq == 0 or epoch == args.epochs - 1:
+            rank1, mAP = evaluate(model, test_loader, device, name=datamanager.test_sets[0] if datamanager.test_sets else "test")
+
+            # 保存 checkpoint
+            ckpt_path = model_dir / f"model.pth.tar-{epoch + 1}"
+            torch.save({"state_dict": model.state_dict(), "epoch": epoch + 1, "mAP": mAP}, str(ckpt_path))
+
+            if mAP > best_mAP:
+                best_mAP = mAP
+                best_path = model_dir / "model_best.pth.tar"
+                torch.save({"state_dict": model.state_dict(), "epoch": epoch + 1, "mAP": mAP}, str(best_path))
+                logging.info(f"  新最佳模型: mAP={best_mAP:.2%}")
+
+        # 每 10 epoch 保存
+        if (epoch + 1) % 10 == 0:
+            ckpt_path = model_dir / f"model.pth.tar-{epoch + 1}"
+            torch.save({"state_dict": model.state_dict(), "epoch": epoch + 1}, str(ckpt_path))
 
     train_time = time.time() - train_start
     logging.info(f"训练完成: {train_time / 3600:.1f} 小时")
 
+    # 最终评估
+    rank1, mAP = evaluate(model, test_loader, device, name=datamanager.test_sets[0] if datamanager.test_sets else "test")
+    logging.info(f"最终: Rank-1={rank1:.2%}, mAP={mAP:.2%}")
+
     # 训练报告
     report = {
         "model_name": args.model,
+        "phase": "2a_bnnneck_laststride_center",
         "dataset": args.dataset,
         "num_train_pids": int(datamanager.num_train_pids),
         "num_train_cams": int(datamanager.num_train_cams),
@@ -389,8 +530,15 @@ def main():
         "weight_decay": args.weight_decay,
         "warmup_epochs": args.warmup_epochs,
         "margin": args.margin,
+        "center_loss_weight": args.center_loss_weight,
+        "center_lr": args.center_lr,
         "staged_lr": args.staged_lr,
         "random_erase": args.random_erase,
+        "bnnneck": True,
+        "last_stride_one": True,
+        "final_rank1": float(rank1),
+        "final_mAP": float(mAP),
+        "best_mAP": float(best_mAP),
         "device": device,
         "train_time_hours": round(train_time / 3600, 2),
         "output_dir": str(output_dir),
