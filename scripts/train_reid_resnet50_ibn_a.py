@@ -109,7 +109,7 @@ def parse_args() -> argparse.Namespace:
 
     # 增强
     p.add_argument("--random-erase", type=float, default=0.5,
-                    help="Random Erasing 概率 (BOT trick: +4-5% mAP)")
+                    help="Random Erasing 概率 (BOT trick: +4-5%% mAP)")
 
     # 评估
     p.add_argument("--eval-freq", type=int, default=10,
@@ -174,7 +174,7 @@ def build_datamanager(args) -> torchreid.data.ImageDataManager:
 
     logging.info(f"数据集: {sources}")
     logging.info(f"训练身份数: {datamanager.num_train_pids}")
-    logging.info(f"训练图片数: {datamanager.num_train_images}")
+    logging.info(f"训练摄像头数: {datamanager.num_train_cams}")
     logging.info(f"采样: RandomIdentitySampler(P={args.batch_size // args.num_instances}, K={args.num_instances})")
     logging.info(f"增强: {transforms}")
 
@@ -303,7 +303,7 @@ def main():
     logging.info(f"设备: {device}")
     if device == "cuda":
         logging.info(f"GPU: {torch.cuda.get_device_name(0)}")
-        logging.info(f"显存: {torch.cuda.get_device_properties(0).total_mem / (1024**3):.1f} GB")
+        logging.info(f"显存: {torch.cuda.get_device_properties(0).total_memory / (1024**3):.1f} GB")
 
     # Windows 兼容
     if sys.platform == "win32":
@@ -380,7 +380,7 @@ def main():
         "model_name": args.model,
         "dataset": args.dataset,
         "num_train_pids": int(datamanager.num_train_pids),
-        "num_train_images": int(datamanager.num_train_images),
+        "num_train_cams": int(datamanager.num_train_cams),
         "epochs": args.epochs,
         "start_epoch": start_epoch,
         "batch_size": args.batch_size,
