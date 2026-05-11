@@ -1,0 +1,6 @@
+Epoch 10: Rank-1=89.07%, mAP=71.75%
+Epoch 30: Rank-1=92.28%, mAP=76.17%
+Epoch 50: Rank-1=92.43%, mAP=76.46%
+Epoch 70: Rank-1=96.35%, mAP=87.09%
+Epoch 90: Rank-1=96.70%, mAP=88.28%
+Epoch 120: Rank-1=96.53%, mAP=88.81%

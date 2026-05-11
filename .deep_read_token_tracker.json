@@ -27,12 +27,12 @@
   "current_session": {
     "session_id": "20260508T110407",
     "started_at": "2026-05-08T11:04:07.844317+00:00",
-    "input_tokens": 1080500,
+    "input_tokens": 2001000,
     "output_tokens": 290000,
     "cache_hit": 20000,
     "cache_miss": 10000,
     "messages": 10,
-    "tool_calls": 1156,
+    "tool_calls": 2997,
     "agents_spawned": 2,
     "status": "running"
   }

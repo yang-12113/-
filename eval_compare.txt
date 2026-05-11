@@ -1,0 +1,2 @@
+Phase 2a (ep90): Rank-1=0.00%, mAP=88.47%
+Phase 2b best:  Rank-1=0.00%, mAP=82.88%
