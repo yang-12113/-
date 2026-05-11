@@ -108,14 +108,14 @@ def parse_args() -> argparse.Namespace:
                     help="Linear warmup 轮数")
     p.add_argument("--staged-lr", action="store_true", default=True,
                     help="分层学习率 (backbone 0.1x, classifier 1x)")
-    p.add_argument("--margin", type=float, default=0.3,
-                    help="Triplet loss margin")
+    p.add_argument("--margin", type=float, default=0.0,
+                    help="Triplet loss margin (0.0=soft margin)")
     p.add_argument("--weight-t", type=float, default=1.0,
                     help="Triplet loss 权重")
     p.add_argument("--weight-x", type=float, default=1.0,
                     help="Softmax loss 权重")
-    p.add_argument("--center-loss-weight", type=float, default=0.005,
-                    help="Center loss 权重 (Phase 2b: 0.005)")
+    p.add_argument("--center-loss-weight", type=float, default=0.001,
+                    help="Center loss 权重 (Phase 2b v2: 0.001)")
     p.add_argument("--center-lr", type=float, default=0.5,
                     help="Center loss 优化器学习率")
 
@@ -261,22 +261,17 @@ def build_optimizer(model: torch.nn.Module, center_loss: CenterLoss, args) -> tu
 def build_scheduler(optimizer: torch.optim.Adam, args) -> object:
     """构建学习率调度器。
 
-    策略 (Phase 2b, 基于 reid-strong-baseline):
-    - Phase 1 (epoch 0-9): Linear warmup, lr 从 1/3×base 线性增长到 base
-    - Phase 2 (epoch 10-39): 保持 base lr
-    - Phase 3 (epoch 40-69): lr × 0.1
-    - Phase 4 (epoch 70-99): lr × 0.01
-    - Phase 5 (epoch 100-119): lr × 0.001
+    策略 (Phase 2b v2):
+    - Phase 1 (epoch 0-9): Linear warmup, lr 从 0.01×base 线性增长到 base
+    - Phase 2 (epoch 10-99): Cosine annealing, lr 从 base 余弦衰减到 0
     """
-    from torch.optim.lr_scheduler import LinearLR, MultiStepLR, SequentialLR
+    from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
 
-    # Warmup: 从 1/3 base lr 开始 (reid-strong-baseline 配置)
-    warmup = LinearLR(optimizer, start_factor=1/3, total_iters=args.warmup_epochs)
-    # MultiStep decay: epoch 40, 70, 100 时 lr 降到 0.1x
-    step_decay = MultiStepLR(optimizer, milestones=[40, 70, 100], gamma=0.1)
-    scheduler = SequentialLR(optimizer, schedulers=[warmup, step_decay], milestones=[args.warmup_epochs])
+    warmup = LinearLR(optimizer, start_factor=0.01, total_iters=args.warmup_epochs)
+    cosine = CosineAnnealingLR(optimizer, T_max=args.epochs - args.warmup_epochs)
+    scheduler = SequentialLR(optimizer, schedulers=[warmup, cosine], milestones=[args.warmup_epochs])
 
-    logging.info(f"调度: Linear Warmup {args.warmup_epochs} epochs (start_factor=1/3) + MultiStep [40, 70, 100] gamma=0.1")
+    logging.info(f"调度: Linear Warmup {args.warmup_epochs} epochs + Cosine Annealing")
     return scheduler
 
 
@@ -354,29 +349,19 @@ def evaluate(model, test_loader, device, name="market1501", use_rerank=False):
         mask[i, q_camids[i] == g_camids] = False
 
     if use_rerank:
-        # Re-ranking: k-reciprocal Jaccard distance
+        # Re-ranking: k-reciprocal encoding (CVPR2017)
+        # 使用 torchreid 内置标准实现, 替代有 bug 的自定义简化版
         logging.info(f"  Re-ranking: query={num_query}, gallery={num_gallery}")
-        k1 = 20
-        lambda_value = 0.3
+        from torchreid.reid.utils.rerank import re_ranking
 
-        # query-gallery cosine distance
-        dist_qg = 1.0 - sim
-        # gallery-gallery cosine distance
-        dist_gg = 1.0 - (g_feats @ g_feats.T)
+        # 构建三个距离矩阵 (cosine distance = 1 - cosine_similarity)
+        dist_qg = 1.0 - sim                      # (num_query, num_gallery)
+        dist_qq = 1.0 - (q_feats @ q_feats.T)    # (num_query, num_query)
+        dist_gg = 1.0 - (g_feats @ g_feats.T)    # (num_gallery, num_gallery)
 
-        # Jaccard distance
-        V = np.zeros((num_query, num_gallery), dtype=np.float32)
-        for i in range(num_query):
-            k1_idx_q = np.argpartition(dist_qg[i], min(k1, num_gallery - 1))[:k1]
-            for j in k1_idx_q:
-                k1_idx_g = np.argpartition(dist_gg[j], min(k1, num_gallery - 1))[:k1]
-                inter = len(set(k1_idx_q) & set(k1_idx_g))
-                union = len(set(k1_idx_q) | set(k1_idx_g))
-                if union > 0:
-                    V[i, j] = 1.0 - inter / union
-
-        rerank_sim = lambda_value * sim + (1 - lambda_value) * (1.0 - V)
-        sim = rerank_sim
+        # torchreid re_ranking 返回距离矩阵, 需要转为 similarity
+        dist_reranked = re_ranking(dist_qg, dist_qq, dist_gg, k1=20, k2=6, lambda_value=0.3)
+        sim = 1.0 - dist_reranked
 
     # Rank-1
     rank1_count = 0
