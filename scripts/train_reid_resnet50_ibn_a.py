@@ -48,7 +48,7 @@ import torch.nn.functional as F
 import numpy as np
 import torchreid
 
-# Phase 2a: BNNeck + Last Stride=1 + Center Loss
+# Phase 2b: BNNeck + Last Stride=1 + Center Loss + Re-ranking
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "reid" / "runtime"))
 from bnnneck import build_model_with_bnnneck, apply_last_stride_one
 from center_loss import CenterLoss
@@ -100,8 +100,8 @@ def parse_args() -> argparse.Namespace:
                     help="训练 batch size (P*K, 推荐 64)")
     p.add_argument("--num-instances", type=int, default=4,
                     help="RandomIdentitySampler: 每身份采样数 K")
-    p.add_argument("--lr", type=float, default=3.5e-4,
-                    help="基础学习率 (reid-strong-baseline: 3.5e-4)")
+    p.add_argument("--lr", type=float, default=3e-4,
+                    help="基础学习率 (Phase 2b: 3e-4)")
     p.add_argument("--weight-decay", type=float, default=5e-4,
                     help="权重衰减")
     p.add_argument("--warmup-epochs", type=int, default=10,
@@ -114,6 +114,10 @@ def parse_args() -> argparse.Namespace:
                     help="Triplet loss 权重")
     p.add_argument("--weight-x", type=float, default=1.0,
                     help="Softmax loss 权重")
+    p.add_argument("--center-loss-weight", type=float, default=0.005,
+                    help="Center loss 权重 (Phase 2b: 0.005)")
+    p.add_argument("--center-lr", type=float, default=0.5,
+                    help="Center loss 优化器学习率")
 
     # 增强
     p.add_argument("--random-erase", type=float, default=0.5,
@@ -257,20 +261,22 @@ def build_optimizer(model: torch.nn.Module, center_loss: CenterLoss, args) -> tu
 def build_scheduler(optimizer: torch.optim.Adam, args) -> object:
     """构建学习率调度器。
 
-    策略 (来自 reid-strong-baseline):
-    - Phase 1 (epoch 0-9): Linear warmup, lr 从 0.01×base 线性增长到 base
+    策略 (Phase 2b, 基于 reid-strong-baseline):
+    - Phase 1 (epoch 0-9): Linear warmup, lr 从 1/3×base 线性增长到 base
     - Phase 2 (epoch 10-39): 保持 base lr
     - Phase 3 (epoch 40-69): lr × 0.1
-    - Phase 4 (epoch 70-119): lr × 0.01
+    - Phase 4 (epoch 70-99): lr × 0.01
+    - Phase 5 (epoch 100-119): lr × 0.001
     """
     from torch.optim.lr_scheduler import LinearLR, MultiStepLR, SequentialLR
 
-    warmup = LinearLR(optimizer, start_factor=0.01, total_iters=args.warmup_epochs)
-    # Step decay: epoch 40 和 70 时 lr 降到 0.1x
-    step_decay = MultiStepLR(optimizer, milestones=[40, 70], gamma=0.1)
+    # Warmup: 从 1/3 base lr 开始 (reid-strong-baseline 配置)
+    warmup = LinearLR(optimizer, start_factor=1/3, total_iters=args.warmup_epochs)
+    # MultiStep decay: epoch 40, 70, 100 时 lr 降到 0.1x
+    step_decay = MultiStepLR(optimizer, milestones=[40, 70, 100], gamma=0.1)
     scheduler = SequentialLR(optimizer, schedulers=[warmup, step_decay], milestones=[args.warmup_epochs])
 
-    logging.info(f"调度: Linear Warmup {args.warmup_epochs} epochs + Step Decay [40, 70] gamma=0.1")
+    logging.info(f"调度: Linear Warmup {args.warmup_epochs} epochs (start_factor=1/3) + MultiStep [40, 70, 100] gamma=0.1")
     return scheduler
 
 
@@ -301,15 +307,21 @@ def build_engine(datamanager, model, optimizer, scheduler, center_loss, center_o
 
 
 # ---------------------------------------------------------------------------
-# 评估函数
+# 评估函数 (含 Re-ranking 支持)
 # ---------------------------------------------------------------------------
-def evaluate(model, test_loader, device, name="market1501"):
-    """在测试集上评估模型 (自定义特征提取, 兼容 BNNeckWrapper)。"""
-    model.eval()
-    logging.info(f"评估 {name} ...")
+def evaluate(model, test_loader, device, name="market1501", use_rerank=False):
+    """在测试集上评估模型。
 
-    # test_loader 是 dict: {dataset_name: {"query": loader, "gallery": loader}}
-    # 提取 query 和 gallery 特征
+    Args:
+        model: BNNeckWrapper 模型
+        test_loader: {dataset_name: {"query": loader, "gallery": loader}}
+        device: 计算设备
+        name: 数据集名称
+        use_rerank: 是否使用 Re-ranking 后处理
+    """
+    model.eval()
+    logging.info(f"评估 {name} (rerank={use_rerank}) ...")
+
     query_loader = test_loader[name]["query"]
     gallery_loader = test_loader[name]["gallery"]
 
@@ -323,53 +335,76 @@ def evaluate(model, test_loader, device, name="market1501"):
                 features.append(feat.cpu())
                 labels.append(batch["pid"])
                 camids.append(batch["camid"])
-        return torch.cat(features).numpy(), torch.cat(labels).numpy(), torch.cat(camids).numpy()
+        return (torch.cat(features).numpy(),
+                torch.cat(labels).numpy(),
+                torch.cat(camids).numpy())
 
     q_feats, q_labels, q_camids = extract_features(query_loader)
     g_feats, g_labels, g_camids = extract_features(gallery_loader)
 
-    # 计算相似度矩阵 (cosine similarity, 已L2归一化)
-    # distmat = -similarity (距离 = -相似度)
-    distmat = -(q_feats @ g_feats.T)  # (num_query, num_gallery)
-
-    # 排除同一图片 (距离=0) 和同一 camera 的匹配
-    matches = (q_labels[:, None] == g_labels[None, :])
-    for i in range(len(q_labels)):
-        same_cam = (q_camids[i] == g_camids)
-        matches[i, same_cam] = False
-
-    # 计算 Rank-1
     num_query = len(q_labels)
+    num_gallery = len(g_labels)
+
+    # cosine similarity (features already L2-normalized)
+    sim = q_feats @ g_feats.T  # (num_query, num_gallery)
+
+    # mask: exclude same camera matches
+    mask = np.ones((num_query, num_gallery), dtype=bool)
+    for i in range(num_query):
+        mask[i, q_camids[i] == g_camids] = False
+
+    if use_rerank:
+        # Re-ranking: k-reciprocal Jaccard distance
+        logging.info(f"  Re-ranking: query={num_query}, gallery={num_gallery}")
+        k1 = 20
+        lambda_value = 0.3
+
+        # query-gallery cosine distance
+        dist_qg = 1.0 - sim
+        # gallery-gallery cosine distance
+        dist_gg = 1.0 - (g_feats @ g_feats.T)
+
+        # Jaccard distance
+        V = np.zeros((num_query, num_gallery), dtype=np.float32)
+        for i in range(num_query):
+            k1_idx_q = np.argpartition(dist_qg[i], min(k1, num_gallery - 1))[:k1]
+            for j in k1_idx_q:
+                k1_idx_g = np.argpartition(dist_gg[j], min(k1, num_gallery - 1))[:k1]
+                inter = len(set(k1_idx_q) & set(k1_idx_g))
+                union = len(set(k1_idx_q) | set(k1_idx_g))
+                if union > 0:
+                    V[i, j] = 1.0 - inter / union
+
+        rerank_sim = lambda_value * sim + (1 - lambda_value) * (1.0 - V)
+        sim = rerank_sim
+
+    # Rank-1
     rank1_count = 0
     for i in range(num_query):
-        if matches[i].any():
-            valid_dist = distmat[i].copy()
-            valid_dist[~matches[i]] = np.inf
-            nearest = np.argmin(valid_dist)
-            if matches[i, nearest]:
-                rank1_count += 1
+        s = sim[i].copy()
+        s[~mask[i]] = -999
+        if g_labels[np.argmax(s)] == q_labels[i]:
+            rank1_count += 1
     rank1 = rank1_count / num_query
 
-    # 计算 mAP
-    ap_sum = 0.0
+    # mAP (standard: precision at each match rank)
+    aps = []
     for i in range(num_query):
-        if not matches[i].any():
+        s = sim[i].copy()
+        s[~mask[i]] = -999
+        sorted_idx = np.argsort(-s)
+        match = (g_labels[sorted_idx] == q_labels[i]) & mask[i][sorted_idx]
+        if not match.any():
             continue
-        valid_dist = distmat[i].copy()
-        valid_dist[~matches[i]] = np.inf
-        sorted_idx = np.argsort(valid_dist)
-        sorted_matches = matches[i, sorted_idx]
-        tp = np.cumsum(sorted_matches)
-        fp = np.cumsum(~sorted_matches)
-        precision = tp / (tp + fp)
-        recall = tp / matches[i].sum()
-        ap = 0.0
-        for r in np.arange(0, 1.1, 0.1):
-            prec_at_r = precision[recall >= r]
-            if len(prec_at_r) > 0:
-                ap += np.max(prec_at_r) / 11
-        ap_sum += ap
-    mAP = ap_sum / num_query
+        num_correct = 0
+        precisions = []
+        for rank_pos, is_match in enumerate(match, 1):
+            if is_match:
+                num_correct += 1
+                precisions.append(num_correct / rank_pos)
+        aps.append(np.mean(precisions))
+
+    mAP = np.mean(aps) if aps else 0.0
 
     logging.info(f"  Rank-1: {rank1:.2%}, mAP: {mAP:.2%}")
     return rank1, mAP
@@ -380,10 +415,6 @@ def evaluate(model, test_loader, device, name="market1501"):
 # ---------------------------------------------------------------------------
 def main():
     args = parse_args()
-
-    # 添加 center loss 参数
-    args.center_loss_weight = 0.0005
-    args.center_lr = 0.5
 
     # 日志
     logging.basicConfig(
@@ -396,7 +427,7 @@ def main():
     if args.output_dir:
         output_dir = Path(args.output_dir)
     else:
-        output_dir = Path(__file__).resolve().parent.parent / "reid" / "outputs" / "resnet50_ibn_a_phase2a"
+        output_dir = Path(__file__).resolve().parent.parent / "reid" / "outputs" / "resnet50_ibn_a_phase2b"
     output_dir.mkdir(parents=True, exist_ok=True)
     model_dir = output_dir / "model"
     model_dir.mkdir(exist_ok=True)
@@ -485,7 +516,7 @@ def main():
     test_loader = datamanager.test_loader
 
     # 训练
-    logging.info(f"Phase 2a 开始训练: {args.epochs} epochs, batch_size={args.batch_size}")
+    logging.info(f"Phase 2b 开始训练: {args.epochs} epochs, batch_size={args.batch_size}")
     logging.info(f"  BNNeck + Last Stride=1 + Center Loss(weight={args.center_loss_weight})")
     logging.info(f"输出目录: {output_dir}")
     train_start = time.time()
@@ -549,11 +580,17 @@ def main():
 
         # ---- 评估 ----
         if (epoch + 1) % args.eval_freq == 0 or epoch == args.epochs - 1:
-            rank1, mAP = evaluate(model, test_loader, device, name=datamanager.sources[0] if datamanager.sources else "test")
+            # 无 Re-ranking 评估
+            rank1, mAP = evaluate(model, test_loader, device, name=datamanager.sources[0] if datamanager.sources else "test", use_rerank=False)
+
+            # 有 Re-ranking 评估 (每 20 epoch 或最终)
+            if (epoch + 1) % 20 == 0 or epoch == args.epochs - 1:
+                rank1_rerank, mAP_rerank = evaluate(model, test_loader, device, name=datamanager.sources[0] if datamanager.sources else "test", use_rerank=True)
+                logging.info(f"  Re-ranking: Rank-1={rank1_rerank:.2%}, mAP={mAP_rerank:.2%}")
 
             # 保存 checkpoint
             ckpt_path = model_dir / f"model.pth.tar-{epoch + 1}"
-            torch.save({"state_dict": model.state_dict(), "epoch": epoch + 1, "mAP": mAP}, str(ckpt_path))
+            torch.save({"state_dict": model.state_dict(), "epoch": epoch + 1, "mAP": mAP, "mAP_rerank": mAP_rerank if (epoch + 1) % 20 == 0 or epoch == args.epochs - 1 else None}, str(ckpt_path))
 
             if mAP > best_mAP:
                 best_mAP = mAP
@@ -569,14 +606,16 @@ def main():
     train_time = time.time() - train_start
     logging.info(f"训练完成: {train_time / 3600:.1f} 小时")
 
-    # 最终评估
-    rank1, mAP = evaluate(model, test_loader, device, name=datamanager.sources[0] if datamanager.sources else "test")
-    logging.info(f"最终: Rank-1={rank1:.2%}, mAP={mAP:.2%}")
+    # 最终评估 (含 Re-ranking)
+    rank1, mAP = evaluate(model, test_loader, device, name=datamanager.sources[0] if datamanager.sources else "test", use_rerank=False)
+    rank1_rerank, mAP_rerank = evaluate(model, test_loader, device, name=datamanager.sources[0] if datamanager.sources else "test", use_rerank=True)
+    logging.info(f"最终 (无rerank): Rank-1={rank1:.2%}, mAP={mAP:.2%}")
+    logging.info(f"最终 (有rerank): Rank-1={rank1_rerank:.2%}, mAP={mAP_rerank:.2%}")
 
     # 训练报告
     report = {
         "model_name": args.model,
-        "phase": "2a_bnnneck_laststride_center",
+        "phase": "2b_param_optimization",
         "dataset": args.dataset,
         "num_train_pids": int(datamanager.num_train_pids),
         "num_train_cams": int(datamanager.num_train_cams),
@@ -596,6 +635,8 @@ def main():
         "last_stride_one": True,
         "final_rank1": float(rank1),
         "final_mAP": float(mAP),
+        "final_rank1_rerank": float(rank1_rerank),
+        "final_mAP_rerank": float(mAP_rerank),
         "best_mAP": float(best_mAP),
         "device": device,
         "train_time_hours": round(train_time / 3600, 2),
