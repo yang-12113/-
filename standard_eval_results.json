@@ -1,0 +1,101 @@
+[
+  {
+    "label": "Phase1_ep120",
+    "rank1": 1.28,
+    "rank5": 4.42,
+    "rank10": 7.51,
+    "mAP": 0.64,
+    "rr_rank1": 1.4,
+    "rr_mAP": 0.6,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "label": "Phase2a_ep90",
+    "rank1": 95.1,
+    "rank5": 98.31,
+    "rank10": 99.02,
+    "mAP": 86.43,
+    "rr_rank1": 95.64,
+    "rr_mAP": 93.99,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "label": "Phase2b_v2_ep10",
+    "rank1": 89.34,
+    "rank5": 96.17,
+    "rank10": 97.71,
+    "mAP": 72.52,
+    "rr_rank1": 91.54,
+    "rr_mAP": 87.93,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "label": "Phase2b_v2_ep30",
+    "rank1": 91.36,
+    "rank5": 96.91,
+    "rank10": 98.07,
+    "mAP": 76.99,
+    "rr_rank1": 92.84,
+    "rr_mAP": 90.11,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "label": "Phase2b_v2_ep50",
+    "rank1": 93.41,
+    "rank5": 97.65,
+    "rank10": 98.69,
+    "mAP": 81.65,
+    "rr_rank1": 94.6,
+    "rr_mAP": 92.18,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "label": "Phase2b_v2_ep70",
+    "rank1": 94.3,
+    "rank5": 98.19,
+    "rank10": 98.84,
+    "mAP": 84.93,
+    "rr_rank1": 95.37,
+    "rr_mAP": 93.27,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "label": "Phase2b_v2_ep90",
+    "rank1": 95.22,
+    "rank5": 98.31,
+    "rank10": 99.02,
+    "mAP": 86.82,
+    "rr_rank1": 96.02,
+    "rr_mAP": 94.04,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "label": "Phase2b_v2_ep100",
+    "rank1": 95.04,
+    "rank5": 98.37,
+    "rank10": 99.02,
+    "mAP": 86.92,
+    "rr_rank1": 96.08,
+    "rr_mAP": 93.99,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "label": "Phase2b_v2_best",
+    "rank1": 95.04,
+    "rank5": 98.37,
+    "rank10": 99.02,
+    "mAP": 86.92,
+    "rr_rank1": 96.08,
+    "rr_mAP": 93.99,
+    "nan": 0,
+    "inf": 0
+  }
+]
